@@ -71,6 +71,7 @@ jobs:
           sed -i 's/^APP_PACKAGE=.*/APP_PACKAGE=com.dictator.gram/' gradle.properties
           sed -i 's/^IS_PRIVATE=.*/IS_PRIVATE=false/' gradle.properties
           grep -E '^(APP_PACKAGE|APP_VERSION_CODE|APP_VERSION_NAME|IS_PRIVATE)=' gradle.properties
+          python3 ../dictator-config/tools/apply_branding.py .
 
       - name: Build Dictator_gram debug APK
         working-directory: telegram-src
