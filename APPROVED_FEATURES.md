@@ -70,8 +70,8 @@
 - Keep upstream GPL and third-party license notices and required source disclosures.
 
 ## Implementation status snapshot — 2026-12-13
-- **PARTIAL:** Dictator Hub Settings entry and local private-notes vault (create/search/browse/edit/delete) added in the overlay. Vault payload is AES-GCM encrypted using Android Keystore. Scope is manually entered text only; it is not a Telegram message importer or conversation backup. Build and device validation are pending.
-- **PARTIAL:** Channel custom-reaction editor has an Add custom emoji / sticker pack entry point; actual server-side reaction acceptance still depends on Telegram's custom emoji, channel permissions and boost rules and requires independent-client verification.
+- **PARTIAL — CI build passed; device validation pending:** Dictator Hub Settings entry and local private-notes vault (create/search/browse/edit/delete) added in the overlay. Vault payload is AES-GCM encrypted using Android Keystore. Scope is manually entered text only; it is not a Telegram message importer or conversation backup. Build #34 compiled and uploaded successfully; runtime, persistence, and encryption behavior still require device tests.
+- **PARTIAL — CI build passed; server/device validation pending:** Channel custom-reaction editor has an Add custom emoji / sticker pack entry point; actual server-side reaction acceptance still depends on Telegram's custom emoji, channel permissions and boost rules and requires independent-client verification.
 - **OPEN:** All other requirements remain open until implemented and tested. Documentation updates, CI build success, and branding do not count as feature completion.
 
 ## Release acceptance gate
