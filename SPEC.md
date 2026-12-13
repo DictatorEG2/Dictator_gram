@@ -114,3 +114,111 @@ Build a full-featured personal Telegram client with an independent Dictator_gram
 - No unverified claims.
 - No paid services or feature removals without explicit approval.
 - Preserve Telegram's server-side rules and security semantics.
+
+## 15. Dictator Workspace — personal organization
+- Provide a local-first workspace for messages the owner chooses to keep track of, important links/files, notes, and reminders.
+- Allow notes and reminders to be associated with a conversation without modifying the original Telegram message.
+- Support search, folders, tags, pinning, and offline access for locally saved items.
+- Clearly distinguish local notes/copies from Telegram messages and cloud-synced content.
+- Never silently upload workspace content; protect it with the app's local security and backup controls.
+
+## 16. Theme Studio and customization depth
+- Provide a Theme Studio for app-wide and per-chat colors, backgrounds, typography, message bubbles, density, and navigation appearance.
+- Allow saving, previewing, importing/exporting, and switching user-created themes where technically safe.
+- Preserve readable contrast, Arabic RTL layout, accessibility, and reduced-motion options.
+- Never imitate another client's trademarks, logos, or proprietary assets.
+
+## 17. Smart search and message tools
+- Build one search entry point across accessible chats and signed-in accounts, with filters for sender, date range, media/file type, links, and conversation.
+- Provide clear search scope and account indicators; do not imply results include chats the active account cannot access.
+- Add message reminders, reusable text templates, selective text copying, link/file extraction, and scheduled sending where supported.
+- Make destructive or externally visible actions explicit and reversible where Telegram permits; show confirmation for bulk actions.
+- Translation and transcription must be optional, disclose processing destination, and remain disabled for Telegram-originated content while the applicable AI/ML restriction is unresolved.
+
+## 18. Common Telegram pain-point remedies
+These are product requirements, not claims that the Telegram server can be overridden. Every remedy must identify whether it is local-only, API-supported, Android-dependent, or server-controlled.
+
+### 18.1 Notification delays and overload
+- Provide per-account, per-chat, and per-category notification controls, quiet hours, priority exceptions, and a local notification history where Android permits.
+- Add diagnostics for notification permission, battery optimization, background restrictions, and connection state; explain likely causes instead of promising guaranteed delivery.
+- Offer digest/mute presets for noisy groups and channels, without silently changing Telegram's server settings.
+
+### 18.2 Spam, scams, and unwanted contact
+- Add configurable filters for unknown senders, repeated messages, suspicious links, and obvious spam patterns.
+- Offer safe previews and warnings before opening suspicious links; never auto-open links or upload message contents to an external scanner without consent.
+- Provide quick access to Telegram's native report/block controls. Do not claim to identify every scam or bypass Telegram's anti-spam systems.
+
+### 18.3 Clutter, noisy chats, and channel overload
+- Provide custom tabs/lists, smart local filters, per-chat mute presets, priority conversations, unread-only views, and a clean inbox mode.
+- Make archived, muted, pinned, and unread states easy to understand; do not move or archive chats on the server without an explicit action.
+- Allow users to hide selected interface sections locally while keeping the underlying chats intact.
+
+### 18.4 Weak search and hard-to-find information
+- Provide Universal Search filters, recent searches, saved filters, and a clear current-account/current-chat scope.
+- Index only data the signed-in session can access; keep local indexes protected and provide a way to clear them.
+
+### 18.5 Storage growth and confusing downloads
+- Provide a storage dashboard by media type and chat, cache-size visibility, configurable auto-download, download queue controls, and safe cleanup previews.
+- Separate disposable cache from user-saved files; require confirmation before deleting user content.
+- Support pause/resume and background continuation only where Android and the underlying Telegram transfer implementation permit.
+
+### 18.6 Multi-account confusion
+- Keep account identity visible in the account switcher and before sending; provide per-account folders, notification controls, and search scope.
+- Prevent accidental sends from the wrong account with an optional confirmation or account-color indicator.
+- Keep account sessions isolated and never expose session files or credentials.
+
+### 18.7 Accidental sends, edits, deletes, and forwarding
+- Provide an optional send confirmation for selected chats, a short configurable undo window only where the client can safely cancel before transmission, and clear edit/delete scope prompts.
+- Before forwarding, show destination and account; expose privacy/attribution options only when Telegram supports them.
+- Never promise recall or undo after the server has accepted an action.
+
+### 18.8 Group and channel administration friction
+- Add quick access to available moderation tools, member/admin context, report/block controls, and local moderation notes.
+- Offer configurable local views for mentions, replies, pinned posts, and pending admin attention where API data exists.
+- Respect the current user's role and Telegram permissions; do not bypass slow mode, admin rights, membership restrictions, or server moderation.
+
+### 18.9 Media and conversation usability
+- Offer consistent media galleries, file-type filters, playback speed and picture-in-picture only where Android/media components support them, and clear controls for autoplay and preload.
+- Add optional compact/comfortable chat density, font scaling, one-handed reachability, and accessible touch targets.
+- Keep media loading bounded and offer a data-saver mode for limited connections.
+
+### 18.10 Connectivity, battery, and low-end device performance
+- Provide a connection/status panel, retry controls for failed transfers, data-saver mode, bounded caches, reduced animations, and controlled background work.
+- Avoid repeated polling and unnecessary wakeups; use pagination and batch operations.
+- Explain when an issue is caused by connectivity, Android restrictions, Telegram servers, or the device rather than presenting a false fix.
+
+### 18.11 Contact and privacy discomfort
+- Provide transparent controls and explanations for local contact syncing, contact suggestions, profile/preview visibility, app lock, and sensitive-content hiding where supported.
+- Do not scrape users by username/phone, expose hidden phone numbers, or infer private account data.
+- Keep local-only privacy controls distinct from Telegram account privacy settings.
+
+### 18.12 Accessibility, language, and interface consistency
+- Ensure Arabic RTL and English layouts, scalable text, screen-reader labels, contrast options, reduced motion, and consistent navigation.
+- Avoid sudden layout changes and preserve user-selected appearance across updates.
+- Provide a compact mode for small screens without hiding essential actions.
+
+### 18.13 Reliability and user trust
+- Add clear empty, loading, offline, retry, and error states; never show success before the server confirms an operation.
+- Protect drafts against accidental loss where feasible and clarify whether drafts are local or server-synced.
+- Provide a privacy-conscious diagnostics screen and exportable non-sensitive bug report; redact tokens, phone numbers, message bodies, and session data by default.
+- Use regression tests for account switching, notification settings, downloads, bulk selection, privacy controls, and server-state invariants.
+
+## 19. Dictator Control Center and Activity Dashboard
+- Centralize account, privacy, notification, theme, storage, download, workspace, and performance settings in a searchable Control Center.
+- Provide a local activity dashboard for relevant app actions and resource/storage trends without creating invasive behavioral tracking.
+- Make all metrics understandable and allow clearing local history.
+
+## 20. Performance and compatibility requirements
+- Treat low-RAM Android phones as a first-class target: bounded caches, lazy loading, pagination, reduced animation, controlled media preloading, and minimal background work.
+- Provide data-saver and battery-conscious presets.
+- Test on Android 13 and a low-resource device profile; record memory, startup, scrolling, and download behavior.
+- Features that depend on Telegram API, server permissions, Android OS, or device-vendor behavior must expose graceful fallbacks and documented limitations.
+
+## 21. Feasibility and trust labels
+For every feature, document its execution boundary:
+- **Local:** works entirely on-device and does not change Telegram server state.
+- **Telegram API/server:** requires official API support and server acceptance.
+- **Android/device:** depends on OS permissions, background execution, or hardware.
+- **External/policy-gated:** requires an explicitly approved provider or policy clarification.
+Do not advertise a feature as available until its implementation and relevant tests pass.
+
