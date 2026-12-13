@@ -263,7 +263,7 @@ public final class DictatorHub {
                 try {
                     JSONArray notes = readNotes(context);
                     JSONObject note = existing == null ? new JSONObject() : existing;
-                    String title = body.split("\\\\R", 2)[0];
+                    String title = body.split("\\R", 2)[0];
                     if (title.length() > 64) title = title.substring(0, 64);
                     note.put("id", existing == null ? System.currentTimeMillis() : existing.optLong("id"));
                     note.put("title", title);
