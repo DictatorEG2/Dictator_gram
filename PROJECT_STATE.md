@@ -67,3 +67,29 @@
 10. Own Telegram API credentials and stable signing configuration remain to be configured securely. Never paste secrets into chat.
 11. AI/ML over Telegram-originated content remains disabled pending authoritative clarification.
 12. Do not merge to main or claim a release APK exists until successful build, install, and review.
+
+## Expanded owner-approved requirements — 2026-12-13
+The owner approved adding the latest proposed features and a broader set of remedies for common Telegram user frustrations. These are now part of the product scope; they are not yet proof of implementation.
+
+### New approved scope
+- **Dictator Workspace:** local-first space for important references, links/files, notes, and reminders associated with conversations, with folders/tags/search and offline access.
+- **Theme Studio:** app-wide and per-chat appearance customization, preview, saved themes, and safe import/export.
+- **Universal Search and Smart Message Tools:** richer filters, saved searches, reminders, templates, selective copy, and supported scheduling.
+- **Expanded pain-point remedies:** notification diagnostics/noise controls; spam and suspicious-link protection; inbox decluttering; improved search; storage/download controls; account identity safeguards; safer send/edit/delete/forward flows; group/channel admin shortcuts; media usability; connectivity/retry and data-saver controls; contact-sync transparency; accessibility and RTL consistency; reliable error/draft handling; privacy-conscious diagnostics.
+- **Control Center and Activity Dashboard:** searchable settings hub and local, non-invasive activity/resource metrics.
+
+### Important implementation boundaries
+- Local organization must not silently mutate Telegram server state.
+- Server-dependent functions must use official API capabilities and respect account permissions.
+- Android background execution, notifications, media playback, and device-vendor restrictions must be explained and tested rather than promised away.
+- No scraping, hidden phone-number discovery, privacy bypass, moderation bypass, or fabricated read/undo guarantees.
+- No external processing of private Telegram content without explicit approval and policy clearance. AI/ML over Telegram-originated content remains disabled while the current Telegram API Terms restriction applies.
+- Every feature must be labeled Local, Telegram API/server, Android/device, or External/policy-gated, and must not be called complete until tested.
+
+### Roadmap extension
+- Phase 10: Dictator Workspace and Theme Studio.
+- Phase 11: modular implementation of common Telegram pain-point remedies.
+- Phase 12: integration, low-resource profiling, accessibility/RTL, privacy, regression, and acceptance testing.
+
+These additions are approved scope only. They do not mean the new features have been implemented or tested. The working branch remains phase-0/source-audit; do not merge to main without owner approval.
+
