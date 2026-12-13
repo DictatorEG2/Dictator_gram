@@ -135,3 +135,13 @@ The owner explicitly requested no notification work. This overrides older draft 
 - GitHub Actions run #14 succeeded on 2026-12-13, run ID `49060491234`, commit `3feb113dda6627805eb19f3b6e855e8f56fe1847`.
 - That run built upstream Telegram Android with the Dictator_gram app identity/branding overlay. It did not implement the independent UI or the approved feature set and is not accepted as completed product delivery.
 - The workflow still fetches upstream `master` dynamically; pinning a reviewed upstream SHA and auditing source integration remain open.
+
+
+## 10. Upstream source inspection — custom channel reactions
+- Inspected Telegram Android upstream `master` at commit `4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7` (2026-12-08).
+- The upstream tree already contains `Components/Reactions/ChatCustomReactionsEditActivity.java`. It provides a custom-emoji selector, allows selecting custom emoji from sticker/emoji packs, creates `TL_reactionCustomEmoji` values with the selected document IDs, and submits them through `MessagesController.setCustomChatReactions`.
+- `ChatEditActivity` routes channel reaction settings to `ChatCustomReactionsEditActivity`; that screen checks channel boost level and refuses application when the required level is not met.
+- This confirms that **custom emoji from eligible packs can be configured as real channel reactions**, not merely local decorations, when Telegram accepts them. The existing upstream UI already includes a link to create a pack at `https://t.me/stickers`.
+- The older `ChatReactionsEditActivity` is a separate legacy editor for standard reactions; do not confuse it with the channel custom-reaction editor.
+- Remaining Dictator_gram work: add a clearly visible, easy-to-find **Add custom emoji/sticker** affordance in the channel reaction flow; preserve Telegram's boost and entitlement checks; improve Arabic/English presentation; and verify the resulting reaction from an independent official Telegram client. Ordinary sticker documents that are not valid custom-emoji reaction documents must not be accepted as server reactions.
+- Upstream pin candidate for reproducible integration: `4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7`. Do not silently follow `master` for a release build; pin and audit the selected revision.
