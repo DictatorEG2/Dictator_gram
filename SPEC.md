@@ -255,3 +255,12 @@ See **APPROVED_FEATURES.md** for the complete owner-approved feature register an
 ### 22.6 Explicit scope exclusion
 - Owner explicitly excluded notifications from project effort. Do not implement new notification center, notification enhancements, diagnostics, push/Firebase work or notification history. Baseline upstream notification code may remain if required by upstream app stability.
 
+
+
+## 23. Restored earlier approved scope and precedence
+
+The owner-approved v1.1 direction also includes Dictator AI (within policy limits), a local library, Conversation Backup, Dictator Control Center, Activity Dashboard, and the complete common Telegram pain-point remedies. The authoritative detailed list and acceptance rules are in `APPROVED_FEATURES.md`.
+
+**Precedence rule:** later explicit owner decisions override earlier drafts. Therefore the former Section 11 Notifications and all notification requirements in Sections 18 and 19 are cancelled: no notification center, quiet hours, notification history, per-account notification controls, notification diagnostics, push/Firebase integration, or notification enhancement work. Retain only upstream baseline compatibility if required for core operation. The Control Center must not include notification features.
+
+Dictator AI remains an approved product direction for permitted user-provided/non-Telegram content and assistant utilities. AI/ML processing of Telegram-originated messages/media remains blocked until authoritative policy clearance. The local library and Conversation Backup must be local-first, encrypted, explicitly selected, integrity-checked, and clearly distinguished from Telegram cloud data.
