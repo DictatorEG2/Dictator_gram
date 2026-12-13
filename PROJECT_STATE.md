@@ -6,9 +6,9 @@
 - **Product:** Personal Telegram-compatible Android client with independent Dictator_gram identity and expanded client-side features
 - **Repository:** https://github.com/DictatorEG2/Dictator_gram
 - **Default branch:** main
-- **Working branch:** phase-0/source-audit
-- **Current phase:** Build bootstrap and first APK verification
-- **Development status:** GitHub Actions build workflow and initial branding overlay are committed. No successful workflow run or APK artifact has yet been verified.
+- **Working branch:** feature/full-approved-scope (based on phase-0/source-audit)
+- **Current phase:** Full approved-scope reconciliation and implementation restart
+- **Development status:** Scope documents and acceptance register are reconciled on feature/full-approved-scope. A narrow custom-reaction UI overlay exists; the full approved feature set is not implemented. The earlier branding-only APK is rejected as product delivery. Latest workflow run #21 is pending; do not treat it as feature-completion evidence.
 
 ## Product direction
 - Deliver a polished, full-featured personal client inspired by Telegram X, Telegram Plus, Telegram Gold, and similar clients.
@@ -28,7 +28,7 @@
 - Chat, group, navigation, and theme customization.
 - Privacy and security controls, spam filtering, suspicious-link warnings.
 - Download manager and storage controls.
-- Unified notification center and diagnostics.
+- Notification feature work is explicitly excluded by the owner's later decision; upstream baseline compatibility only if required.
 - Advanced and cross-account search over accessible content.
 - Smart message tools where platform and policy permit.
 - Encrypted local library and backups.
@@ -75,13 +75,13 @@ The owner approved adding the latest proposed features and a broader set of reme
 - **Dictator Workspace:** local-first space for important references, links/files, notes, and reminders associated with conversations, with folders/tags/search and offline access.
 - **Theme Studio:** app-wide and per-chat appearance customization, preview, saved themes, and safe import/export.
 - **Universal Search and Smart Message Tools:** richer filters, saved searches, reminders, templates, selective copy, and supported scheduling.
-- **Expanded pain-point remedies:** notification diagnostics/noise controls; spam and suspicious-link protection; inbox decluttering; improved search; storage/download controls; account identity safeguards; safer send/edit/delete/forward flows; group/channel admin shortcuts; media usability; connectivity/retry and data-saver controls; contact-sync transparency; accessibility and RTL consistency; reliable error/draft handling; privacy-conscious diagnostics.
+- **Expanded pain-point remedies:** spam and suspicious-link protection; inbox decluttering; improved search; storage/download controls; account identity safeguards; safer send/edit/delete/forward flows; group/channel admin shortcuts; media usability; connectivity/retry and data-saver controls; contact-sync transparency; accessibility and RTL consistency; reliable error/draft handling; privacy-conscious diagnostics.
 - **Control Center and Activity Dashboard:** searchable settings hub and local, non-invasive activity/resource metrics.
 
 ### Important implementation boundaries
 - Local organization must not silently mutate Telegram server state.
 - Server-dependent functions must use official API capabilities and respect account permissions.
-- Android background execution, notifications, media playback, and device-vendor restrictions must be explained and tested rather than promised away.
+- Android background execution, media playback, and device-vendor restrictions must be explained and tested rather than promised away.
 - No scraping, hidden phone-number discovery, privacy bypass, moderation bypass, or fabricated read/undo guarantees.
 - No external processing of private Telegram content without explicit approval and policy clearance. AI/ML over Telegram-originated content remains disabled while the current Telegram API Terms restriction applies.
 - Every feature must be labeled Local, Telegram API/server, Android/device, or External/policy-gated, and must not be called complete until tested.
@@ -91,7 +91,7 @@ The owner approved adding the latest proposed features and a broader set of reme
 - Phase 11: modular implementation of common Telegram pain-point remedies.
 - Phase 12: integration, low-resource profiling, accessibility/RTL, privacy, regression, and acceptance testing.
 
-These additions are approved scope only. They do not mean the new features have been implemented or tested. The working branch remains phase-0/source-audit; do not merge to main without owner approval.
+These additions are approved scope only. They do not mean the new features have been implemented or tested. The active working branch is feature/full-approved-scope; do not merge to main without owner approval.
 
 
 
