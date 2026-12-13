@@ -20,7 +20,7 @@ Build a full-featured personal Telegram client with an independent Dictator_gram
 - Fast switching without losing current chat context.
 - Open the same group or channel using a selected signed-in account.
 - Clearly identify the active sending account before sending.
-- Per-account notification and display settings.
+- Per-account display, theme, folder, and search settings; notification feature work is excluded.
 - Never expose or export session credentials.
 - Add a clearly labeled **Delete Telegram Account** entry in Settings/Account. Tapping it opens Telegram's official account-deletion page directly at `https://my.telegram.org/auth?to=delete` in the system browser; the app must explain that final deletion and authentication happen on Telegram's official website, not inside Dictator_gram. Do not collect the login code/password or attempt account deletion in-app.
 
@@ -85,11 +85,9 @@ Build a full-featured personal Telegram client with an independent Dictator_gram
 - Safe cleanup that never deletes user files without confirmation.
 - Bounded resource use and clear download status.
 
-## 11. Notifications
-- Unified notification center with per-account controls.
-- Quiet hours, priority exceptions, and notification history where Android permits.
-- Diagnostics for missed or delayed notifications.
-- Explain Android battery/background restrictions; do not promise guaranteed delivery.
+## 11. Notifications — excluded by later owner decision
+- No notification-center, notification-history, quiet-hours, notification-diagnostics, per-account notification enhancement, push, or Firebase implementation.
+- Retain upstream baseline notification compatibility only if required for core Telegram operation; no project work is allocated to notifications.
 
 ## 12. Dictator AI
 - AI features may operate only on data sources and use cases permitted by applicable platform terms.
@@ -105,7 +103,7 @@ Build a full-featured personal Telegram client with an independent Dictator_gram
 - Do not represent local copies as cloud-synced or server-published content.
 
 ## 14. Control center and performance
-- Dictator Control Center for accounts, stories, privacy, notifications, themes, downloads, and storage.
+- Dictator Control Center for accounts, stories, privacy, themes, downloads, local library, workspace, backups, and storage; exclude notifications.
 - Activity dashboard with privacy-conscious local metrics.
 - Performance Mode for low-RAM devices: reduced animations, controlled media preloading, bounded caches, and minimized background work.
 
@@ -139,9 +137,8 @@ Build a full-featured personal Telegram client with an independent Dictator_gram
 ## 18. Common Telegram pain-point remedies
 These are product requirements, not claims that the Telegram server can be overridden. Every remedy must identify whether it is local-only, API-supported, Android-dependent, or server-controlled.
 
-### 18.1 Notification delays and overload
-- Provide per-account, per-chat, and per-category notification controls, quiet hours, priority exceptions, and a local notification history where Android permits.
-- Add diagnostics for notification permission, battery optimization, background restrictions, and connection state; explain likely causes instead of promising guaranteed delivery.
+### 18.1 Notification work — excluded
+- No new notification controls, quiet hours, history, diagnostics, or push/Firebase work. This later owner decision supersedes the earlier pain-point draft.
 - Offer digest/mute presets for noisy groups and channels, without silently changing Telegram's server settings.
 
 ### 18.2 Spam, scams, and unwanted contact
@@ -164,7 +161,7 @@ These are product requirements, not claims that the Telegram server can be overr
 - Support pause/resume and background continuation only where Android and the underlying Telegram transfer implementation permit.
 
 ### 18.6 Multi-account confusion
-- Keep account identity visible in the account switcher and before sending; provide per-account folders, notification controls, and search scope.
+- Keep account identity visible in the account switcher and before sending; provide per-account folders, display preferences, and search scope.
 - Prevent accidental sends from the wrong account with an optional confirmation or account-color indicator.
 - Keep account sessions isolated and never expose session files or credentials.
 
@@ -202,10 +199,10 @@ These are product requirements, not claims that the Telegram server can be overr
 - Add clear empty, loading, offline, retry, and error states; never show success before the server confirms an operation.
 - Protect drafts against accidental loss where feasible and clarify whether drafts are local or server-synced.
 - Provide a privacy-conscious diagnostics screen and exportable non-sensitive bug report; redact tokens, phone numbers, message bodies, and session data by default.
-- Use regression tests for account switching, notification settings, downloads, bulk selection, privacy controls, and server-state invariants.
+- Use regression tests for account switching, identity safeguards, downloads, bulk selection, privacy controls, and server-state invariants.
 
 ## 19. Dictator Control Center and Activity Dashboard
-- Centralize account, privacy, notification, theme, storage, download, workspace, and performance settings in a searchable Control Center.
+- Centralize account, privacy, theme, storage, download, workspace, local library, backup, and performance settings in a searchable Control Center.
 - Provide a local activity dashboard for relevant app actions and resource/storage trends without creating invasive behavioral tracking.
 - Make all metrics understandable and allow clearing local history.
 
