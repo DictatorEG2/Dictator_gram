@@ -40,6 +40,11 @@ jobs:
           ref: ${{ github.ref }}
           path: dictator-config
 
+      - name: Validate Dictator_gram overlay scripts
+        working-directory: dictator-config
+        run: |
+          python3 -m py_compile tools/apply_branding.py tools/apply_dictator_features.py
+
       - name: Checkout Telegram Android source with submodules
         uses: actions/checkout@v4
         with:
