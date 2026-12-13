@@ -1,10 +1,10 @@
 # Dictator_gram — Phase 0 Source & Feasibility Audit
 
 **Audit date:** 2026-12-13  
-**Status:** Preliminary findings recorded; source-tree and reproducible build verification remain open.  
+**Status:** Preliminary findings recorded; the CI overlay has one successful pinned-source build (#34), while the untouched-upstream baseline, full source audit, runtime verification and reproducibility review remain open.  
 **Target:** Android client using Telegram's official network  
-**Working branch:** phase-0/source-audit  
-**No application source code or build workflow has been added to this repository.**
+**Working branch:** feature/full-approved-scope  
+**Source layout:** Telegram source is checked out by GitHub Actions at build time from a pinned upstream commit; the repository contains guarded overlay scripts and workflow configuration, not a vendored Telegram source tree.**
 
 ## 1. Upstream source
 
@@ -81,7 +81,9 @@ Verified from the inspected current source files:
 - The README lists Android Studio 2025.1.4, but the current root plugin versions are newer than the README's versioned instruction implies. Exact Gradle wrapper version and compatible Studio release remain unverified.
 - GitHub standard Linux runner for public repositories: 4 CPUs, 16 GB RAM, 14 GB SSD; free and unlimited for public repositories. Plausible build host, but disk space, recursive submodules and native NDK build are risks to measure.
 - Android Gradle Plugin 8.x requires JDK 17 or newer; verify AGP 9.5.2's exact JDK/Gradle compatibility before pinning the workflow.
-- No workflow has been created or run. CI feasibility is not proven until an untouched upstream build succeeds.
+- GitHub Actions workflow `.github/workflows/android-apk.yml` exists and Build #34 completed successfully with the Dictator_gram overlay on pinned upstream commit `4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7`.
+- Build #34 proves the overlay compiled and an APK artifact was uploaded; it does not prove on-device behavior or feature acceptance.
+- A separate untouched-upstream baseline build and reproducibility comparison remain open.
 
 References:
 - https://github.com/TelegramMessenger/Telegram-Android/blob/master/build.gradle
@@ -98,18 +100,18 @@ References:
 4. Map account, story, reaction, notification, download, search, storage and UI source modules in the checked-out source tree.
 5. Verify app-specific api_id/api_hash acquisition and secure configuration; keep credentials out of Git.
 6. Obtain authoritative clarification for AI processing of Telegram-originated content; otherwise keep that capability blocked/out of scope.
-7. Build an untouched upstream debug variant on GitHub Actions and record time, disk, memory, artifacts and failures before making custom changes.
+7. Build a separate untouched upstream debug variant on GitHub Actions and compare its build time, disk/memory use, artifact and failures against the overlay build.
 8. Define upstream update policy (pin release tags/commits, compare upstream changes, merge/rebase only on a dedicated branch).
 
 ## 7. Current decision
 
 **Proceedable:** source-based Android client, distinct branding, API-compliant client features, local-only storage, CI prototype on a dedicated branch.
 
-**Conditional:** final upstream pin, license/dependency compliance, app-specific API credentials, signing, Firebase/push setup and build reproducibility.
+**Conditional:** license/dependency compliance, app-specific API credential handling, signing and reproducibility review. Notification/Firebase feature work is explicitly excluded by the owner.
 
 **Blocked:** AI processing of Telegram-originated content until authoritative policy clarification.
 
-**Not started:** importing Telegram source, changing app code, creating production signing material, or publishing an APK.
+**Not started:** vendoring the upstream source tree, creating production signing material, or publishing an APK. The CI workflow does fetch the pinned upstream source temporarily and applies the current guarded overlay.
 
 
 ## 8. Owner-approved additions — feasibility updates (2026-12-13)
