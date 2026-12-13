@@ -71,3 +71,42 @@
 
 ## Release acceptance gate
 For each feature: record execution boundary (Local / Telegram API-server / Android-device / External-policy-gated), implementation commit, test case, result, known limitations, and device/API evidence. Critical server-backed features must be tested with an independent official Telegram client/account. Build success alone is not feature acceptance. Any unimplemented item remains visibly OPEN; release cannot be described as complete while an approved required item is missing.
+
+## 7. Earlier approved v1.1 scope and full pain-point coverage
+
+This section restores and makes explicit the earlier owner-approved v1.1 scope. It is additive to the detailed requirements above; it does not override later exclusions.
+
+### Dictator AI — approved direction, policy-gated content
+- Include a clearly separated Dictator AI area for permitted assistant utilities, user-provided files/text, help, and non-Telegram data.
+- AI must not ingest, summarize, index, classify, translate, transcribe, train on, or otherwise process Telegram-originated chat content while the applicable Telegram API Terms restriction remains unresolved.
+- No automatic external upload, hidden processing, or mandatory paid AI provider. Disclose processing destination and require explicit user action for any permitted external processing.
+- If policy clearance is later obtained, re-evaluate the blocked Telegram-content use cases; do not silently enable them.
+
+### Local library and Conversation Backup
+- Provide a local library for user-selected Telegram messages, media, files, links, and references, with folders, tags, search, pinning, and offline access.
+- Provide encrypted Conversation Backup for explicitly selected conversations/items and local app data where export/API access permits. Clearly label local snapshots versus live Telegram data.
+- Integrity-check backups and test restore. Exclude account session keys, API hash, bot tokens, and other secrets by default. Never imply backup is a Telegram cloud backup.
+- Preserve user control over retention, deletion, and export.
+
+### Dictator Control Center and Activity Dashboard
+- Searchable settings hub for accounts, privacy, themes, storage, downloads, workspace, library, backup, and performance.
+- Local activity dashboard for relevant app actions, operation outcomes, storage and resource trends; privacy-conscious, non-invasive, clearable, and never a covert behavior tracker.
+- No notification controls, notification history, notification diagnostics, push/Firebase work, or notification-center module.
+
+### Common Telegram pain-point remedies — complete approved categories
+- Spam/scams: configurable unknown-sender and repeated-message filters, suspicious-link checks, transparent warnings, safe previews, and native report/block shortcuts. Never silently send private message content to scanners.
+- Inbox overload: priority views, unread filters, mute/declutter presets that do not silently mutate server settings, custom lists and category tabs.
+- Search: unified search over accessible accounts/chats, filters (sender/date/content/media/file/link/chat/account), saved/recent searches, clear scope indicators, protected local indexing.
+- Storage/downloads: queue, progress, pause/resume where supported, concurrency/auto-download controls, storage by category/chat, cache inspection, cleanup preview and explicit deletion confirmation.
+- Account confusion: visible active identity in chat list, conversation header and before sending; per-account folders/theme/search scope; no cross-account message leakage.
+- Send/edit/delete/forward safety: optional send confirmation, preserve drafts, clear recipient/chat identity, preview and scope for bulk actions, explicit destructive-action confirmation, and undo only when technically/server-side possible. Never promise a server-side undo that Telegram does not support.
+- Groups/channels: role-aware admin shortcuts and settings; all actions constrained by current account role and Telegram API/server permissions.
+- Media/conversation usability: reliable gallery/player controls where supported, compact and one-handed modes, gestures/navigation customization, readable media/file status and error handling.
+- Connectivity/reliability: offline/retry states, connection diagnostics, resumable transfers where supported, draft protection, no false success before server acknowledgement.
+- Data/battery/performance: data-saver and battery-conscious presets, bounded caches, lazy loading, pagination, controlled media preloading, reduced animation, minimal background work.
+- Contacts/privacy: transparent contact-sync controls and explanations, local privacy locks, hide previews, local metadata minimization, redacted diagnostics.
+- Accessibility/language: Arabic RTL and English parity, scalable typography, contrast, accessibility labels, reduced motion and consistent layouts.
+- Diagnostics/trust: exportable non-sensitive bug report with phone numbers, message bodies, tokens, session data and credentials redacted by default.
+
+### Explicitly superseded requirements
+The original v1.1 draft included notification-center, notification-history, quiet-hours, per-account notification controls, and notification diagnostics. The owner later explicitly excluded all notification feature work and push/Firebase integration. These earlier notification requirements are therefore **cancelled**, not pending implementation. Preserve upstream baseline notification compatibility only if removing it would break core Telegram operation; do not develop notification features.
