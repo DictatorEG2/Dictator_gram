@@ -109,3 +109,10 @@ These additions are approved scope only. They do not mean the new features have 
 - Sticker UI intent is recorded as a contextual sticker action beside messages; implementation must make clear whether it sends a sticker in reply/context and must not falsely label a normal sticker as a reaction.
 - The current source audit remains open. Do not claim Phase 0 complete merely because Build #14 succeeded.
 
+
+
+## Full historical scope reconciliation — 2026-12-13
+- Rechecked prior approved v1.1 conversations. In addition to the expanded scope, the original approval explicitly includes Dictator AI (policy-gated), local library, Conversation Backup, Control Center, Activity Dashboard, and all common Telegram pain-point remedies. These are now enumerated in APPROVED_FEATURES.md and Phase 16/17 of PLAN.md.
+- Earlier v1.1 notification requirements are superseded by the owner's later explicit instruction: no notification feature work, no push/Firebase. The Control Center excludes notifications. Baseline upstream notification compatibility may remain only where required by core app operation.
+- The pain-point scope includes scam/spam filtering, inbox decluttering, advanced search, storage/downloads, account identity safeguards, safe send/edit/delete/forward flows, admin shortcuts, media usability, connectivity/retry, data/battery saving, contact-sync transparency, accessibility/RTL, draft/error reliability and privacy-conscious diagnostics.
+- This reconciliation updates scope only. It does not imply these features have been implemented. The branding-only Build #14 remains rejected as product delivery; the feature overlay currently under test is only a narrow initial change, not the full product.
