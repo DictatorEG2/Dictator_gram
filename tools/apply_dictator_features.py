@@ -69,3 +69,307 @@ patch_once(
 )
 
 print("Applied Dictator_gram channel custom-reaction pack action (English + Arabic).")
+
+
+# Add a real Dictator Hub entry in Settings and a local-first encrypted notes vault.
+settings_activity = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java"
+patch_once(
+    settings_activity,
+    """        items.add(SettingCell.Factory.of(10, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, getString(R.string.SettingsLanguage), LocaleController.getCurrentLanguageName()));
+
+        items.add(UItem.asShadow(null));
+""",
+    """        items.add(SettingCell.Factory.of(10, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, getString(R.string.SettingsLanguage), LocaleController.getCurrentLanguageName()));
+        items.add(SettingCell.Factory.of(9001, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_data, getString(R.string.DictatorHubTitle), getString(R.string.DictatorHubInfo)));
+
+        items.add(UItem.asShadow(null));
+""",
+)
+patch_once(
+    settings_activity,
+    """            case 10:
+                presentSettingFragment(new LanguageSelectActivity());
+                break;
+
+            case 11:
+""",
+    """            case 10:
+                presentSettingFragment(new LanguageSelectActivity());
+                break;
+            case 9001:
+                DictatorHub.show(getParentActivity());
+                break;
+
+            case 11:
+""",
+)
+
+for rel, title, info, new_note, search, browse, privacy, empty, saved, delete, cancel in [
+    ("TMessagesProj/src/main/res/values/strings.xml",
+     "Dictator Hub", "Local library, private notes and activity overview",
+     "New private note", "Search local library", "Browse local library", "Privacy and AI status",
+     "No saved notes yet", "Saved locally in encrypted storage", "Delete", "Cancel"),
+    ("TMessagesProj/src/main/res/values-ar/strings.xml",
+     "مركز Dictator", "المكتبة المحلية والملاحظات الخاصة ونظرة على النشاط",
+     "ملاحظة خاصة جديدة", "البحث في المكتبة المحلية", "تصفح المكتبة المحلية", "الخصوصية وحالة الذكاء الاصطناعي",
+     "لا توجد ملاحظات محفوظة بعد", "تم الحفظ محليًا في مساحة تخزين مشفرة", "حذف", "إلغاء"),
+]:
+    patch_once(
+        ROOT / rel,
+        "</resources>",
+        f"""    <string name="DictatorHubTitle">{title}</string>
+    <string name="DictatorHubInfo">{info}</string>
+    <string name="DictatorHubNewNote">{new_note}</string>
+    <string name="DictatorHubSearch">{search}</string>
+    <string name="DictatorHubBrowse">{browse}</string>
+    <string name="DictatorHubPrivacy">{privacy}</string>
+    <string name="DictatorHubEmpty">{empty}</string>
+    <string name="DictatorHubSaved">{saved}</string>
+    <string name="DictatorHubDelete">{delete}</string>
+    <string name="DictatorHubCancel">{cancel}</string>
+</resources>""",
+    )
+
+hub = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DictatorHub.java"
+hub.parent.mkdir(parents=True, exist_ok=True)
+hub.write_text(r"""/*
+ * Dictator_gram local-first hub.
+ * Private notes are encrypted with an Android Keystore AES-GCM key.
+ * This module stores only text explicitly entered by the user; it does not
+ * read Telegram chats, messages, contacts, sessions, or credentials.
+ */
+package org.telegram.ui;
+
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.text.InputType;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.R;
+
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+
+import android.util.Base64;
+
+public final class DictatorHub {
+    private static final String PREFS = "dictator_local_vault";
+    private static final String KEY_ALIAS = "dictator_gram_local_vault_v1";
+    private static final String DATA_KEY = "encrypted_notes_v1";
+    private static final int GCM_TAG_BITS = 128;
+
+    private DictatorHub() {}
+
+    private static String s(int id) {
+        return LocaleController.getString(id);
+    }
+
+    public static void show(Context context) {
+        if (context == null) return;
+        final String[] actions = {
+            s(R.string.DictatorHubNewNote),
+            s(R.string.DictatorHubSearch),
+            s(R.string.DictatorHubBrowse),
+            s(R.string.DictatorHubPrivacy)
+        };
+        AlertDialog dialog = new AlertDialog.Builder(context)
+            .setTitle(s(R.string.DictatorHubTitle))
+            .setItems(actions, (d, which) -> {
+                if (which == 0) createNote(context, null, -1);
+                else if (which == 1) search(context);
+                else if (which == 2) browse(context, null);
+                else showPrivacy(context);
+            })
+            .setNegativeButton(s(R.string.DictatorHubCancel), null)
+            .create();
+        dialog.show();
+    }
+
+    private static SecretKey getKey() throws Exception {
+        KeyStore store = KeyStore.getInstance("AndroidKeyStore");
+        store.load(null);
+        if (!store.containsAlias(KEY_ALIAS)) {
+            KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+            generator.init(new KeyGenParameterSpec.Builder(
+                KEY_ALIAS,
+                KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT
+            ).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+             .setRandomizedEncryptionRequired(true)
+             .build());
+            generator.generateKey();
+        }
+        return (SecretKey) store.getKey(KEY_ALIAS, null);
+    }
+
+    private static JSONArray readNotes(Context context) throws Exception {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String encoded = prefs.getString(DATA_KEY, null);
+        if (encoded == null || encoded.isEmpty()) return new JSONArray();
+        String[] parts = encoded.split(":", 2);
+        if (parts.length != 2) throw new IllegalStateException("Invalid encrypted vault format");
+        byte[] iv = Base64.decode(parts[0], Base64.NO_WRAP);
+        byte[] ciphertext = Base64.decode(parts[1], Base64.NO_WRAP);
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.DECRYPT_MODE, getKey(), new GCMParameterSpec(GCM_TAG_BITS, iv));
+        return new JSONArray(new String(cipher.doFinal(ciphertext), StandardCharsets.UTF_8));
+    }
+
+    private static void writeNotes(Context context, JSONArray notes) throws Exception {
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.ENCRYPT_MODE, getKey());
+        byte[] ciphertext = cipher.doFinal(notes.toString().getBytes(StandardCharsets.UTF_8));
+        String encoded = Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP)
+            + ":" + Base64.encodeToString(ciphertext, Base64.NO_WRAP);
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putString(DATA_KEY, encoded).commit();
+    }
+
+    private static void createNote(Context context, JSONObject existing, int index) {
+        final EditText editor = new EditText(context);
+        editor.setTextSize(16);
+        editor.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
+        editor.setMinLines(5);
+        editor.setMaxLines(12);
+        editor.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        editor.setHint("Write a private note…");
+        if (existing != null) editor.setText(existing.optString("body", ""));
+        int pad = (int) (20 * context.getResources().getDisplayMetrics().density);
+        editor.setPadding(pad, pad, pad, pad);
+        AlertDialog dialog = new AlertDialog.Builder(context)
+            .setTitle(s(R.string.DictatorHubNewNote))
+            .setView(editor, pad / 2, pad / 2, pad / 2, 0)
+            .setPositiveButton("Save", (d, which) -> {
+                String body = editor.getText().toString().trim();
+                if (body.isEmpty()) return;
+                try {
+                    JSONArray notes = readNotes(context);
+                    JSONObject note = existing == null ? new JSONObject() : existing;
+                    String title = body.split("\\\\R", 2)[0];
+                    if (title.length() > 64) title = title.substring(0, 64);
+                    note.put("id", existing == null ? System.currentTimeMillis() : existing.optLong("id"));
+                    note.put("title", title);
+                    note.put("body", body);
+                    note.put("updated", System.currentTimeMillis());
+                    if (existing == null) notes.put(note);
+                    else notes.put(index, note);
+                    writeNotes(context, notes);
+                    Toast.makeText(context, s(R.string.DictatorHubSaved), Toast.LENGTH_SHORT).show();
+                } catch (Exception e) {
+                    Toast.makeText(context, "Could not save encrypted note", Toast.LENGTH_LONG).show();
+                }
+            })
+            .setNegativeButton(s(R.string.DictatorHubCancel), null)
+            .create();
+        dialog.show();
+    }
+
+    private static void search(Context context) {
+        EditText input = new EditText(context);
+        input.setSingleLine(true);
+        input.setHint(s(R.string.DictatorHubSearch));
+        new AlertDialog.Builder(context)
+            .setTitle(s(R.string.DictatorHubSearch))
+            .setView(input)
+            .setPositiveButton("Search", (d, w) -> browse(context, input.getText().toString()))
+            .setNegativeButton(s(R.string.DictatorHubCancel), null)
+            .show();
+    }
+
+    private static void browse(Context context, String query) {
+        try {
+            JSONArray notes = readNotes(context);
+            List<Integer> indices = new ArrayList<>();
+            List<String> labels = new ArrayList<>();
+            String needle = query == null ? "" : query.trim().toLowerCase();
+            for (int i = 0; i < notes.length(); i++) {
+                JSONObject note = notes.getJSONObject(i);
+                String title = note.optString("title", "Note");
+                String body = note.optString("body", "");
+                if (!needle.isEmpty() && !title.toLowerCase().contains(needle)
+                    && !body.toLowerCase().contains(needle)) continue;
+                indices.add(i);
+                labels.add(title);
+            }
+            if (indices.isEmpty()) {
+                Toast.makeText(context, s(R.string.DictatorHubEmpty), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            final int[] mapping = new int[indices.size()];
+            for (int i = 0; i < indices.size(); i++) mapping[i] = indices.get(i);
+            new AlertDialog.Builder(context)
+                .setTitle(s(R.string.DictatorHubBrowse))
+                .setItems(labels.toArray(new String[0]), (d, which) ->
+                    showNote(context, mapping[which]))
+                .setNegativeButton(s(R.string.DictatorHubCancel), null)
+                .show();
+        } catch (Exception e) {
+            Toast.makeText(context, "Encrypted library could not be opened", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private static void showNote(Context context, int index) {
+        try {
+            JSONArray notes = readNotes(context);
+            if (index < 0 || index >= notes.length()) return;
+            JSONObject note = notes.getJSONObject(index);
+            new AlertDialog.Builder(context)
+                .setTitle(note.optString("title", "Note"))
+                .setMessage(note.optString("body", ""))
+                .setPositiveButton("Edit", (d, w) -> createNote(context, note, index))
+                .setNeutralButton(s(R.string.DictatorHubDelete), (d, w) -> deleteNote(context, index))
+                .setNegativeButton(s(R.string.DictatorHubCancel), null)
+                .show();
+        } catch (Exception e) {
+            Toast.makeText(context, "Could not open note", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private static void deleteNote(Context context, int index) {
+        try {
+            JSONArray source = readNotes(context);
+            JSONArray result = new JSONArray();
+            for (int i = 0; i < source.length(); i++) if (i != index) result.put(source.get(i));
+            writeNotes(context, result);
+            Toast.makeText(context, "Deleted locally", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(context, "Could not delete note", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private static void showPrivacy(Context context) {
+        int count = 0;
+        try { count = readNotes(context).length(); } catch (Exception ignored) {}
+        String message = "Private notes: " + count
+            + "\\nStorage: AES-GCM encrypted with Android Keystore"
+            + "\\nAI processing of Telegram chats: disabled"
+            + "\\nThis library stores only text you enter here; it does not import Telegram messages."
+            + "\\nThis is a local notes foundation, not yet a full conversation backup.";
+        new AlertDialog.Builder(context)
+            .setTitle(s(R.string.DictatorHubPrivacy))
+            .setMessage(message)
+            .setPositiveButton("OK", null)
+            .show();
+    }
+}
+""", encoding="utf-8")
+
+print("Applied Dictator Hub settings entry and encrypted local-notes foundation.")
