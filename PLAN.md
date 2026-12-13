@@ -1,6 +1,6 @@
 # Dictator_gram — Implementation Plan
 
-**Status:** Owner-approved direction; build pipeline bootstrap committed; first APK build still requires a verified Actions run.  
+**Status:** Full scope reconciled; implementation incomplete. Latest workflow run #21 pending; no feature-complete APK exists.  
 **Workflow:** SPEC → PLAN → BUILD → TEST → REVIEW → SHIP
 
 ## Product direction
@@ -81,11 +81,11 @@ Create a personal Android Telegram client inspired by the usability, speed, cust
 - Maintain `PROJECT_STATE.md` at each meaningful checkpoint.
 
 ## Current checkpoint
-- Working branch: `phase-0/source-audit`.
-- GitHub Actions workflow and branding overlay are committed.
-- No successful workflow run or APK artifact has yet been verified.
-- SPEC v1.2 now includes the client-inspiration direction and the human-only default Blocked Users list behavior.
-- Next immediate task: run the Android APK workflow, inspect logs, fix build failures, and verify the first installable debug APK.
+- Working branch: `feature/full-approved-scope` (based on `phase-0/source-audit`).
+- GitHub Actions workflow and branding overlay exist; the branding-only APK is not accepted as product delivery.
+- A narrow custom channel-reaction UI overlay is committed; it is not the full feature set.
+- Full historical scope is consolidated in APPROVED_FEATURES.md. The latest workflow run #21 is pending; build success alone is not feature acceptance.
+- Next task: implement the independent UI foundation and feature modules, then verify them individually.
 
 ## Phase 10 — Dictator Workspace and Theme Studio
 - Implement local-first Workspace for saved references, links, files, notes, and reminders associated with conversations.
