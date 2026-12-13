@@ -120,3 +120,27 @@ For each module:
 - Test Arabic RTL/English, accessibility, offline/retry/error states, account isolation, privacy boundaries, and update compatibility.
 - Review every feature against SPEC.md acceptance principles before personal APK delivery.
 
+
+
+## Phase 13 — Consolidated additions and Telegram capability verification
+- Implement bot-account storage and identity separation, unified inbox, Smart Operations Center, bot fleet, saved commands and redacted operation logs.
+- Implement Session Manager using official session APIs; add confirmation and revoke-result handling.
+- Implement official channel reaction management including custom emoji IDs where the channel/server accepts them; verify with a second official Telegram client.
+- Implement sticker picker and contextual per-message sticker action; distinguish normal sticker replies from official reactions.
+- Implement extended local bio editor with server-limit handling, Smart Caption overflow preservation, and official account-deletion shortcut.
+- Implement Dictator Privacy Shield local protections and document the hard boundary around public-group membership visibility.
+- Implement encrypted backup/restore with integrity checks and explicit exclusions for credentials.
+- Add tests for each supported/unsupported state and every failure path.
+
+## Phase 14 — UI rebuild and feature completeness
+- Replace the stock upstream presentation with a distinct Dictator_gram interface across chat list, conversation, profiles, settings, accounts, and channel administration.
+- Ensure every approved feature in APPROVED_FEATURES.md has an implementation status, test evidence and limitations record.
+- Do not treat branding-only APKs or a successful compile as feature delivery.
+
+## Phase 15 — Independent verification and release candidate
+- Build and install on Android 13 / low-resource target profile.
+- Run unit, integration, UI and regression tests; validate Arabic RTL/English and account isolation.
+- Test Telegram server-backed behavior from a second official client/account.
+- Produce a release checklist mapping every approved feature to test evidence. Any required missing/failed feature blocks "complete" delivery.
+- Keep the branch isolated; no merge to main or release publication without owner approval.
+
