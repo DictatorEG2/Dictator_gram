@@ -21,6 +21,9 @@
 ## Approved scope
 - Multi-account management and fast account switching.
 - Stories and local Story Vault; viewer information only while Telegram provides it.
+- Top conversation tabs: People, Groups, Bots, Channels, plus owner-created custom lists.
+- Saved Messages: pin/bookmark important entries, organize by folders/tags, search, multi-select, Select All, and Copy All.
+
 - Flexible reaction UI within Telegram API/server capabilities.
 - Chat, group, navigation, and theme customization.
 - Privacy and security controls, spam filtering, suspicious-link warnings.
@@ -53,8 +56,8 @@
 
 ## Current checkpoint
 1. Repository ownership and collaborator Write permission verified.
-2. SPEC.md updated to v1.2 with inspiration direction and blocked-list behavior.
-3. PLAN.md updated with staged implementation and first APK verification as the immediate task.
+2. SPEC.md updated with inspiration direction, blocked-list behavior, custom conversation tabs/lists, and Saved Messages pin/organize/select/copy requirements.
+3. PLAN.md updated with staged implementation for conversation tabs/custom lists and Saved Messages controls; first APK verification remains the immediate build task.
 4. Working branch: `phase-0/source-audit`; no changes merged to main.
 5. GitHub Actions workflow: `.github/workflows/android-apk.yml`.
 6. Branding script: `tools/apply_branding.py`.
