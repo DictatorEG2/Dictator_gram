@@ -223,3 +223,35 @@ For every feature, document its execution boundary:
 - **External/policy-gated:** requires an explicitly approved provider or policy clarification.
 Do not advertise a feature as available until its implementation and relevant tests pass.
 
+
+
+## 22. Consolidated approved additions — authoritative register
+See **APPROVED_FEATURES.md** for the complete owner-approved feature register and acceptance gate. This register supersedes conflicting older draft language where the owner later narrowed scope.
+
+### 22.1 Bot accounts and multi-bot fleet
+- Add multiple owner-controlled bot accounts using Bot Tokens; encrypt tokens locally and never print them in logs.
+- Provide a bot/user identity switcher and a unified inbox that clearly labels which account received each message and sends from that exact identity.
+- Add Smart Operations Center, bot fleet selection/groups, saved commands/tasks, per-bot result reporting, rate limiting, duplicate prevention, and immediate stop.
+- Enforce Bot API vs MTProto capability boundaries. Only supported, authorized operations may execute; no spam, fake engagement, or user-account impersonation.
+
+### 22.2 Session manager and backup
+- Show active personal-account sessions/devices and revoke only via supported official Telegram methods.
+- Encrypted local backup/restore for selected settings, themes, lists, and workspace data with integrity checks. Never include credentials/tokens by default.
+
+### 22.3 Channel reactions and contextual stickers
+- Provide a channel reaction manager for channels the owner administers, using official Telegram standard/custom-emoji reaction types and the official server method. Confirm server acceptance and verify from an independent official client.
+- Add an Add Sticker/custom sticker picker and a sticker action beside messages for contextual use.
+- A custom emoji may be a valid official reaction when Telegram accepts its custom-emoji document ID; ordinary arbitrary sticker files cannot be forced into official reaction slots. Respect Premium, sticker-pack, channel boost, permission and server restrictions. Local-only decoration must never be represented as a server reaction.
+
+### 22.4 Bio, captions, and deletion
+- Allow longer bio drafting in the local editor; server-side Telegram limits remain authoritative. Offer local-only extended profile note if rejected.
+- Smart Caption must preserve overflow text and offer a previewed follow-up send instead of silent truncation; respect server caption limits.
+- Settings account deletion shortcut opens https://my.telegram.org/auth?to=delete; final deletion stays on Telegram's official website.
+
+### 22.5 Privacy / Anti-OSINT
+- Add local privacy hardening, app lock, protected local metadata, encrypted local data and safe diagnostics.
+- Keep the public username visible. Do not claim the app can hide membership in public Telegram groups/channels from external OSINT bots or override Telegram server visibility.
+
+### 22.6 Explicit scope exclusion
+- Owner explicitly excluded notifications from project effort. Do not implement new notification center, notification enhancements, diagnostics, push/Firebase work or notification history. Baseline upstream notification code may remain if required by upstream app stability.
+
