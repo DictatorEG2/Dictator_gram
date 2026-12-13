@@ -3,63 +3,64 @@
 - **Owner:** DictatorEG2
 - **Execution collaborator:** DictatorEG-coder (Write access)
 - **Platform:** Android
-- **Product:** Telegram-compatible Android client with an independent UI and added client-side capabilities
+- **Product:** Personal Telegram-compatible Android client with independent Dictator_gram identity and expanded client-side features
 - **Repository:** https://github.com/DictatorEG2/Dictator_gram
 - **Default branch:** main
 - **Working branch:** phase-0/source-audit
-- **Current phase:** Personal build bootstrap started on phase-0/source-audit
-- **Development status:** Upstream source is fetched by CI at build time; first app-identity overlay and APK workflow are committed. No Telegram source snapshot is vendored into this repository.
+- **Current phase:** Build bootstrap and first APK verification
+- **Development status:** GitHub Actions build workflow and initial branding overlay are committed. No successful workflow run or APK artifact has yet been verified.
 
-## Workflow
-
-SPEC → PLAN → BUILD → TEST → REVIEW → SHIP
+## Product direction
+- Deliver a polished, full-featured personal client inspired by Telegram X, Telegram Plus, Telegram Gold, and similar clients.
+- Inspiration is about usability, customization, speed, and feature depth; it does not authorize copying their branding or assets.
+- Preserve all approved Dictator_gram features.
+- App name: Dictator_gram.
+- Visual direction: Dark Luxury, charcoal/black with restrained crimson and electric-blue accents; Arabic RTL and English.
+- First deliverable: installable debug APK, then iterative UI and feature implementation.
 
 ## Approved scope
-
-- Multi-account management and fast account switching
-- Stories, local Story Vault/archive, and viewer information when Telegram makes it available
-- More flexible reactions within Telegram API/server capabilities
-- Chat, group, navigation, and theme customization
-- Privacy and security controls, spam filtering, and suspicious-link warnings
-- Download manager and storage controls
-- Unified notification center and notification diagnostics
-- Advanced and cross-account search where data access permits
-- Smart message tools, translation, transcription, and scheduled messages where supported
-- Dictator AI only for data sources/use cases permitted by Telegram API Terms; AI processing of Telegram-originated chat content is blocked pending authoritative clarification
-- Encrypted local library and encrypted local backups
-- Dictator Control Center and activity dashboard
-- Low-resource/performance mode for budget Android devices
+- Multi-account management and fast account switching.
+- Stories and local Story Vault; viewer information only while Telegram provides it.
+- Flexible reaction UI within Telegram API/server capabilities.
+- Chat, group, navigation, and theme customization.
+- Privacy and security controls, spam filtering, suspicious-link warnings.
+- Download manager and storage controls.
+- Unified notification center and diagnostics.
+- Advanced and cross-account search over accessible content.
+- Smart message tools where platform and policy permit.
+- Encrypted local library and backups.
+- Dictator Control Center and activity dashboard.
+- Low-resource/performance mode for budget Android devices.
+- **Blocked Users list requirement:** show human accounts only by default. Blocked bots remain blocked but are not shown in the people list; manage them separately if reliable classification/data is available. Unknown account types must not be guessed and must not be silently unblocked.
 
 ## Non-negotiable engineering rules
-
-- Do not remove existing features without explicit approval.
+- Do not remove approved features without explicit approval.
 - Do not introduce paid services or mandatory paid dependencies without approval.
 - Do not claim a feature works until it has been tested.
 - Protect account sessions, tokens, backups, and private local data.
 - Avoid unnecessary background work, excessive memory use, and N+1 network/database patterns.
 - Use pagination for large lists; prefer batches and bounded loading.
 - Preserve signing keys and release credentials; never generate replacement app-signing keys without approval.
-- Maintain this file as the project state changes.
-- Keep all implementation work on reviewed branches and do not publish to main without approval.
+- Maintain this file as project state changes.
+- Keep implementation on reviewed branches; do not publish to main without approval.
 
 ## Platform and policy limitations
-
-- The app is a client of Telegram's official network. A client modification cannot override server-enforced rules.
-- Story posting, story viewer-history availability/retention, reaction permissions/limits, account sessions, and other server-controlled behavior must be verified against the current Telegram API and account permissions.
+- The app uses Telegram's official network; client-side changes cannot override server-enforced rules.
+- Stories, viewer-history retention, reactions, sessions, and other server-controlled behavior remain subject to Telegram's API and account permissions.
 - Local story archiving is not the same as keeping a story published on Telegram.
-- Telegram API Terms prohibit using/accessing/aggregating Telegram-originated data to train, fine-tune, develop, enhance, or deploy AI/ML models. Processing Telegram chat content with Dictator AI is blocked pending authoritative clarification.
-- API clients must preserve core Telegram behavior and must not silently change read/typing/last-seen or self-destructing-content semantics.
+- AI/ML processing of Telegram-originated content remains disabled while the current Telegram API Terms restriction applies.
 - Android background execution and notification delivery are affected by OS and device-vendor battery policies.
 
 ## Current checkpoint
-
 1. Repository ownership and collaborator Write permission verified.
-2. SPEC.md and initial PLAN.md are present on main.
-3. Phase 0 audit branch created: `phase-0/source-audit`.
-4. Preliminary audit recorded in AUDIT.md; PLAN.md updated on the audit branch.
-5. Added a GitHub Actions debug APK workflow at .github/workflows/android-apk.yml. It checks out TelegramMessenger/Telegram-Android with recursive submodules, sets up JDK 17 / Android SDK 36 / NDK 27.2.12479018 / CMake 3.22.1, and attempts the afatDebug variant.
-6. Added tools/apply_branding.py to set the app label to Dictator_gram, add a custom dark/crimson/electric-blue vector launcher icon, and use the private package ID com.dictator.gram (debug suffix .beta).
-7. The workflow commit exists, but no successful workflow run or APK artifact has yet been verified.
-8. Source choice, full third-party license inventory, feature-to-module mapping, API credentials, stable signing and upstream pinning remain open.
-9. Private/personal use does not waive Telegram API Terms. AI/ML processing of Telegram-originated platform data remains blocked by the current terms.
-10. Do not merge to main or distribute a release APK. Keep work on the personal branch until tested and signed safely.
+2. SPEC.md updated to v1.2 with inspiration direction and blocked-list behavior.
+3. PLAN.md updated with staged implementation and first APK verification as the immediate task.
+4. Working branch: `phase-0/source-audit`; no changes merged to main.
+5. GitHub Actions workflow: `.github/workflows/android-apk.yml`.
+6. Branding script: `tools/apply_branding.py`.
+7. Workflow builds Telegram Android afatDebug with JDK 17 / Android SDK 36 / NDK 27.2.12479018 / CMake 3.22.1 and applies Dictator_gram branding.
+8. Workflow has not yet been verified by a successful run; no APK artifact is confirmed.
+9. The debug package uses `com.dictator.gram.beta` due upstream debug suffix; release package identity must be checked before release.
+10. Own Telegram API credentials and stable signing configuration remain to be configured securely. Never paste secrets into chat.
+11. AI/ML over Telegram-originated content remains disabled pending authoritative clarification.
+12. Do not merge to main or claim a release APK exists until successful build, install, and review.
