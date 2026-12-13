@@ -79,6 +79,29 @@ jobs:
           grep -E '^(APP_PACKAGE|APP_VERSION_CODE|APP_VERSION_NAME|IS_PRIVATE)=' gradle.properties
           python3 ../dictator-config/tools/apply_branding.py .
 
+      - name: Inject Telegram API credentials
+        working-directory: telegram-src
+        env:
+          DICTATOR_API_ID: ${{ secrets.DICTATOR_API_ID }}
+          DICTATOR_API_HASH: ${{ secrets.DICTATOR_API_HASH }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          api_id = os.environ.get("DICTATOR_API_ID", "").strip()
+          api_hash = os.environ.get("DICTATOR_API_HASH", "").strip()
+          if not api_id.isdigit() or not re.fullmatch(r"[0-9a-fA-F]{32}", api_hash):
+              raise SystemExit("Telegram API credentials are missing or malformed; check repository Actions secrets.")
+          path = Path("TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java")
+          source = path.read_text()
+          source, n1 = re.subn(r"public static int APP_ID = [0-9]+;", f"public static int APP_ID = {api_id};", source, count=1)
+          source, n2 = re.subn(r'public static String APP_HASH = "[0-9a-fA-F]{32}";', f'public static String APP_HASH = "{api_hash}";', source, count=1)
+          if n1 != 1 or n2 != 1:
+              raise SystemExit("Could not safely locate Telegram API credential fields in BuildVars.java.")
+          path.write_text(source)
+          print("Telegram API credentials injected into BuildVars.java (values hidden).")
+          PY
+
       - name: Build Dictator_gram debug APK
         working-directory: telegram-src
         env:
