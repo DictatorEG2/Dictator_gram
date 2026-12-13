@@ -144,3 +144,20 @@ For each module:
 - Produce a release checklist mapping every approved feature to test evidence. Any required missing/failed feature blocks "complete" delivery.
 - Keep the branch isolated; no merge to main or release publication without owner approval.
 
+
+
+## Phase 16 — Restore complete v1.1 approved scope
+- Implement Dictator AI shell and permitted assistant utilities for user-provided/non-Telegram content only; keep Telegram-originated chat/media processing disabled pending authoritative policy clearance.
+- Implement local library for selected messages/media/files/links with folders, tags, search, pinning and offline access.
+- Implement encrypted Conversation Backup, integrity verification and restore for explicitly selected data; exclude secrets by default and distinguish local snapshots from Telegram cloud state.
+- Implement searchable Dictator Control Center and privacy-conscious local Activity Dashboard.
+- Complete every pain-point category in APPROVED_FEATURES.md: spam/scams, inbox overload, search, downloads/storage, identity confusion, send/edit/delete/forward safety, group/channel administration, media usability, connectivity/retry, data/battery/performance, contact-sync transparency, accessibility/RTL and trustworthy diagnostics.
+- Do not implement any notification-center, quiet-hours, notification-history, notification-diagnostic, per-account notification enhancement or push/Firebase feature. This later owner decision supersedes all earlier plan text.
+- Each module must have implementation evidence and unit/UI/integration/regression tests; server-backed operations require independent official-client verification.
+
+## Phase 17 — Full-scope audit closure
+- Walk every requirement in APPROVED_FEATURES.md against the actual source tree and implementation, one by one.
+- Mark each requirement IMPLEMENTED / PARTIAL / BLOCKED / NOT STARTED with commit and test evidence; no blanket completion labels.
+- Verify the distinct Dictator_gram design across app navigation, chat list, conversation, profile, settings, accounts, channel administration and all new modules.
+- Verify all supported features on Android 13 and a low-resource device profile, including account isolation, Arabic RTL/English, accessibility, offline behavior, storage and restore.
+- Do not create a release candidate while any required feature remains unimplemented or untested.
