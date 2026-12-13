@@ -130,6 +130,22 @@ for rel, title, info, new_note, search, browse, privacy, empty, saved, delete, c
 </resources>""",
     )
 
+for rel, title, info, open_label in [
+    ("TMessagesProj/src/main/res/values/strings.xml",
+     "Delete Telegram Account", "Account deletion is completed only on Telegram's official website. Dictator_gram will not ask for your login code or password.", "Open official page"),
+    ("TMessagesProj/src/main/res/values-ar/strings.xml",
+     "حذف حساب تيليجرام", "يتم حذف الحساب نهائيًا من موقع تيليجرام الرسمي فقط. لن يطلب Dictator_gram رمز الدخول أو كلمة المرور.", "فتح الصفحة الرسمية"),
+]:
+    patch_once(
+        ROOT / rel,
+        "</resources>",
+        f"""    <string name="DictatorHubDeleteAccount">{title}</string>
+    <string name="DictatorHubDeleteAccountInfo">{info}</string>
+    <string name="DictatorHubOpenOfficialPage">{open_label}</string>
+</resources>""",
+    )
+
+
 hub = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DictatorHub.java"
 hub.parent.mkdir(parents=True, exist_ok=True)
 hub.write_text(r"""/*
@@ -142,7 +158,9 @@ package org.telegram.ui;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.text.InputType;
@@ -187,7 +205,8 @@ public final class DictatorHub {
             s(R.string.DictatorHubNewNote),
             s(R.string.DictatorHubSearch),
             s(R.string.DictatorHubBrowse),
-            s(R.string.DictatorHubPrivacy)
+            s(R.string.DictatorHubPrivacy),
+            s(R.string.DictatorHubDeleteAccount)
         };
         AlertDialog dialog = new AlertDialog.Builder(context)
             .setTitle(s(R.string.DictatorHubTitle))
@@ -195,7 +214,8 @@ public final class DictatorHub {
                 if (which == 0) createNote(context, null, -1);
                 else if (which == 1) search(context);
                 else if (which == 2) browse(context, null);
-                else showPrivacy(context);
+                else if (which == 3) showPrivacy(context);
+                else if (which == 4) deleteAccount(context);
             })
             .setNegativeButton(s(R.string.DictatorHubCancel), null)
             .create();
@@ -353,6 +373,24 @@ public final class DictatorHub {
         } catch (Exception e) {
             Toast.makeText(context, "Could not delete note", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private static void deleteAccount(Context context) {
+        new AlertDialog.Builder(context)
+            .setTitle(s(R.string.DictatorHubDeleteAccount))
+            .setMessage(s(R.string.DictatorHubDeleteAccountInfo))
+            .setPositiveButton(s(R.string.DictatorHubOpenOfficialPage), (dialog, which) -> {
+                try {
+                    context.startActivity(new Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("https://my.telegram.org/auth?to=delete")
+                    ));
+                } catch (Exception e) {
+                    Toast.makeText(context, "Could not open Telegram's official page", Toast.LENGTH_LONG).show();
+                }
+            })
+            .setNegativeButton(s(R.string.DictatorHubCancel), null)
+            .show();
     }
 
     private static void showPrivacy(Context context) {
