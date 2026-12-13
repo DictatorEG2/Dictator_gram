@@ -87,3 +87,36 @@ Create a personal Android Telegram client inspired by the usability, speed, cust
 - No successful workflow run or APK artifact has yet been verified.
 - SPEC v1.2 now includes the client-inspiration direction and the human-only default Blocked Users list behavior.
 - Next immediate task: run the Android APK workflow, inspect logs, fix build failures, and verify the first installable debug APK.
+
+## Phase 10 — Dictator Workspace and Theme Studio
+- Implement local-first Workspace for saved references, links, files, notes, and reminders associated with conversations.
+- Implement Theme Studio with preview, per-chat customization, import/export, accessibility, and RTL regression tests.
+- Clearly label local data versus Telegram-synced data; protect workspace data and backups.
+
+## Phase 11 — Telegram pain-point remediation
+Implement the common-friction requirements in SPEC.md as independently testable modules:
+1. Notification diagnostics and noise controls, with Android battery/background explanations.
+2. Spam/suspicious-link filtering and native report/block shortcuts.
+3. Inbox decluttering, priority views, unread filters, and custom lists.
+4. Universal Search filters, saved searches, and protected local indexing.
+5. Storage dashboard, download queue, data saver, and safe cleanup preview.
+6. Account identity safeguards and per-account settings.
+7. Optional send confirmation, safe pre-transmission undo where feasible, and explicit edit/delete/forward scope.
+8. Group/channel admin shortcuts constrained by Telegram roles and API permissions.
+9. Media gallery/player controls, accessibility, compact mode, and one-handed usability.
+10. Connection diagnostics, retry states, low-resource/battery profiles, and reliable draft handling.
+11. Contact-sync transparency and local privacy controls.
+12. Privacy-conscious diagnostics and redacted bug reports.
+
+For each module:
+- Mark each behavior Local, Telegram API/server, Android/device, or External/policy-gated.
+- Implement the local safe subset first; do not fake server capabilities.
+- Add unit/UI/regression tests and document unsupported cases.
+- Do not add paid services or external processing without approval.
+
+## Phase 12 — Integration, profiling, and acceptance
+- Integrate Workspace, Theme Studio, Control Center, and pain-point modules without duplicating settings or background services.
+- Profile startup, scrolling, memory, battery/background activity, storage, and download behavior on a low-resource Android profile.
+- Test Arabic RTL/English, accessibility, offline/retry/error states, account isolation, privacy boundaries, and update compatibility.
+- Review every feature against SPEC.md acceptance principles before personal APK delivery.
+
