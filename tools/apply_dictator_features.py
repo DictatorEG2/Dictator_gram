@@ -81,6 +81,7 @@ patch_once(
 """,
     """        items.add(SettingCell.Factory.of(10, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, getString(R.string.SettingsLanguage), LocaleController.getCurrentLanguageName()));
         items.add(SettingCell.Factory.of(9001, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_data, getString(R.string.DictatorHubTitle), getString(R.string.DictatorHubInfo)));
+        items.add(SettingCell.Factory.of(9002, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_delete, getString(R.string.DictatorHubDeleteAccount), getString(R.string.DictatorHubDeleteAccountInfo)));
 
         items.add(UItem.asShadow(null));
 """,
@@ -98,6 +99,9 @@ patch_once(
                 break;
             case 9001:
                 DictatorHub.show(getParentActivity());
+                break;
+            case 9002:
+                DictatorHub.showDeleteAccount(getParentActivity());
                 break;
 
             case 11:
@@ -215,7 +219,7 @@ public final class DictatorHub {
                 else if (which == 1) search(context);
                 else if (which == 2) browse(context, null);
                 else if (which == 3) showPrivacy(context);
-                else if (which == 4) deleteAccount(context);
+                else if (which == 4) showDeleteAccount(context);
             })
             .setNegativeButton(s(R.string.DictatorHubCancel), null)
             .create();
@@ -375,7 +379,7 @@ public final class DictatorHub {
         }
     }
 
-    private static void deleteAccount(Context context) {
+    public static void showDeleteAccount(Context context) {
         new AlertDialog.Builder(context)
             .setTitle(s(R.string.DictatorHubDeleteAccount))
             .setMessage(s(R.string.DictatorHubDeleteAccountInfo))
