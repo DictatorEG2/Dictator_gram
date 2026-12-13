@@ -110,3 +110,28 @@ References:
 **Blocked:** AI processing of Telegram-originated content until authoritative policy clarification.
 
 **Not started:** importing Telegram source, changing app code, creating production signing material, or publishing an APK.
+
+
+## 8. Owner-approved additions — feasibility updates (2026-12-13)
+| Addition | Boundary | Feasibility / hard limit |
+|---|---|---|
+| Bot accounts / fleet | Telegram Bot API + local | Multiple owned tokens can be stored locally encrypted. Bot API is not MTProto: bots cannot impersonate users or perform user-only operations; permissions, rate limits and chat membership apply. |
+| Unified Inbox | Local + Bot API/MTProto | Feasible for chats accessible to each identity; must show the receiving identity and route replies through that same identity. |
+| Smart Operations / Saved Commands | Local orchestration + official APIs | Feasible for permitted operations only; implement throttling, duplicate prevention, stop and per-target results. |
+| Session Manager | Telegram API/server | List/revoke only where official account-session APIs expose the data and authorize the action. |
+| Official custom emoji reactions | Telegram API/server | MTProto defines reactionCustomEmoji and setChatAvailableReactions. Telegram TDLib documentation says channel custom emoji reactions are limited by channel boost level; server validates document and returns errors such as DOCUMENT_INVALID / REACTION_INVALID. Test on actual channel and official client. |
+| Arbitrary sticker as official reaction | Telegram API/server | Not guaranteed. Custom emoji reaction documents and ordinary sticker documents are distinct concepts; do not assume any sticker can be used as a reaction. |
+| Contextual sticker action beside message | Client + Telegram API | Feasible as a UI affordance to send a sticker in message context (for example, as a reply) if the underlying send method supports it. It is not the same as a reaction counter. |
+| Extended bio | Client + server validation | Local editor can accept longer drafts; cannot override Telegram's server-side bio length validation. Offer a local-only extended note when server rejects. |
+| Smart Caption | Client + server validation | Preserve full user text locally and split overflow into an explicitly previewed follow-up message; cannot override server caption limits. |
+| Privacy Shield / Anti-OSINT | Local | Protect local data and minimize app-side exposure. Cannot hide server-visible public-group membership from external Telegram bots or change Telegram's server visibility. |
+| Encrypted backup | Local | Feasible for selected app data with integrity checks. Exclude session credentials, API hash and bot tokens by default; never claim recoverability without a defined key-recovery path. |
+| Delete account shortcut | Android link | Opens Telegram's official deletion page; final authentication/deletion is external. |
+| Notifications | Excluded by owner | No new notification work; retain upstream baseline only if necessary. |
+
+The owner explicitly requested no notification work. This overrides older draft requirements for a notification center, notification diagnostics, notification history, and per-account notification enhancements. Keep this audit current as the upstream source is inspected and features are implemented.
+
+## 9. Build status correction
+- GitHub Actions run #14 succeeded on 2026-12-13, run ID `49060491234`, commit `3feb113dda6627805eb19f3b6e855e8f56fe1847`.
+- That run built upstream Telegram Android with the Dictator_gram app identity/branding overlay. It did not implement the independent UI or the approved feature set and is not accepted as completed product delivery.
+- The workflow still fetches upstream `master` dynamically; pinning a reviewed upstream SHA and auditing source integration remain open.
