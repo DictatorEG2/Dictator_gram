@@ -13,6 +13,24 @@
 - Identify upstream update strategy and define how changes will be rebased or merged safely.
 - Produce a feasibility matrix: native client implementation, server/API dependency, local-only workaround, or not feasible.
 
+**Current audit findings (2026-12-13):**
+- Preliminary audit is recorded in [AUDIT.md](AUDIT.md) on branch `phase-0/source-audit`.
+- Source candidate: Telegram Android official source at `DrKLO/Telegram`; canonical upstream/mirror relationship still needs confirmation.
+- README prerequisites: Android Studio 2025.1.4, Android SDK 36, NDK 27.2.12479018, recursive submodules.
+- Repository metadata indicates GPL-2.0; exact license text and all submodule/dependency notices still need inspection before importing or redistributing.
+- Public GitHub Actions Linux runner is a plausible free build host for this public repository (4 CPU / 16 GB RAM / 14 GB SSD); a real untouched upstream build has not yet validated this.
+- Telegram API terms create a policy conflict for processing Telegram-originated chat content with AI. Dictator AI over chat content is blocked pending authoritative clarification.
+- Stories and reactions are supported only within Telegram's server-side eligibility, privacy, retention and per-chat/account limits.
+
+**Remaining Phase 0 tasks:**
+1. Verify canonical upstream, current stable tag/commit, exact license, submodules and third-party notices.
+2. Inspect Gradle wrapper, module build files, SDK levels, ABI/NDK/CMake requirements, Firebase and BuildVars.
+3. Map the requested feature areas to source modules.
+4. Confirm app-specific API credentials and secure configuration strategy.
+5. Resolve the AI policy conflict or explicitly mark chat-content AI out of scope.
+6. Run an untouched upstream debug build on GitHub Actions and record resource usage.
+7. Define a pinned upstream update and patch/rebase strategy.
+
 **Exit gate:** written audit and build plan reviewed by the owner.
 
 ## Phase 1 — Project foundation and design system
@@ -47,9 +65,9 @@
 ## Phase 5 — Local library and AI
 
 - Encrypted local library and backup/restore.
-- Dictator AI integration behind explicit consent and provider configuration.
+- Dictator AI integration only for data sources and use cases permitted by Telegram API Terms; processing Telegram-originated chat content is blocked pending authoritative clarification.
 - Verify no private content is transmitted without user action.
-- Evaluate optional local inference only if device performance permits.
+- Evaluate optional local inference only if device performance and policy permit.
 
 ## Phase 6 — Control center, themes, and performance
 
@@ -76,6 +94,7 @@
 
 ## Current status
 
-- Phase 0 has not started.
-- Application code has not been added.
-- This document is a planning draft only.
+- Phase 0 audit is in progress on `phase-0/source-audit`.
+- Preliminary findings are recorded in AUDIT.md.
+- Application source code and build workflows have not been added.
+- No BUILD has started; owner approval is required after the audit and final plan review.
