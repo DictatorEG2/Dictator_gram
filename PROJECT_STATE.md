@@ -7,7 +7,7 @@
 - **Repository:** https://github.com/DictatorEG2/Dictator_gram
 - **Default branch:** main
 - **Working branch:** feature/full-approved-scope (based on phase-0/source-audit)
-- **Current phase:** Full approved-scope reconciliation and implementation restart
+- **Current phase:** Dictator Hub / encrypted local library foundation and full-scope implementation
 - **Development status:** Scope documents and acceptance register are reconciled on feature/full-approved-scope. A narrow custom-reaction UI overlay exists; the full approved feature set is not implemented. The earlier branding-only APK is rejected as product delivery. Latest workflow run #21 is pending; do not treat it as feature-completion evidence.
 
 ## Product direction
