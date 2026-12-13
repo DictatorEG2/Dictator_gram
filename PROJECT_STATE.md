@@ -8,7 +8,7 @@
 - **Default branch:** main
 - **Working branch:** feature/full-approved-scope (based on phase-0/source-audit)
 - **Current phase:** Dictator Hub / encrypted local library foundation and full-scope implementation
-- **Development status:** Scope documents and acceptance register are reconciled on feature/full-approved-scope. A narrow custom-reaction UI overlay exists; the full approved feature set is not implemented. The earlier branding-only APK is rejected as product delivery. Latest workflow run #21 is pending; do not treat it as feature-completion evidence.
+- **Development status:** Full approved scope is consolidated on feature/full-approved-scope. Build #34 successfully compiled the pinned-source overlay containing the Dictator Hub encrypted-notes foundation and channel custom-reaction pack entry. The full approved feature set remains incomplete; on-device validation is still pending. The earlier branding-only APK is rejected as product delivery.
 
 ## Product direction
 - Deliver a polished, full-featured personal client inspired by Telegram X, Telegram Plus, Telegram Gold, and similar clients.
@@ -58,11 +58,11 @@
 1. Repository ownership and collaborator Write permission verified.
 2. SPEC.md updated with inspiration direction, blocked-list behavior, custom conversation tabs/lists, and Saved Messages pin/organize/select/copy requirements.
 3. PLAN.md updated with staged implementation for conversation tabs/custom lists and Saved Messages controls; first APK verification remains the immediate build task.
-4. Working branch: `phase-0/source-audit`; no changes merged to main.
+4. Working branch: `feature/full-approved-scope`; no changes merged to main.
 5. GitHub Actions workflow: `.github/workflows/android-apk.yml`.
 6. Branding script: `tools/apply_branding.py`.
 7. Workflow builds Telegram Android afatDebug with JDK 17 / Android SDK 36 / NDK 27.2.12479018 / CMake 3.22.1 and applies Dictator_gram branding.
-8. Workflow has not yet been verified by a successful run; no APK artifact is confirmed.
+8. The feature-overlay workflow succeeded in Build #34 and uploaded `Dictator_gram-debug-34`; device installation and feature acceptance are not yet verified.
 9. The debug package uses `com.dictator.gram.beta` due upstream debug suffix; release package identity must be checked before release.
 10. Own Telegram API credentials and stable signing configuration remain to be configured securely. Never paste secrets into chat.
 11. AI/ML over Telegram-originated content remains disabled pending authoritative clarification.
@@ -110,6 +110,15 @@ These additions are approved scope only. They do not mean the new features have 
 - The current source audit remains open. Do not claim Phase 0 complete merely because Build #14 succeeded.
 
 
+
+## Build #34 verification — 2026-12-13
+- Workflow run: #34, ID `49145196844`, conclusion `success`.
+- Commit: `134b5d456250762c8b3c340e21ae31cad6d21257` (`Fix Dictator Hub dialog view API`).
+- Working branch: `feature/full-approved-scope`; `main` untouched.
+- Pinned Telegram upstream revision in the workflow: `4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7`.
+- All build steps completed, including overlay validation, feature patch application, Gradle `assembleAfatDebug`, and artifact upload.
+- Artifact: `Dictator_gram-debug-34`, artifact ID `16691334972`, 145,937,513 bytes; artifact ZIP digest `sha256:cb6ccec479a52f401faa7e14c0b5a823ade08b1e9f1322698048093edcdadbe0` (this is the ZIP digest, not the APK's internal SHA-256).
+- The build proves compilation and artifact creation only. It does not prove installation, runtime stability, encryption behavior, UI quality, or server-side reaction acceptance. Keep the two features PARTIAL until device and independent-client tests pass.
 
 ## Full historical scope reconciliation — 2026-12-13
 - Rechecked prior approved v1.1 conversations. In addition to the expanded scope, the original approval explicitly includes Dictator AI (policy-gated), local library, Conversation Backup, Control Center, Activity Dashboard, and all common Telegram pain-point remedies. These are now enumerated in APPROVED_FEATURES.md and Phase 16/17 of PLAN.md.
