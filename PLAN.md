@@ -31,7 +31,7 @@ Create a personal Android Telegram client inspired by the usability, speed, cust
 - Verify filters do not mutate Telegram chat membership or message state.
 
 ## Phase 3 — Core client and accounts
-- Preserve reliable Telegram login, sessions, chats, groups, channels, media, and notifications.
+- Preserve reliable Telegram login, sessions, chats, groups, channels, and media; no new notification feature work.
 - Multi-account support and fast account switching.
 - Explicit active-account selection before sending.
 - Per-account settings and session isolation tests.
@@ -49,10 +49,9 @@ Create a personal Android Telegram client inspired by the usability, speed, cust
 - Reaction favorites and custom quick-reaction bar within server rules.
 - Chat customization, folders, gestures, and navigation.
 
-## Phase 6 — Search, productivity, downloads, and notifications
+## Phase 6 — Search, productivity, and downloads
 - Advanced and cross-account search over accessible content.
 - Download manager, pause/resume where supported, concurrency and storage controls.
-- Unified notification center, quiet hours, and diagnostics.
 - Translation, transcription, reminders, scheduling, and message tools where supported.
 
 ## Phase 7 — Local library and permitted AI
@@ -95,7 +94,7 @@ Create a personal Android Telegram client inspired by the usability, speed, cust
 
 ## Phase 11 — Telegram pain-point remediation
 Implement the common-friction requirements in SPEC.md as independently testable modules:
-1. Notification diagnostics and noise controls, with Android battery/background explanations.
+1. Notification work is explicitly excluded by the owner; preserve baseline upstream compatibility only if required.
 2. Spam/suspicious-link filtering and native report/block shortcuts.
 3. Inbox decluttering, priority views, unread filters, and custom lists.
 4. Universal Search filters, saved searches, and protected local indexing.
