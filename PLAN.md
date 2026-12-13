@@ -1,6 +1,6 @@
 # Dictator_gram — Implementation Plan
 
-**Status:** Full scope reconciled; implementation incomplete. Latest workflow run #21 pending; no feature-complete APK exists.  
+**Status:** Full scope reconciled; implementation incomplete. Build #34 succeeded for the current feature overlay; no feature-complete APK exists.  
 **Workflow:** SPEC → PLAN → BUILD → TEST → REVIEW → SHIP
 
 ## Product direction
@@ -84,7 +84,7 @@ Create a personal Android Telegram client inspired by the usability, speed, cust
 - Working branch: `feature/full-approved-scope` (based on `phase-0/source-audit`).
 - GitHub Actions workflow and branding overlay exist; the branding-only APK is not accepted as product delivery.
 - A narrow custom channel-reaction UI overlay is committed; it is not the full feature set.
-- Full historical scope is consolidated in APPROVED_FEATURES.md. The latest workflow run #21 is pending; build success alone is not feature acceptance.
+- Full historical scope is consolidated in APPROVED_FEATURES.md. Build #34 succeeded and uploaded the feature-overlay APK; build success alone is not feature acceptance.
 - Next task: implement the independent UI foundation and feature modules, then verify them individually.
 
 ## Phase 10 — Dictator Workspace and Theme Studio
@@ -146,9 +146,9 @@ For each module:
 
 
 ## Implementation checkpoint — Dictator Hub foundation
-- **Implemented in overlay, pending CI/device validation:** Settings entry for Dictator Hub; local private-notes vault with AES-GCM encryption via Android Keystore; create, search, browse, edit and delete operations for user-entered text.
+- **PARTIAL — CI build passed, device validation pending:** Settings entry for Dictator Hub; local private-notes vault with AES-GCM encryption via Android Keystore; create, search, browse, edit and delete operations for user-entered text.
 - **Not included in this checkpoint:** Telegram message import, conversation backup/restore, AI processing, activity analytics, or cloud sync. Do not label these complete.
-- Next: validate the generated source and APK; fix any compile/runtime issues; then expand the same hub into the approved local library, workspace, backup and activity modules.
+- Next: install and exercise Build #34 on-device, test create/search/browse/edit/delete and data persistence, then expand the hub into the approved local library, workspace, backup and activity modules.
 
 ## Phase 16 — Restore complete v1.1 approved scope
 - Implement Dictator AI shell and permitted assistant utilities for user-provided/non-Telegram content only; keep Telegram-originated chat/media processing disabled pending authoritative policy clearance.
