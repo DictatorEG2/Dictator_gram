@@ -145,6 +145,11 @@ For each module:
 
 
 
+## Implementation checkpoint — Dictator Hub foundation
+- **Implemented in overlay, pending CI/device validation:** Settings entry for Dictator Hub; local private-notes vault with AES-GCM encryption via Android Keystore; create, search, browse, edit and delete operations for user-entered text.
+- **Not included in this checkpoint:** Telegram message import, conversation backup/restore, AI processing, activity analytics, or cloud sync. Do not label these complete.
+- Next: validate the generated source and APK; fix any compile/runtime issues; then expand the same hub into the approved local library, workspace, backup and activity modules.
+
 ## Phase 16 — Restore complete v1.1 approved scope
 - Implement Dictator AI shell and permitted assistant utilities for user-provided/non-Telegram content only; keep Telegram-originated chat/media processing disabled pending authoritative policy clearance.
 - Implement local library for selected messages/media/files/links with folders, tags, search, pinning and offline access.
