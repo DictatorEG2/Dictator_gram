@@ -22,6 +22,7 @@ Build a full-featured personal Telegram client with an independent Dictator_gram
 - Clearly identify the active sending account before sending.
 - Per-account notification and display settings.
 - Never expose or export session credentials.
+- Add a clearly labeled **Delete Telegram Account** entry in Settings/Account. Tapping it opens Telegram's official account-deletion page directly at `https://my.telegram.org/auth?to=delete` in the system browser; the app must explain that final deletion and authentication happen on Telegram's official website, not inside Dictator_gram. Do not collect the login code/password or attempt account deletion in-app.
 
 ## 3. Stories
 - Improved story composer and privacy controls.
