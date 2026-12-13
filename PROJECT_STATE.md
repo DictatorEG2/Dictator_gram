@@ -93,3 +93,19 @@ The owner approved adding the latest proposed features and a broader set of reme
 
 These additions are approved scope only. They do not mean the new features have been implemented or tested. The working branch remains phase-0/source-audit; do not merge to main without owner approval.
 
+
+
+## Owner-approved full-scope restart — 2026-12-13
+- New isolated working branch: `feature/full-approved-scope`, based on the latest `phase-0/source-audit` head. `main` remains untouched.
+- `APPROVED_FEATURES.md` is the consolidated acceptance register for every approved addition. It is scope, not evidence of implementation.
+- Build #14 (run `49060491234`, commit `3feb113dda6627805eb19f3b6e855e8f56fe1847`) succeeded and produced a branded upstream debug APK. It did **not** implement the product feature set or replace the stock Telegram UI with the promised independent client. The owner installed it and identified it as effectively upstream Telegram with changed name/icon and a bug; it is not accepted as product delivery.
+- Current build workflow fetches Telegram upstream dynamically from `master` and applies branding. It is not yet a reproducible, pinned-source feature build.
+- Do not ask the owner to install another branding-only APK. Next APK must contain meaningful, testable Dictator_gram UI/feature work.
+- Owner explicitly excludes notification work. Do not spend effort on notification center, notification diagnostics, push/Firebase or notification history; baseline upstream compatibility may remain.
+- The known bug from the installed APK has not yet been described precisely; do not guess its cause or mark it fixed.
+- Keep Telegram API ID/hash in repository Actions secrets only; never request the API hash in chat. Preserve existing signing configuration and keys.
+- AI/ML over Telegram-originated chat content remains disabled pending authoritative policy clarification.
+- Feature completion requires independent official-client verification for server-backed features, tests and a feature-by-feature release matrix.
+- Sticker UI intent is recorded as a contextual sticker action beside messages; implementation must make clear whether it sends a sticker in reply/context and must not falsely label a normal sticker as a reaction.
+- The current source audit remains open. Do not claim Phase 0 complete merely because Build #14 succeeded.
+
