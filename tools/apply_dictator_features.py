@@ -256,7 +256,7 @@ public final class DictatorHub {
         editor.setPadding(pad, pad, pad, pad);
         AlertDialog dialog = new AlertDialog.Builder(context)
             .setTitle(s(R.string.DictatorHubNewNote))
-            .setView(editor, pad / 2, pad / 2, pad / 2, 0)
+            .setView(editor)
             .setPositiveButton("Save", (d, which) -> {
                 String body = editor.getText().toString().trim();
                 if (body.isEmpty()) return;
