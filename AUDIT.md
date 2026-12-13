@@ -145,3 +145,11 @@ The owner explicitly requested no notification work. This overrides older draft 
 - The older `ChatReactionsEditActivity` is a separate legacy editor for standard reactions; do not confuse it with the channel custom-reaction editor.
 - Remaining Dictator_gram work: add a clearly visible, easy-to-find **Add custom emoji/sticker** affordance in the channel reaction flow; preserve Telegram's boost and entitlement checks; improve Arabic/English presentation; and verify the resulting reaction from an independent official Telegram client. Ordinary sticker documents that are not valid custom-emoji reaction documents must not be accepted as server reactions.
 - Upstream pin candidate for reproducible integration: `4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7`. Do not silently follow `master` for a release build; pin and audit the selected revision.
+
+
+## 11. Historical scope reconciliation
+- Earlier owner-approved v1.1 scope explicitly included Dictator AI, local library, Conversation Backup, Control Center, Activity Dashboard, and comprehensive common Telegram pain-point remedies. These requirements were previously not fully represented in the consolidated feature register; they are restored in APPROVED_FEATURES.md.
+- Dictator AI is approved only for permitted non-Telegram/user-provided content while AI/ML processing of Telegram-originated content remains blocked pending authoritative policy clearance.
+- Local library and Conversation Backup must be encrypted, user-selected, integrity-checked and clearly distinguished from live/cloud Telegram content; credentials and bot tokens are excluded by default.
+- The later owner instruction to omit all notification work overrides older v1.1 requirements for notification center, quiet hours, history, diagnostics, per-account notification enhancements and Firebase/push. Only upstream baseline compatibility may remain if required.
+- The full pain-point categories are recorded in APPROVED_FEATURES.md; every item requires its own implementation status and evidence. Do not mark the scope complete based on documentation or build success.
