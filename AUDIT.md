@@ -6,13 +6,13 @@
 **Working branch:** phase-0/source-audit  
 **No application source code or build workflow has been added to this repository.**
 
-## 1. Upstream source candidate
+## 1. Upstream source
 
-- Telegram's Android source README identifies the project as the official Android app source and gives the clone URL `https://github.com/DrKLO/Telegram.git`.
-- The TelegramMessenger/Telegram-Android GitHub repository also identifies itself as the official Android source and currently exposes the same compilation guidance. The exact canonical upstream, branch relationship, and synchronization strategy must be confirmed before importing code.
-- The documented clone must include submodules: `git clone --recursive --shallow-submodules ...`; omitted submodules must be initialized recursively.
-- The upstream README currently specifies Android Studio 2025.1.4, Android NDK 27.2.12479018, and Android SDK 36.
-- The README says to replace sample BuildVars values and dummy release/Firebase configuration before publishing. Never use the upstream dummy release keystore for a production build.
+- The README identifies the repository as the official Android app source and gives the clone URL `https://github.com/DrKLO/Telegram.git`.
+- Opening files under DrKLO/Telegram redirects to `TelegramMessenger/Telegram-Android`; treat TelegramMessenger/Telegram-Android as the canonical GitHub location for the inspected current tree, while retaining the DrKLO clone URL as the documented clone endpoint.
+- Clone with recursive submodules: `git clone --recursive --shallow-submodules ...`.
+- The README says Android Studio 2025.1.4, Android SDK 36 and NDK 27.2.12479018 are required. However, the inspected current root build.gradle declares Android Gradle Plugin 9.5.2 and Kotlin Gradle Plugin 2.2.10. The README's Studio version must therefore be cross-checked against the actual wrapper and current Android Studio compatibility before pinning CI.
+- The app module also requires CMake 3.22.1 and builds native targets `tmessages.49` and `twidget`.
 
 References:
 - https://github.com/DrKLO/Telegram
@@ -21,15 +21,17 @@ References:
 
 ## 2. License and branding
 
-- GitHub repository metadata identifies the Android source as GPL-2.0; the upstream README explicitly requires publishing the app's code to comply with the licenses.
-- Before importing, inspect the exact LICENSE text, copyright notices, every submodule license, and bundled third-party notices. Prepare a complete source-publication and attribution checklist.
-- Dictator_gram is a distinct name and should retain its own icon/branding. Do not use Telegram's official paper-plane logo or imply official endorsement.
+- The repository metadata identifies GPL-2.0, and the checked-in LICENSE begins with GNU General Public License Version 2, June 1991.
+- The README explicitly requires publishing the app's code to comply with the licenses. Preserve upstream copyright/license notices and include the full license when redistributing.
+- Submodule and third-party dependency licenses/notices still require a separate inventory before distribution.
+- Dictator_gram must keep distinct branding and must not use Telegram's official paper-plane logo or imply official endorsement.
 - App store descriptions and the in-app introduction must clearly disclose that the app uses the Telegram API and belongs to the Telegram ecosystem.
-- The API Terms say the title must not contain “Telegram” unless preceded by “Unofficial”; Dictator_gram does not need that word in its title.
-- This document is not a legal opinion; license compatibility and redistribution obligations must be reviewed before distribution.
+- API Terms prohibit “Telegram” in the app title unless preceded by “Unofficial”; Dictator_gram does not need that word in its title.
+- This is a technical audit, not a legal opinion.
 
 References:
-- https://github.com/DrKLO/Telegram
+- https://github.com/TelegramMessenger/Telegram-Android/blob/master/LICENSE
+- https://github.com/TelegramMessenger/Telegram-Android/blob/master/README.md
 - https://core.telegram.org/api/terms
 
 ## 3. API identity, sessions, and accounts
@@ -38,7 +40,7 @@ References:
 - Telegram states that unofficial API clients are monitored for abuse; the app must follow API Terms and security guidelines.
 - Each signed-in account must have isolated authorization/session data and secure local storage.
 - Do not confuse multiple user accounts with parallel main sessions for one account. Telegram's `tmp_sessions` value controls parallel main sessions per account; when absent or <=1, only one main session may be used. Exceeding the advertised count can invalidate authorization.
-- The reviewed public docs do not establish a simple universal “more than three accounts” cap for a third-party UI. The implementation must be validated against the upstream account manager, server responses, device memory, and rate limits; never promise unlimited accounts.
+- The reviewed public docs do not establish a simple universal “more than three accounts” cap for a third-party UI. Validate against the upstream account manager, server responses, device memory and rate limits; never promise unlimited accounts.
 
 References:
 - https://core.telegram.org/api/obtaining_api_id
@@ -49,17 +51,17 @@ References:
 
 | Feature | Preliminary feasibility | Constraints / implementation note |
 |---|---|---|
-| Independent UI, Arabic RTL, themes | Client-side | Requires substantial UI work and regression testing; preserve core client behavior. |
+| Independent UI, Arabic RTL, themes | Client-side | Substantial UI work and regression testing; preserve core client behavior. |
 | Multiple accounts and quick switching | Client-side + API sessions | Keep session isolation; validate account count and resource impact. |
 | Story composer | API-supported | Must call canSendStory and respect Premium, active-slot, weekly/monthly limits, media limits, privacy rules and permissions. |
-| Story Vault | Local-only | Archive user-selected media locally; clearly distinguish local copy from server-published story. |
+| Story Vault | Local-only | Archive user-selected media locally; distinguish local copy from server-published story. |
 | Story viewer list | API-supported with restrictions | Viewer list availability/retention varies; non-Premium viewer data can expire after story expiration. Channel story interaction list has admin restrictions and is not equivalent to a personal viewer list. |
 | Multiple message reactions | API-supported within limits | API accepts a vector of reactions; user maximums, chat-specific limits, allowed reaction set and Premium rules apply. |
 | Search, folders, saved items | Client-side + available API data | Cross-account search must remain within data accessible to each logged-in session. |
 | Download manager | Client-side + transfer implementation | Pause/resume depends on transfer state and underlying implementation. |
 | Notifications | Android + Telegram updates | Delivery is affected by Android background and vendor battery policies; cannot guarantee delivery. |
 | Privacy locks and local encrypted library | Client-side | Must not alter Telegram read/typing/last-seen/self-destruct semantics in prohibited ways. |
-| Dictator AI over Telegram message content | **Policy conflict — blocked pending clarification** | Telegram API Terms prohibit using/accessing/aggregating Telegram data to train, fine-tune, or otherwise develop, enhance, or deploy AI/ML models. Do not implement transmission of Telegram chat content to an external or local AI model unless Telegram provides authoritative clarification that the intended use is allowed. |
+| Dictator AI over Telegram message content | **Policy conflict — blocked pending clarification** | Telegram API Terms prohibit using/accessing/aggregating Telegram data to train, fine-tune, or otherwise develop, enhance, or deploy AI/ML models. Do not implement processing of Telegram chat content by an external or local AI model unless Telegram provides authoritative clarification that the intended use is allowed. |
 | Encrypted backup | Client-side | Do not export or expose session credentials; define key recovery and integrity verification. |
 
 References:
@@ -70,26 +72,32 @@ References:
 
 ## 5. Build and CI feasibility
 
-- Upstream README requires Android Studio 2025.1.4, SDK 36 and NDK 27.2.12479018.
-- The inspected upstream `gradle.properties` currently sets `org.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g`, enables the Gradle daemon and parallel execution. This is a high memory budget and must be measured/tuned on CI rather than copied blindly.
-- GitHub's standard Linux runner for public repositories is documented as 4 CPUs, 16 GB RAM and 14 GB SSD; standard runner usage is free and unlimited for public repositories. This is a plausible build host, but the 14 GB disk limit and recursive submodules/native NDK build are risks to measure.
-- Android Gradle Plugin 8.x requires JDK 17 or newer. Confirm the exact upstream Gradle wrapper and plugin compatibility from the checked-out source before pinning the CI JDK.
-- Proposed CI strategy: pinned Ubuntu runner; checkout with recursive submodules; install the exact SDK/NDK/JDK declared by source; cache Gradle dependencies safely; build debug first; then evaluate release signing only after the owner supplies/approves use of the existing app signing key. Do not generate a replacement key.
-- No workflow has been created or run yet. CI feasibility is not considered proven until a real build completes.
+Verified from the inspected current source files:
+- Root build.gradle declares Android Gradle Plugin 9.5.2, Google Services 4.5.0, Huawei AGConnect 1.9.6.301, Firebase Crashlytics Gradle 3.0.8 and Kotlin Gradle Plugin 2.2.10.
+- TMessagesProj/build.gradle declares compileSdk 36, buildTools 36.0.0, NDK 27.2.12479018, Java source/target 17, minSdk 23 and CMake 3.22.1.
+- The app module builds native targets `tmessages.49` and `twidget`; this is not a lightweight pure-Java build.
+- The app module includes Firebase Messaging and multiple Google Play Services dependencies. The README instructs developers to configure their own Firebase apps/configuration and BuildVars values.
+- The inspected root gradle.properties sets `org.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g`, daemon enabled and parallel execution enabled. This is a high memory budget and must be measured/tuned on CI rather than copied blindly.
+- The README lists Android Studio 2025.1.4, but the current root plugin versions are newer than the README's versioned instruction implies. Exact Gradle wrapper version and compatible Studio release remain unverified.
+- GitHub standard Linux runner for public repositories: 4 CPUs, 16 GB RAM, 14 GB SSD; free and unlimited for public repositories. Plausible build host, but disk space, recursive submodules and native NDK build are risks to measure.
+- Android Gradle Plugin 8.x requires JDK 17 or newer; verify AGP 9.5.2's exact JDK/Gradle compatibility before pinning the workflow.
+- No workflow has been created or run. CI feasibility is not proven until an untouched upstream build succeeds.
 
 References:
-- https://github.com/DrKLO/Telegram
+- https://github.com/TelegramMessenger/Telegram-Android/blob/master/build.gradle
+- https://github.com/TelegramMessenger/Telegram-Android/blob/master/TMessagesProj/build.gradle
+- https://github.com/TelegramMessenger/Telegram-Android/blob/master/gradle.properties
 - https://docs.github.com/en/actions/reference/runners/github-hosted-runners
 - https://developer.android.com/build/jdks
 
 ## 6. Open verification items before Phase 0 exit
 
-1. Fetch and inspect the exact upstream LICENSE and all submodule/third-party license notices.
-2. Confirm canonical upstream repository, current stable release tag/commit, and whether TelegramMessenger/Telegram-Android mirrors DrKLO/Telegram or is an independently synchronized copy.
-3. Inspect root and module Gradle files, wrapper version, compileSdk/minSdk/targetSdk, ABI filters, NDK/CMake requirements, Firebase configuration and BuildVars.
-4. Map account, story, reaction, notification, download, search, storage and UI source modules.
-5. Verify package/application ID strategy and app-specific api_id/api_hash acquisition; keep credentials out of Git.
-6. Obtain authoritative clarification for AI processing of Telegram-originated content; otherwise remove/block that capability from the implementation plan rather than violate API Terms.
+1. Inspect the exact Gradle wrapper (if present), plugin compatibility and current stable release tag/commit.
+2. Inventory every submodule and third-party dependency license/notice.
+3. Inspect full module configuration, package/application ID strategy, ABI filters, targetSdk, Firebase config and BuildVars.
+4. Map account, story, reaction, notification, download, search, storage and UI source modules in the checked-out source tree.
+5. Verify app-specific api_id/api_hash acquisition and secure configuration; keep credentials out of Git.
+6. Obtain authoritative clarification for AI processing of Telegram-originated content; otherwise keep that capability blocked/out of scope.
 7. Build an untouched upstream debug variant on GitHub Actions and record time, disk, memory, artifacts and failures before making custom changes.
 8. Define upstream update policy (pin release tags/commits, compare upstream changes, merge/rebase only on a dedicated branch).
 
@@ -97,7 +105,7 @@ References:
 
 **Proceedable:** source-based Android client, distinct branding, API-compliant client features, local-only storage, CI prototype on a dedicated branch.
 
-**Conditional:** final upstream choice, license compliance, app-specific API credentials, signing, Firebase/push setup, and build reproducibility.
+**Conditional:** final upstream pin, license/dependency compliance, app-specific API credentials, signing, Firebase/push setup and build reproducibility.
 
 **Blocked:** AI processing of Telegram-originated content until authoritative policy clarification.
 
