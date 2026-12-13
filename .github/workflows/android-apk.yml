@@ -1,6 +1,14 @@
 name: Dictator_gram Android APK
 
 on:
+  push:
+    branches:
+      - phase-0/source-audit
+    paths:
+      - '.github/workflows/android-apk.yml'
+      - 'AUDIT.md'
+      - 'PLAN.md'
+      - 'PROJECT_STATE.md'
   workflow_dispatch:
     inputs:
       build_type:
