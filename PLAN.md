@@ -1,100 +1,82 @@
-# Dictator_gram — Implementation Plan (Draft)
+# Dictator_gram — Implementation Plan
 
-**Status:** Draft; do not begin BUILD until the owner approves the final plan.  
+**Status:** Owner-approved direction; build pipeline bootstrap committed; first APK build still requires a verified Actions run.  
 **Workflow:** SPEC → PLAN → BUILD → TEST → REVIEW → SHIP
 
-## Phase 0 — Source, license, API, and build audit
+## Product direction
+Create a personal Android Telegram client inspired by the usability, speed, customization, and feature depth of Telegram X, Telegram Plus, Telegram Gold, and similar clients. Keep the independent Dictator_gram identity and preserve every approved Dictator_gram feature. Inspiration does not mean copying another app's branding or assuming its private implementation.
 
-- Confirm the correct official Telegram Android source repository and current upstream branch/tag.
-- Read and record the source license, notices, trademark/branding requirements, and redistribution obligations.
-- Verify current Android build prerequisites, Gradle/JDK/SDK versions, signing model, and GitHub Actions feasibility.
-- Map account/session, stories, reactions, notifications, downloads, search, storage, and UI modules.
-- Check current Telegram API/TDLib capabilities and server-side restrictions for every requested feature.
-- Identify upstream update strategy and define how changes will be rebased or merged safely.
-- Produce a feasibility matrix: native client implementation, server/API dependency, local-only workaround, or not feasible.
+## Phase 0 — Source and build foundation
+- Use the official Telegram Android source with recursive submodules.
+- Keep upstream source pinned to a reviewed commit for reproducible builds before release.
+- Maintain license notices and third-party attributions.
+- Keep app identity separate: Dictator_gram name, custom icon, own package ID.
+- Build through GitHub Actions so the user's phone does not need to compile the source.
+- First deliverable: a debug APK artifact, verified by an actual successful workflow run and SHA-256.
+- Do not replace or generate a release signing key without explicit approval.
+- Keep all work on `phase-0/source-audit`; do not merge to `main` without approval.
 
-**Current audit findings (2026-12-13):**
-- Preliminary audit is recorded in [AUDIT.md](AUDIT.md) on branch `phase-0/source-audit`.
-- Source candidate: Telegram Android official source at `DrKLO/Telegram`; canonical upstream/mirror relationship still needs confirmation.
-- README prerequisites: Android Studio 2025.1.4, Android SDK 36, NDK 27.2.12479018, recursive submodules.
-- Repository metadata indicates GPL-2.0; exact license text and all submodule/dependency notices still need inspection before importing or redistributing.
-- Public GitHub Actions Linux runner is a plausible free build host for this public repository (4 CPU / 16 GB RAM / 14 GB SSD); a real untouched upstream build has not yet validated this.
-- Telegram API terms create a policy conflict for processing Telegram-originated chat content with AI. Dictator AI over chat content is blocked pending authoritative clarification.
-- Stories and reactions are supported only within Telegram's server-side eligibility, privacy, retention and per-chat/account limits.
+## Phase 1 — Full independent UI foundation
+- Replace the stock visual presentation progressively with a coherent Dictator_gram design system.
+- Dark Luxury palette, Arabic RTL/English, responsive layouts, accessible controls.
+- Rework navigation, chat list, chat screen, profile, settings, and account switcher.
+- Borrow interaction ideas from Telegram X/Plus/Gold without copying branding/assets.
+- Keep performance suitable for low-RAM Android devices.
 
-**Remaining Phase 0 tasks:**
-1. Verify canonical upstream, current stable tag/commit, exact license, submodules and third-party notices.
-2. Inspect Gradle wrapper, module build files, SDK levels, ABI/NDK/CMake requirements, Firebase and BuildVars.
-3. Map the requested feature areas to source modules.
-4. Confirm app-specific API credentials and secure configuration strategy.
-5. Resolve the AI policy conflict or explicitly mark chat-content AI out of scope.
-6. Run an untouched upstream debug build on GitHub Actions and record resource usage.
-7. Define a pinned upstream update and patch/rebase strategy.
+## Phase 2 — Core client and accounts
+- Preserve reliable Telegram login, sessions, chats, groups, channels, media, and notifications.
+- Multi-account support and fast account switching.
+- Explicit active-account selection before sending.
+- Per-account settings and session isolation tests.
 
-**Exit gate:** written audit and build plan reviewed by the owner.
+## Phase 3 — Block list and privacy
+- Default Blocked Users screen displays human accounts only.
+- Blocked bots stay blocked but are hidden from the human list; manage them separately when the API exposes reliable classification.
+- Never guess account type; provide an Unclassified fallback.
+- App lock, local chat/folder lock, preview hiding, spam filtering, and suspicious-link warnings.
+- Test that list filtering never changes actual block status.
 
-## Phase 1 — Project foundation and design system
-
-- Establish source fork/import strategy after license review.
-- Define application identity, package ID, icons, typography, colors, and Arabic RTL behavior.
-- Build navigation and reusable UI foundations.
-- Add CI checks without publishing a production APK.
-- Record baseline app size, build time, memory, and battery behavior.
-
-## Phase 2 — Core client and account experience
-
-- Preserve reliable Telegram login, sessions, chats, groups, media, and notifications.
-- Implement account switcher and active-account clarity.
-- Add account-aware navigation and notification settings.
-- Test session isolation and account switching.
-
-## Phase 3 — Productivity, search, downloads, and notifications
-
-- Advanced search and saved filters.
-- Download manager and storage controls.
-- Unified notification center and diagnostics.
-- Smart message tools where API and platform support them.
-
-## Phase 4 — Stories, reactions, and privacy
-
+## Phase 4 — Stories, reactions, and chat customization
 - Story composer improvements and local Story Vault.
-- Viewer-history display only while data is available.
-- Reaction customization within server rules.
-- Privacy controls, local locks, spam filtering, and link warnings.
+- Viewer history only while Telegram makes it available.
+- Reaction favorites and custom quick-reaction bar within server rules.
+- Chat customization, folders, gestures, and navigation.
 
-## Phase 5 — Local library and AI
+## Phase 5 — Search, productivity, downloads, and notifications
+- Advanced and cross-account search over accessible content.
+- Download manager, pause/resume where supported, concurrency and storage controls.
+- Unified notification center, quiet hours, and diagnostics.
+- Translation, transcription, reminders, scheduling, and message tools where supported.
 
-- Encrypted local library and backup/restore.
-- Dictator AI integration only for data sources and use cases permitted by Telegram API Terms; processing Telegram-originated chat content is blocked pending authoritative clarification.
-- Verify no private content is transmitted without user action.
-- Evaluate optional local inference only if device performance and policy permit.
+## Phase 6 — Local library and permitted AI
+- Encrypted local library and backups.
+- Do not use AI/ML on Telegram-originated content while the current Telegram API Terms restriction remains unresolved.
+- Non-Telegram user-provided content may be evaluated separately with explicit consent.
+- No mandatory paid provider or silent upload.
 
-## Phase 6 — Control center, themes, and performance
+## Phase 7 — Control center and performance
+- Dictator Control Center, Theme Studio, and local activity dashboard.
+- Low-resource mode: reduced animation, bounded cache, controlled preloading, minimal background work.
+- Profile on low-end Android hardware.
 
-- Dictator Control Center.
-- Theme Studio and chat customization.
-- Activity dashboard.
-- Low-resource mode and performance profiling on budget Android hardware.
-
-## Phase 7 — Verification and release readiness
-
+## Phase 8 — Verification and personal APK
 - Unit, integration, UI, regression, security, and performance tests.
-- Test on low-end Android hardware and current supported Android versions.
-- Verify signing and artifact SHA-256; do not generate replacement signing keys.
-- Prepare release notes, known limitations, and update mechanism.
-- Review all upstream license notices and required attributions.
+- Verify login with the user's own app-specific API credentials; never ask for secrets in chat.
+- Verify APK install, package identity, and update compatibility.
+- Verify SHA-256 and signing; preserve any existing user-owned signing key.
+- Ship the APK artifact to the owner only after successful tests and review.
 
-## Release gates
+## Engineering rules
+- No removing approved features.
+- No mandatory paid services without approval.
+- No claim of completion without test evidence.
+- No bypassing Telegram server-side restrictions.
+- No merge to `main` without owner approval.
+- Maintain `PROJECT_STATE.md` at each meaningful checkpoint.
 
-- No production release without owner review.
-- No merge to main without approval.
-- No feature marked complete without test evidence.
-- No mandatory paid service without approval.
-- No promise to bypass Telegram server-side restrictions.
-
-## Current status
-
-- Phase 0 audit is in progress on `phase-0/source-audit`.
-- Preliminary findings are recorded in AUDIT.md.
-- Application source code and build workflows have not been added.
-- No BUILD has started; owner approval is required after the audit and final plan review.
+## Current checkpoint
+- Working branch: `phase-0/source-audit`.
+- GitHub Actions workflow and branding overlay are committed.
+- No successful workflow run or APK artifact has yet been verified.
+- SPEC v1.2 now includes the client-inspiration direction and the human-only default Blocked Users list behavior.
+- Next immediate task: run the Android APK workflow, inspect logs, fix build failures, and verify the first installable debug APK.
