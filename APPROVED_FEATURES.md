@@ -69,6 +69,11 @@
 - No fake local reaction presented as a server reaction; no fabricated success.
 - Keep upstream GPL and third-party license notices and required source disclosures.
 
+## Implementation status snapshot — 2026-12-13
+- **PARTIAL:** Dictator Hub Settings entry and local private-notes vault (create/search/browse/edit/delete) added in the overlay. Vault payload is AES-GCM encrypted using Android Keystore. Scope is manually entered text only; it is not a Telegram message importer or conversation backup. Build and device validation are pending.
+- **PARTIAL:** Channel custom-reaction editor has an Add custom emoji / sticker pack entry point; actual server-side reaction acceptance still depends on Telegram's custom emoji, channel permissions and boost rules and requires independent-client verification.
+- **OPEN:** All other requirements remain open until implemented and tested. Documentation updates, CI build success, and branding do not count as feature completion.
+
 ## Release acceptance gate
 For each feature: record execution boundary (Local / Telegram API-server / Android-device / External-policy-gated), implementation commit, test case, result, known limitations, and device/API evidence. Critical server-backed features must be tested with an independent official Telegram client/account. Build success alone is not feature acceptance. Any unimplemented item remains visibly OPEN; release cannot be described as complete while an approved required item is missing.
 
