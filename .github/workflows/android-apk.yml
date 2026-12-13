@@ -102,6 +102,20 @@ jobs:
           print("Telegram API credentials injected into BuildVars.java (values hidden).")
           PY
 
+      - name: Disable Firebase notification integration
+        working-directory: telegram-src
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("TMessagesProj_App/build.gradle")
+          source = path.read_text()
+          plugin = "apply plugin: 'com.google.gms.google-services'"
+          if source.count(plugin) != 1:
+              raise SystemExit("Expected exactly one Google Services plugin declaration; refusing an unsafe edit.")
+          path.write_text(source.replace(plugin, "// Firebase Google Services disabled for Dictator_gram.", 1))
+          print("Firebase Google Services plugin disabled; no Firebase project configuration is required.")
+          PY
+
       - name: Build Dictator_gram debug APK
         working-directory: telegram-src
         env:
