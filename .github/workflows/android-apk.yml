@@ -8,7 +8,10 @@ on:
       - '.github/workflows/android-apk.yml'
       - 'AUDIT.md'
       - 'PLAN.md'
-      - 'PROJECT_STATE.md'\n      - 'SPEC.md'\n      - 'APPROVED_FEATURES.md'\n      - 'tools/apply_dictator_features.py'
+      - 'PROJECT_STATE.md'
+      - 'SPEC.md'
+      - 'APPROVED_FEATURES.md'
+      - 'tools/apply_dictator_features.py'
   workflow_dispatch:
     inputs:
       build_type:
@@ -77,7 +80,8 @@ jobs:
           sed -i 's/^APP_PACKAGE=.*/APP_PACKAGE=com.dictator.gram/' gradle.properties
           sed -i 's/^IS_PRIVATE=.*/IS_PRIVATE=false/' gradle.properties
           grep -E '^(APP_PACKAGE|APP_VERSION_CODE|APP_VERSION_NAME|IS_PRIVATE)=' gradle.properties
-          python3 ../dictator-config/tools/apply_branding.py .\n          python3 ../dictator-config/tools/apply_dictator_features.py .
+          python3 ../dictator-config/tools/apply_branding.py .
+          python3 ../dictator-config/tools/apply_dictator_features.py .
 
       - name: Inject Telegram API credentials
         working-directory: telegram-src
