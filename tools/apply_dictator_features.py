@@ -359,10 +359,10 @@ public final class DictatorHub {
         int count = 0;
         try { count = readNotes(context).length(); } catch (Exception ignored) {}
         String message = "Private notes: " + count
-            + "\\nStorage: AES-GCM encrypted with Android Keystore"
-            + "\\nAI processing of Telegram chats: disabled"
-            + "\\nThis library stores only text you enter here; it does not import Telegram messages."
-            + "\\nThis is a local notes foundation, not yet a full conversation backup.";
+            + "\nStorage: AES-GCM encrypted with Android Keystore"
+            + "\nAI processing of Telegram chats: disabled"
+            + "\nThis library stores only text you enter here; it does not import Telegram messages."
+            + "\nThis is a local notes foundation, not yet a full conversation backup.";
         new AlertDialog.Builder(context)
             .setTitle(s(R.string.DictatorHubPrivacy))
             .setMessage(message)
