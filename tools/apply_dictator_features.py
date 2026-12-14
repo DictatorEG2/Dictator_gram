@@ -136,7 +136,7 @@ for rel, title, info, new_note, search, browse, privacy, empty, saved, delete, c
 
 for rel, title, info, open_label in [
     ("TMessagesProj/src/main/res/values/strings.xml",
-     "Delete Telegram Account", "Account deletion is completed only on Telegram's official website. Dictator_gram will not ask for your login code or password.", "Open official page"),
+     "Delete Telegram Account", "Account deletion is completed only on Telegram\\'s official website. Dictator_gram will not ask for your login code or password.", "Open official page"),
     ("TMessagesProj/src/main/res/values-ar/strings.xml",
      "حذف حساب تيليجرام", "يتم حذف الحساب نهائيًا من موقع تيليجرام الرسمي فقط. لن يطلب Dictator_gram رمز الدخول أو كلمة المرور.", "فتح الصفحة الرسمية"),
 ]:
