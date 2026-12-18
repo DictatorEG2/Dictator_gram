@@ -175,3 +175,12 @@ For each module:
 - Verify the distinct Dictator_gram design across app navigation, chat list, conversation, profile, settings, accounts, channel administration and all new modules.
 - Verify all supported features on Android 13 and a low-resource device profile, including account isolation, Arabic RTL/English, accessibility, offline behavior, storage and restore.
 - Do not create a release candidate while any required feature remains unimplemented or untested.
+
+## Phase 18 — Private-chat reaction and sticker filters
+- Audit pinned upstream rendering and picker paths for standard reactions, custom-emoji reactions, individual stickers, and sticker-set metadata before changing UI code.
+- Implement a local encrypted/persisted filter rules store with global private-chat rules, per-chat overrides, explicit allowlist precedence, and searchable restore/undo management.
+- Add contextual long-press actions for hiding a reaction, hiding one sticker, or blocking its sticker pack; integrate picker/suggestion filtering without altering Telegram server data.
+- Render a clear local placeholder for filtered incoming stickers; preserve message context, accessibility, and Arabic RTL/English parity.
+- Add unit and UI tests for emoji blocking (including 🔥), single-sticker and full-pack filtering, pack identity, precedence, persistence, undo, and unaffected server state.
+- Verify with an independent official Telegram client that filters are local only. Do not mark complete until build, UI tests, and device verification pass.
+
