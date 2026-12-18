@@ -342,9 +342,9 @@ public final class DictatorHub {
             StringBuilder text = new StringBuilder();
             for (int i = 0; i < notes.length(); i++) {
                 JSONObject note = notes.getJSONObject(i);
-                if (text.length() > 0) text.append("\\n\\n---\\n\\n");
+                if (text.length() > 0) text.append("\n\n---\n\n");
                 text.append(note.optString("title", "Note"));
-                text.append("\\n");
+                text.append("\n");
                 text.append(note.optString("body", ""));
             }
             ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
