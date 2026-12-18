@@ -131,3 +131,14 @@ These additions are approved scope only. They do not mean the new features have 
 - Intended behavior: choose an already signed-in account from the user's own message identity/composer control, switch into the same group without returning to the global account menu, and send through that account's real Telegram session.
 - Requires group membership/access for the selected account; no auto-join, impersonation, or server-rule bypass.
 - This is a specification/plan update only. No Android implementation, build, or device test was performed. 
+
+## Owner-approved onboarding, productivity and update-system expansion — 2026-12-18
+- Added first-run welcome and mandatory membership verification for the official channel https://t.me/Dictator_channel2. This is a requirement, not implementation evidence. Secure enforcement requires a Telegram bot with channel-admin membership lookup and a backend; the bot token must never be shipped in the APK.
+- Added Command Center, Workspaces, encrypted Clipboard Manager, Privacy Profiles, Message Studio, Smart Storage, wrong-account safeguards, draft recovery and safe pre-send review to approved scope.
+- Added source retention, pinned upstream revisions, source/dependency caching, docs-only build suppression, signed update manifests, optional verified binary deltas, full-APK fallback, and in-app update handoff to the roadmap.
+- Important Android limit: a regular app cannot guarantee silent self-installation. It can check, notify, download, verify, and invoke Android's installer; user confirmation may be required.
+- A delta update cannot replace all full APK releases in every case. It must match the exact installed base artifact and pass hash/signature/package/version checks; otherwise download the full APK.
+- Historical CI review: Build #40 failed in the Gradle APK build step after source checkout, overlay, SDK setup, API-secret injection and Firebase exclusion all succeeded. Build #41 then succeeded after the account-deletion string apostrophe was escaped. Do not infer further failure details without the full log.
+- Current workflow pins Telegram source commit 4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7, but checks out the source again on each fresh GitHub-hosted runner. The workflow also currently includes documentation files in its push path filter, causing docs-only commits to trigger costly APK builds; fix this before further documentation commits are merged into the build branch.
+- The build workflow currently exposes only a debug build variant and uploads temporary Actions artifacts (14-day retention). A production update channel, stable signing identity, signed manifest and installer flow are not yet proven.
+- No native app code for the newly approved features or updater has been implemented by this documentation update. Keep main untouched and do not call any of these features complete.
