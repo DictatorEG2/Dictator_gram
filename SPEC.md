@@ -261,3 +261,14 @@ The owner-approved v1.1 direction also includes Dictator AI (within policy limit
 **Precedence rule:** later explicit owner decisions override earlier drafts. Therefore the former Section 11 Notifications and all notification requirements in Sections 18 and 19 are cancelled: no notification center, quiet hours, notification history, per-account notification controls, notification diagnostics, push/Firebase integration, or notification enhancement work. Retain only upstream baseline compatibility if required for core operation. The Control Center must not include notification features.
 
 Dictator AI remains an approved product direction for permitted user-provided/non-Telegram content and assistant utilities. AI/ML processing of Telegram-originated messages/media remains blocked until authoritative policy clearance. The local library and Conversation Backup must be local-first, encrypted, explicitly selected, integrity-checked, and clearly distinguished from Telegram cloud data.
+
+## 23. In-Group Quick Account Switcher
+- In a group conversation, tapping the current user's own message avatar/name (or a dedicated identity chip beside the composer) opens a compact picker of already signed-in personal accounts.
+- Selecting an account that is already a member of the group switches the active session and returns to the same group, preserving scroll position and the current draft. The user can then reply/send from that account without leaving the conversation for the global account menu.
+- The active sending account must remain clearly visible beside the composer and in the send confirmation/preview. Sending must use the selected account's real Telegram session and identity.
+- Only show eligible signed-in accounts; if an account is not a group member or lacks access, explain why it cannot send there. Do not silently join it, impersonate another identity, or bypass group restrictions.
+- Preserve per-account session isolation, permissions, drafts, and settings. Switching back restores that account's own draft and context.
+- Keep a one-tap route to the full account manager for adding/removing accounts; this quick picker is for switching among existing sessions, not account creation.
+- Acceptance tests: two owned accounts in the same group; confirm sender identity from an independent official Telegram client; non-member account fallback; draft/scroll preservation; reply-to correctness; rapid repeated switching; Arabic RTL and small-screen layout.
+- Boundary: Local UI/session selection using official Telegram account sessions; group membership and sending remain Telegram API/server-controlled.
+- Status: OPEN until implemented and tested.
