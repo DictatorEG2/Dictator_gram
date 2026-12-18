@@ -82,10 +82,13 @@ For each feature: record execution boundary (Local / Telegram API-server / Andro
 This section restores and makes explicit the earlier owner-approved v1.1 scope. It is additive to the detailed requirements above; it does not override later exclusions.
 
 ### Dictator AI — approved direction, policy-gated content
-- Include a clearly separated Dictator AI area for permitted assistant utilities, user-provided files/text, help, and non-Telegram data.
-- AI must not ingest, summarize, index, classify, translate, transcribe, train on, or otherwise process Telegram-originated chat content while the applicable Telegram API Terms restriction remains unresolved.
-- No automatic external upload, hidden processing, or mandatory paid AI provider. Disclose processing destination and require explicit user action for any permitted external processing.
-- If policy clearance is later obtained, re-evaluate the blocked Telegram-content use cases; do not silently enable them.
+- Include a clearly separated Dictator AI assistant area for permitted assistant utilities, user-provided text/files, help, and non-Telegram data.
+- Support provider-neutral HTTPS chat-completion endpoints; the user chooses the endpoint/model and supplies their own key. No provider is mandatory or embedded in the APK.
+- Encrypt endpoint/model/key configuration at rest with Android Keystore-backed AES-GCM; redact secrets from logs and exclude them from ordinary backup/export.
+- Only text deliberately entered into the assistant prompt may be sent, after explicit user action. Show the destination/privacy disclosure before sending.
+- AI must not ingest, summarize, index, classify, translate, transcribe, train on, or otherwise process Telegram-originated chats, messages, media, contacts, or sessions while applicable API restrictions remain unresolved.
+- No automatic external upload, hidden processing, chat scraping, or AI-driven Telegram sends/edits. User-provided non-Telegram files/text and assistant utilities require explicit consent.
+- If policy clearance is later obtained, re-evaluate blocked Telegram-content use cases; do not silently enable them.
 
 ### Local library and Conversation Backup
 - Provide a local library for user-selected Telegram messages, media, files, links, and references, with folders, tags, search, pinning, and offline access.
