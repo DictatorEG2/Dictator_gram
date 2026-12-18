@@ -168,3 +168,11 @@ These additions are approved scope only. They do not mean the new features have 
 - These are incremental local-first capabilities. Multi-select, Saved Messages import, media vaulting, backup/restore, and the remaining full feature scope are still open.
 
 - Follow-up review caught escaped newline literals in the clipboard formatter and AI provider disclosure. Corrected them so copied notes are separated by actual line breaks and the endpoint is shown on separate lines in the confirmation dialog.
+
+## Private-chat reaction and sticker filters — scope added 2026-12-18
+- Owner approved local controls to hide a selected reaction such as 🔥, hide one sticker, or block a complete sticker pack in private chats.
+- Scope now includes global private-chat rules, per-chat overrides, allowlist exceptions, contextual long-press actions, searchable blocked-item management, undo/restore, and persistent local settings.
+- The feature must distinguish standard/custom-emoji reactions from stickers and identify packs through Telegram sticker-set metadata.
+- This is a local display/picker filter only: it does not remove server-side content or prevent other participants/clients from seeing or sending it.
+- **Status: APPROVED / NOT IMPLEMENTED.** Upstream render and picker hook points have not yet been audited; no build or device test is claimed. See Phase 18 in PLAN.md and Section 9.6 in APPROVED_FEATURES.md.
+
