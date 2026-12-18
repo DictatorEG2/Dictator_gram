@@ -60,7 +60,14 @@ for rel in (
         "DictatorReactionFilterTitle", "DictatorReactionFilterSummary",
         "DictatorReactionFilterInfo", "DictatorReactionFilterHint",
         "DictatorReactionFilterSave", "DictatorReactionFilterCancel",
-        "DictatorReactionFilterSaved", "DictatorReactionFilterFailed",\n        "DictatorStatsTitle", "DictatorStatsSummary", "DictatorStatsToday",\n        "DictatorStats7Days", "DictatorStats30Days", "DictatorStatsAllTime",\n        "DictatorStatsScope", "DictatorStatsAllChats", "DictatorStatsPrivate",\n        "DictatorStatsGroups", "DictatorStatsStickerSends", "DictatorStatsReactionAdds",\n        "DictatorStatsTopPacks", "DictatorStatsTopReactions", "DictatorStatsStickerId",\n        "DictatorStatsNoData", "DictatorStatsReset", "DictatorStatsResetConfirm",\n        "DictatorStatsResetDone", "DictatorStatsResetFailed", "DictatorStatsClose",
+        "DictatorReactionFilterSaved", "DictatorReactionFilterFailed",
+        "DictatorStatsTitle", "DictatorStatsSummary", "DictatorStatsToday",
+        "DictatorStats7Days", "DictatorStats30Days", "DictatorStatsAllTime",
+        "DictatorStatsScope", "DictatorStatsAllChats", "DictatorStatsPrivate",
+        "DictatorStatsGroups", "DictatorStatsStickerSends", "DictatorStatsReactionAdds",
+        "DictatorStatsTopPacks", "DictatorStatsTopReactions", "DictatorStatsStickerId",
+        "DictatorStatsNoData", "DictatorStatsReset", "DictatorStatsResetConfirm",
+        "DictatorStatsResetDone", "DictatorStatsResetFailed", "DictatorStatsClose",
     ):
         if name not in names:
             raise SystemExit(f"Missing localized string {name} in {rel}")
@@ -80,15 +87,14 @@ require(
     "TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java",
     ("DictatorReactionFilter.isBlocked", "reactionCount.reaction"),
 )
-
-usage_stats = require(
+require(
     "TMessagesProj/src/main/java/org/telegram/ui/DictatorUsageStats.java",
     ("MAX_EVENTS = 5000", "recordSticker", "recordReaction", "MessageObject.isStickerMessage",
      "TL_inputStickerSetID", "Unknown / Unattributed", "Calendar.getInstance()",
      "DictatorStatsResetConfirm", 'putString(EVENTS, next.toString()).apply()',
      "message.dialog_id < 0", "dialogId < 0"),
 )
-send_helper = require(
+require(
     "TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java",
     ("DictatorUsageStats.recordSticker(currentAccount, newMsgObj)",
      "DictatorUsageStats.recordReaction(currentAccount, messageObject.getDialogId(), addedReaction)"),
