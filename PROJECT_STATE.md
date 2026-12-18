@@ -120,6 +120,14 @@ These additions are approved scope only. They do not mean the new features have 
 - Artifact: `Dictator_gram-debug-34`, artifact ID `16691334972`, 145,937,513 bytes; artifact ZIP digest `sha256:cb6ccec479a52f401faa7e14c0b5a823ade08b1e9f1322698048093edcdadbe0` (this is the ZIP digest, not the APK's internal SHA-256).
 - The build proves compilation and artifact creation only. It does not prove installation, runtime stability, encryption behavior, UI quality, or server-side reaction acceptance. Keep the two features PARTIAL until device and independent-client tests pass.
 
+## Active implementation checkpoint — 2026-12-18
+- Work remains on the existing feature/full-approved-scope branch and the existing Telegram Android source base; no replacement app or new Telegram client project is being created.
+- Added tools/apply_dictator_ai.py and wired it into the existing Android overlay workflow. The overlay adds a Dictator AI Settings entry, HTTPS provider/model configuration, Android Keystore AES-GCM encrypted provider settings, explicit user-entered prompt submission, background HTTP request handling, and response display.
+- AI privacy boundary: the assistant does not access Telegram chats/messages/media/contacts/sessions. Telegram-originated content remains blocked from AI processing under the current policy constraint. No provider key is embedded and no paid provider is mandatory.
+- Added a pinned-source cache to the existing workflow and enabled Gradle dependency caching. The source cache key is tied to the exact pinned upstream commit; a restored checkout is rejected unless its HEAD exactly matches the expected SHA.
+- Not yet verified: Python overlay compilation in CI, Android Java compilation, runtime behavior, encrypted config persistence, provider interoperability, and source/Gradle cache hit behavior. No APK build was triggered in this batch, as agreed.
+- All previously approved features remain in scope and OPEN/PARTIAL until implemented and tested. main, release signing keys, and publishing remain untouched.
+
 ## Full historical scope reconciliation — 2026-12-13
 - Rechecked prior approved v1.1 conversations. In addition to the expanded scope, the original approval explicitly includes Dictator AI (policy-gated), local library, Conversation Backup, Control Center, Activity Dashboard, and all common Telegram pain-point remedies. These are now enumerated in APPROVED_FEATURES.md and Phase 16/17 of PLAN.md.
 - Earlier v1.1 notification requirements are superseded by the owner's later explicit instruction: no notification feature work, no push/Firebase. The Control Center excludes notifications. Baseline upstream notification compatibility may remain only where required by core app operation.
