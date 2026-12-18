@@ -18,6 +18,7 @@ def patch_once(path: Path, old: str, new: str) -> None:
     if count != 1:
         raise SystemExit(
             f"Expected exactly one patch anchor in {path}; found {count}. "
+            f"Anchor begins: {old[:180]!r}. "
             "Upstream changed: stop and review instead of applying an unsafe patch."
         )
     path.write_text(source.replace(old, new, 1), encoding="utf-8")
