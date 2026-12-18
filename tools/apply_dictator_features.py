@@ -174,6 +174,7 @@ import android.security.keystore.KeyProperties;
 import android.text.InputType;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import org.json.JSONArray;
@@ -274,6 +275,14 @@ public final class DictatorHub {
     }
 
     private static void createNote(Context context, JSONObject existing, int index) {
+        final EditText folder = new EditText(context);
+        folder.setSingleLine(true);
+        folder.setHint(s(R.string.DictatorHubFolder));
+        if (existing != null) folder.setText(existing.optString("folder", ""));
+        final EditText tags = new EditText(context);
+        tags.setSingleLine(true);
+        tags.setHint(s(R.string.DictatorHubTags));
+        if (existing != null) tags.setText(existing.optString("tags", ""));
         final EditText editor = new EditText(context);
         editor.setTextSize(16);
         editor.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
@@ -285,9 +294,15 @@ public final class DictatorHub {
         if (existing != null) editor.setText(existing.optString("body", ""));
         int pad = (int) (20 * context.getResources().getDisplayMetrics().density);
         editor.setPadding(pad, pad, pad, pad);
+        LinearLayout form = new LinearLayout(context);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(pad, pad, pad, 0);
+        form.addView(folder, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        form.addView(tags, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        form.addView(editor, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         AlertDialog dialog = new AlertDialog.Builder(context)
             .setTitle(s(R.string.DictatorHubNewNote))
-            .setView(editor)
+            .setView(form)
             .setPositiveButton("Save", (d, which) -> {
                 String body = editor.getText().toString().trim();
                 if (body.isEmpty()) return;
@@ -298,6 +313,8 @@ public final class DictatorHub {
                     if (title.length() > 64) title = title.substring(0, 64);
                     note.put("id", existing == null ? System.currentTimeMillis() : existing.optLong("id"));
                     note.put("title", title);
+                    note.put("folder", folder.getText().toString().trim());
+                    note.put("tags", tags.getText().toString().trim());
                     note.put("body", body);
                     note.put("updated", System.currentTimeMillis());
                     if (existing == null) notes.put(note);
@@ -359,10 +376,14 @@ public final class DictatorHub {
                 JSONObject note = notes.getJSONObject(i);
                 String title = note.optString("title", "Note");
                 String body = note.optString("body", "");
+                String folder = note.optString("folder", "");
+                String tags = note.optString("tags", "");
                 if (!needle.isEmpty() && !title.toLowerCase().contains(needle)
-                    && !body.toLowerCase().contains(needle)) continue;
+                    && !body.toLowerCase().contains(needle)
+                    && !folder.toLowerCase().contains(needle)
+                    && !tags.toLowerCase().contains(needle)) continue;
                 indices.add(i);
-                labels.add(title);
+                labels.add(folder.isEmpty() ? title : folder + " / " + title);
             }
             if (indices.isEmpty()) {
                 Toast.makeText(context, s(R.string.DictatorHubEmpty), Toast.LENGTH_SHORT).show();
