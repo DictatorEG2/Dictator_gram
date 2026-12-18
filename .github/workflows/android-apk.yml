@@ -41,7 +41,31 @@ jobs:
         run: |
           python3 -m py_compile tools/apply_branding.py tools/apply_dictator_features.py
 
-      - name: Checkout Telegram Android source with submodules
+      - name: Restore pinned Telegram source cache
+        id: telegram-source-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: telegram-src
+          key: telegram-source-${{ runner.os }}-4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7
+          restore-keys: |
+            telegram-source-${{ runner.os }}-
+
+      - name: Reuse cached Telegram source and fetch pinned revision
+        if: steps.telegram-source-cache.outputs.cache-hit != 'true' && steps.telegram-source-cache.outputs.cache-matched-key != ''
+        run: |
+          if [ -d telegram-src/.git ]; then
+            git -C telegram-src remote set-url origin https://github.com/TelegramMessenger/Telegram-Android.git
+            git -C telegram-src fetch --no-tags --depth=1 origin 4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7
+            git -C telegram-src checkout --detach 4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7
+            git -C telegram-src submodule sync --recursive
+            git -C telegram-src submodule update --init --recursive --depth 1
+          else
+            echo "No usable source cache; a clean checkout is required."
+            exit 1
+          fi
+
+      - name: Checkout Telegram Android source on cache miss
+        if: steps.telegram-source-cache.outputs.cache-matched-key == ''
         uses: actions/checkout@v4
         with:
           repository: TelegramMessenger/Telegram-Android
@@ -49,6 +73,13 @@ jobs:
           submodules: recursive
           fetch-depth: 1
           path: telegram-src
+
+      - name: Save pinned Telegram source cache
+        if: always() && steps.telegram-source-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: telegram-src
+          key: telegram-source-${{ runner.os }}-4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7
 
       - name: Record upstream revision
         working-directory: telegram-src
@@ -120,6 +151,16 @@ jobs:
           path.write_text(source.replace(plugin, "// Firebase Google Services disabled for Dictator_gram.", 1))
           print("Firebase Google Services plugin disabled; no Firebase project configuration is required.")
           PY
+
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('telegram-src/gradle/wrapper/gradle-wrapper.properties', 'telegram-src/build.gradle', 'telegram-src/gradle.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
 
       - name: Build Dictator_gram debug APK
         working-directory: telegram-src
