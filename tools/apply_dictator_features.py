@@ -1068,7 +1068,7 @@ patch_once(
 
 for rel, title, summary, today, days7, days30, alltime, scope, allchats, privatechats, groups, sticker_sends, reaction_adds, top_packs, top_reactions, sticker_id, no_data, reset, confirm, done, failed, close in [
     ("TMessagesProj/src/main/res/values/strings.xml",
-     "Sticker & Reaction Statistics", "On-device counts for successful sends and reaction additions",
+     "Sticker and Reaction Statistics", "On-device counts for successful sends and reaction additions",
      "Today", "Last 7 days", "Last 30 days", "All time", "Chat scope", "All chats", "Private chats", "Groups",
      "Successful sticker sends", "Accepted reaction additions", "Top sticker packs", "Top reactions", "Sticker ID", "No data yet",
      "Reset statistics", "Reset all locally stored usage statistics?", "Statistics reset", "Could not reset statistics", "Close"),
