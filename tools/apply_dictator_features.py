@@ -469,3 +469,136 @@ public final class DictatorHub {
 """, encoding="utf-8")
 
 print("Applied Dictator Hub settings entry and encrypted local-notes foundation.")
+
+
+// Add safe bulk actions for the currently loaded Saved Messages page.
+// Telegram's native multi-select action bar has a 100-message selection cap;
+// labels disclose that this operates on loaded messages, not the full cloud archive.
+chat_activity = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
+patch_once(
+    chat_activity,
+    "import android.text.SpannableStringBuilder;\n",
+    "import android.text.SpannableStringBuilder;\nimport android.widget.Toast;\n",
+)
+patch_once(
+    chat_activity,
+    "    private final static int chat_menu_topics_panel = 75;\n",
+    "    private final static int chat_menu_topics_panel = 75;\n"
+    "    private final static int dictator_select_loaded_saved = 76;\n"
+    "    private final static int dictator_copy_loaded_saved = 77;\n",
+)
+patch_once(
+    chat_activity,
+    "                } else if (id == view_as_topics) {\n",
+    "                } else if (id == dictator_select_loaded_saved) {\n"
+    "                    selectLoadedSavedMessages();\n"
+    "                } else if (id == dictator_copy_loaded_saved) {\n"
+    "                    copyLoadedSavedMessages();\n"
+    "                } else if (id == view_as_topics) {\n",
+)
+patch_once(
+    chat_activity,
+    "                savedChatsGap.setVisibility(getMessagesController().getSavedMessagesController().hasDialogs() ? View.VISIBLE : View.GONE);\n",
+    "                savedChatsGap.setVisibility(getMessagesController().getSavedMessagesController().hasDialogs() ? View.VISIBLE : View.GONE);\n"
+    "                if (getDialogId() == getUserConfig().getClientUserId() && chatMode == 0) {\n"
+    "                    headerItem.lazilyAddSubItem(dictator_select_loaded_saved, R.drawable.msg_copy, getString(R.string.DictatorSelectLoadedSavedMessages));\n"
+    "                    headerItem.lazilyAddSubItem(dictator_copy_loaded_saved, R.drawable.msg_copy, getString(R.string.DictatorCopyLoadedSavedMessages));\n"
+    "                }\n",
+)
+patch_once(
+    chat_activity,
+    "    private void startMultiselect(int position) {\n",
+    r"""
+    private boolean isDictatorSavedMessagesChat() {
+        return getDialogId() == getUserConfig().getClientUserId() && chatMode == 0;
+    }
+
+    private void selectLoadedSavedMessages() {
+        if (!isDictatorSavedMessagesChat()) return;
+        ArrayList<MessageObject> candidates = new ArrayList<>();
+        for (int i = 0; i < messages.size(); i++) {
+            MessageObject message = messages.get(i);
+            if (message == null || message.contentType != 0) continue;
+            int type = getMessageType(message);
+            if (type < 2 || type == 20 || type == MessageObject.TYPE_SUGGEST_PHOTO
+                    || message.type == MessageObject.TYPE_JOINED_CHANNEL
+                    || message.type == MessageObject.TYPE_GIFT_STARS
+                    || message.isWallpaperAction() || message.isSponsored()
+                    || message.isEphemeral() || message.isAnyGift()) {
+                continue;
+            }
+            candidates.add(message);
+        }
+        if (candidates.isEmpty()) {
+            Toast.makeText(getParentActivity(), getString(R.string.DictatorNoLoadedSavedMessages), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Collections.sort(candidates, (a, b) -> Integer.compare(b.getId(), a.getId()));
+        if (candidates.size() > 100) {
+            candidates = new ArrayList<>(candidates.subList(0, 100));
+        }
+        clearSelectionMode();
+        createActionMode();
+        bottomViewsVisibilityController.setViewVisible(MESSAGE_ACTION_CONTAINER, true, true);
+        actionBar.showActionMode(true, null, null, null, null, null, 0);
+        closeMenu();
+        for (int i = 0; i < candidates.size(); i++) {
+            addToSelectedMessages(candidates.get(i), false, i == candidates.size() - 1);
+        }
+        updateActionModeTitle();
+        updateVisibleRows();
+        Toast.makeText(getParentActivity(), getString(R.string.DictatorSelectedLoadedSavedMessages), Toast.LENGTH_SHORT).show();
+    }
+
+    private void copyLoadedSavedMessages() {
+        if (!isDictatorSavedMessagesChat()) return;
+        ArrayList<MessageObject> copyable = new ArrayList<>();
+        for (int i = 0; i < messages.size(); i++) {
+            MessageObject message = messages.get(i);
+            if (message == null || message.messageOwner == null || message.messageOwner.noforwards) continue;
+            if (message.type == MessageObject.TYPE_TEXT || message.isAnimatedEmoji() || message.caption != null) {
+                copyable.add(message);
+            }
+        }
+        Collections.sort(copyable, (a, b) -> Integer.compare(a.getId(), b.getId()));
+        SpannableStringBuilder result = new SpannableStringBuilder();
+        long previousUid = 0;
+        for (int i = 0; i < copyable.size(); i++) {
+            MessageObject message = copyable.get(i);
+            if (result.length() != 0) result.append("\n\n");
+            result.append(getMessageContent(message, previousUid, false));
+            previousUid = message.getFromChatId();
+        }
+        if (result.length() == 0) {
+            Toast.makeText(getParentActivity(), getString(R.string.DictatorNoLoadedSavedMessages), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        AndroidUtilities.addToClipboard(result);
+        createUndoView();
+        undoView.showWithAction(0, UndoView.ACTION_TEXT_COPIED, null);
+        closeMenu();
+    }
+
+    private void startMultiselect(int position) {
+""",
+)
+
+for rel, select_label, copy_label, none_label, selected_label in [
+    ("TMessagesProj/src/main/res/values/strings.xml",
+     "Select loaded messages (max 100)", "Copy loaded messages",
+     "No copyable Saved Messages are loaded", "Selected up to 100 loaded messages"),
+    ("TMessagesProj/src/main/res/values-ar/strings.xml",
+     "تحديد الرسائل المحمّلة (بحد أقصى 100)", "نسخ الرسائل المحمّلة",
+     "لا توجد رسائل محفوظة قابلة للنسخ ضمن الرسائل المحمّلة", "تم تحديد ما يصل إلى 100 رسالة محمّلة"),
+]:
+    patch_once(
+        ROOT / rel,
+        "</resources>",
+        f"""    <string name="DictatorSelectLoadedSavedMessages">{select_label}</string>
+    <string name="DictatorCopyLoadedSavedMessages">{copy_label}</string>
+    <string name="DictatorNoLoadedSavedMessages">{none_label}</string>
+    <string name="DictatorSelectedLoadedSavedMessages">{selected_label}</string>
+</resources>""",
+    )
+
+print("Applied Saved Messages bulk actions for currently loaded messages (selection capped at 100).")
