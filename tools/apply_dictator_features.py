@@ -746,10 +746,9 @@ send_helper = ROOT / "TMessagesProj/src/main/java/org/telegram/messenger/SendMes
 patch_once(
     send_helper,
     """            if (response != null) {
-                org.telegram.ui.DictatorUsageStats.recordReaction(currentAccount, messageObject.getDialogId(), addedReaction);
                 getMessagesController().processUpdates((TLRPC.Updates) response, false);
 """,
-    """                    if (response != null) {
+    """            if (response != null) {
                 org.telegram.ui.DictatorUsageStats.recordReaction(currentAccount, messageObject.getDialogId(), addedReaction);
                 getMessagesController().processUpdates((TLRPC.Updates) response, false);
 """,
