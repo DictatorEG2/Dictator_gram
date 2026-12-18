@@ -38,8 +38,8 @@ saved_messages = require(
 )
 settings = require(
     "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
-    ("9001", "9002", "9003", "9004", "DictatorHub.show", "DictatorAI.show",
-     "DictatorReactionFilter.show"),
+    ("9001", "9002", "9003", "9004", "9005", "DictatorHub.show", "DictatorAI.show",
+     "DictatorReactionFilter.show", "DictatorUsageStats.show"),
 )
 
 for rel in (
@@ -60,7 +60,7 @@ for rel in (
         "DictatorReactionFilterTitle", "DictatorReactionFilterSummary",
         "DictatorReactionFilterInfo", "DictatorReactionFilterHint",
         "DictatorReactionFilterSave", "DictatorReactionFilterCancel",
-        "DictatorReactionFilterSaved", "DictatorReactionFilterFailed",
+        "DictatorReactionFilterSaved", "DictatorReactionFilterFailed",\n        "DictatorStatsTitle", "DictatorStatsSummary", "DictatorStatsToday",\n        "DictatorStats7Days", "DictatorStats30Days", "DictatorStatsAllTime",\n        "DictatorStatsScope", "DictatorStatsAllChats", "DictatorStatsPrivate",\n        "DictatorStatsGroups", "DictatorStatsStickerSends", "DictatorStatsReactionAdds",\n        "DictatorStatsTopPacks", "DictatorStatsTopReactions", "DictatorStatsStickerId",\n        "DictatorStatsNoData", "DictatorStatsReset", "DictatorStatsResetConfirm",\n        "DictatorStatsResetDone", "DictatorStatsResetFailed", "DictatorStatsClose",
     ):
         if name not in names:
             raise SystemExit(f"Missing localized string {name} in {rel}")
@@ -81,4 +81,17 @@ require(
     ("DictatorReactionFilter.isBlocked", "reactionCount.reaction"),
 )
 
-print("Overlay acceptance checks passed: encrypted local vault, isolated AI, Saved Messages loaded-page actions, private-chat reaction filter, settings hooks, and EN/AR XML.")
+usage_stats = require(
+    "TMessagesProj/src/main/java/org/telegram/ui/DictatorUsageStats.java",
+    ("MAX_EVENTS = 5000", "recordSticker", "recordReaction", "MessageObject.isStickerMessage",
+     "TL_inputStickerSetID", "Unknown / Unattributed", "Calendar.getInstance()",
+     "DictatorStatsResetConfirm", 'putString(EVENTS, next.toString()).apply()',
+     "message.dialog_id < 0", "dialogId < 0"),
+)
+send_helper = require(
+    "TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java",
+    ("DictatorUsageStats.recordSticker(currentAccount, newMsgObj)",
+     "DictatorUsageStats.recordReaction(currentAccount, messageObject.getDialogId(), addedReaction)"),
+)
+
+print("Overlay acceptance checks passed: encrypted local vault, isolated AI, Saved Messages loaded-page actions, private-chat reaction filter, local usage statistics, settings hooks, and EN/AR XML.")
