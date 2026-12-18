@@ -1,18 +1,8 @@
 name: Dictator_gram Android APK
 
 on:
-  push:
-    branches:
-      - feature/full-approved-scope
-    paths:
-      - '.github/workflows/android-apk.yml'
-      - 'AUDIT.md'
-      - 'PLAN.md'
-      - 'PROJECT_STATE.md'
-      - 'SPEC.md'
-      - 'APPROVED_FEATURES.md'
-      - 'tools/apply_dictator_features.py'
-      - 'tools/apply_dictator_ai.py'
+  # APK builds are manual only. Feature implementation and documentation pushes
+  # must not trigger repeated full Android builds.
   workflow_dispatch:
     inputs:
       build_type:
