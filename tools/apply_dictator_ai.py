@@ -56,17 +56,17 @@ patch_once(
 """,
 )
 
-for rel, title, info, configure, ask, endpoint, model, api_key, save, prompt, send, cancel, sending, error, privacy in [
+for rel, title, info, configure, ask, endpoint, model, api_key, save, prompt, send, cancel, sending, error, privacy, copy in [
     ("TMessagesProj/src/main/res/values/strings.xml",
      "Dictator AI", "Optional AI assistant for text you explicitly provide",
      "Configure provider", "New request", "HTTPS API endpoint", "Model name", "API key",
      "Save securely", "Write or paste your own text here", "Send request", "Cancel",
-     "Sending…", "AI request failed", "Only text you submit here is sent to your selected provider. Telegram chats are not accessed."),
+     "Sending…", "AI request failed", "Only text you submit here is sent to your selected provider. Telegram chats are not accessed.", "Copy response"),
     ("TMessagesProj/src/main/res/values-ar/strings.xml",
      "Dictator AI", "مساعد اختياري للنصوص التي تدخلها بنفسك",
      "إعداد مزود الذكاء الاصطناعي", "طلب جديد", "رابط واجهة HTTPS", "اسم النموذج", "مفتاح API",
      "حفظ بشكل آمن", "اكتب أو الصق النص بنفسك هنا", "إرسال الطلب", "إلغاء",
-     "جارٍ الإرسال…", "فشل طلب الذكاء الاصطناعي", "يُرسل فقط النص الذي تختاره هنا إلى المزود الذي تحدده. لا يتم الوصول إلى محادثات تيليجرام."),
+     "جارٍ الإرسال…", "فشل طلب الذكاء الاصطناعي", "يُرسل فقط النص الذي تختاره هنا إلى المزود الذي تحدده. لا يتم الوصول إلى محادثات تيليجرام.", "نسخ الرد"),
 ]:
     patch_once(
         ROOT / rel,
@@ -85,6 +85,7 @@ for rel, title, info, configure, ask, endpoint, model, api_key, save, prompt, se
     <string name="DictatorAISending">{sending}</string>
     <string name="DictatorAIError">{error}</string>
     <string name="DictatorAIPrivacy">{privacy}</string>
+    <string name="DictatorAICopy">{copy}</string>
 </resources>""",
     )
 
@@ -102,6 +103,8 @@ ai.write_text(r"""/*
 package org.telegram.ui;
 
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
@@ -273,7 +276,14 @@ public final class DictatorAI {
                     new AlertDialog.Builder(context)
                         .setTitle(s(R.string.DictatorAITitle))
                         .setView(output)
-                        .setPositiveButton("OK", null)
+                        .setPositiveButton(s(R.string.DictatorAICopy), (d, w) -> {
+                            ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+                            if (clipboard != null) {
+                                clipboard.setPrimaryClip(ClipData.newPlainText("Dictator AI response", result));
+                                Toast.makeText(context, s(R.string.DictatorAICopy), Toast.LENGTH_SHORT).show();
+                            }
+                        })
+                        .setNegativeButton("OK", null)
                         .show();
                 } else {
                     Toast.makeText(context, s(R.string.DictatorAIError) + ": " + safeError(error), Toast.LENGTH_LONG).show();
