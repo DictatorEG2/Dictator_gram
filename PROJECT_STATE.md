@@ -158,3 +158,11 @@ These additions are approved scope only. They do not mean the new features have 
 - Wired the acceptance check into both the overlay validation workflow and the APK build workflow. Added the verifier to the validation workflow's path filters.
 - The pristine-source/cache-reset validation run #3 succeeded before these latest Vault/verifier additions. New validation is queued/running; do not treat the latest additions as validated until that run completes successfully.
 - The full feature register remains authoritative. Copy All is one incremental Vault capability, not completion of the Vault, backup/restore, multi-select, tags, or broader app scope.
+
+## Vault organization and AI disclosure follow-up — 2026-12-18
+- Added optional local folder and comma-separated tag fields to private notes. Folder and tag text are stored inside the AES-GCM encrypted notes payload and included in local search; the browse list labels notes by folder when set.
+- Added Arabic and English labels for folder and tag entry.
+- Dictator AI now displays the exact configured provider endpoint in the prompt confirmation before the user chooses Send.
+- Expanded post-overlay acceptance checks to require Vault folder/tag search markers, folder/tag resource IDs, and provider-endpoint disclosure.
+- Overlay validation is configured to keep the newest branch validation run rather than queueing multiple stale revisions.
+- These are incremental local-first capabilities. Multi-select, Saved Messages import, media vaulting, backup/restore, and the remaining full feature scope are still open.
