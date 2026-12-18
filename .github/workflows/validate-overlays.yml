@@ -32,7 +32,7 @@ jobs:
       - name: Validate Python overlay syntax
         working-directory: dictator-config
         run: |
-          python3 -m py_compile tools/apply_branding.py tools/apply_dictator_features.py tools/apply_dictator_ai.py
+          python3 -m py_compile tools/apply_branding.py tools/apply_dictator_features.py tools/apply_dictator_ai.py tools/verify_dictator_overlays.py
 
       - name: Restore pinned Telegram source
         id: telegram-source-cache
@@ -71,3 +71,4 @@ jobs:
           python3 ../dictator-config/tools/apply_branding.py .
           python3 ../dictator-config/tools/apply_dictator_features.py .
           python3 ../dictator-config/tools/apply_dictator_ai.py .
+          python3 ../dictator-config/tools/verify_dictator_overlays.py .
