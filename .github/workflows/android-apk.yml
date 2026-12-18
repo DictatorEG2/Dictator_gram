@@ -1,13 +1,8 @@
 name: Dictator_gram Android APK
 
 on:
-  # Build on overlay/workflow changes only; documentation commits stay cheap.
-  push:
-    branches:
-      - feature/full-approved-scope
-    paths:
-      - '.github/workflows/android-apk.yml'
-      - 'tools/**'
+  # Full APK builds remain manual until the approved feature set is implemented
+  # and reviewed; validation runs separately on overlay changes.
   workflow_dispatch:
     inputs:
       build_type:
