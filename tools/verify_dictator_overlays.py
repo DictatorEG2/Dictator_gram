@@ -26,7 +26,8 @@ ai = require(
     "TMessagesProj/src/main/java/org/telegram/ui/DictatorAI.java",
     ("AES/GCM/NoPadding", "AndroidKeyStore", "HttpURLConnection",
      "setInstanceFollowRedirects(false)", '"https".equalsIgnoreCase(url.getProtocol())',
-     "getUserInfo()", "getQuery()", "getRef()", "Provider: ", "24000", "1000000"),
+     "getUserInfo()", "getQuery()", "getRef()", "Provider: ", "24000", "1000000",
+     "ClipboardManager", "ClipData.newPlainText", "DictatorAICopy"),
 )
 settings = require(
     "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
@@ -44,7 +45,7 @@ for rel in (
         raise SystemExit(f"Invalid Android string XML {rel}: {exc}")
     names = [node.attrib.get("name") for node in tree.getroot().findall("string")]
     for name in ("DictatorHubCopyAll", "DictatorHubCopied", "DictatorHubFolder", "DictatorHubTags", "DictatorAIConfigure",
-                 "DictatorAIAsk", "DictatorHubDeleteAccount"):
+                 "DictatorAIAsk", "DictatorAICopy", "DictatorHubDeleteAccount"):
         if name not in names:
             raise SystemExit(f"Missing localized string {name} in {rel}")
         if names.count(name) != 1:
@@ -53,4 +54,4 @@ for rel in (
 if "getMessagesController" in ai or "MessagesStorage" in ai or "MessagesController" in ai:
     raise SystemExit("Dictator AI overlay must not access Telegram message/session APIs")
 
-print("Overlay acceptance checks passed: local encrypted vault, bulk copy, AI isolation, settings hooks, and EN/AR XML.")
+print("Overlay acceptance checks passed: local encrypted vault, bulk copy, isolated AI with response copy, settings hooks, and EN/AR XML.")
