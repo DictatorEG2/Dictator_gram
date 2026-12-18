@@ -608,3 +608,162 @@ for rel, select_label, copy_label, none_label, selected_label in [
     )
 
 print("Applied Saved Messages bulk actions for currently loaded messages (selection capped at 100).")
+
+# Add a local-only private-chat standard-reaction display filter.
+reaction_layout = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java"
+patch_once(
+    reaction_layout,
+    "package org.telegram.ui.Components.Reactions;\\n",
+    "package org.telegram.ui.Components.Reactions;\\n\\nimport org.telegram.ui.DictatorReactionFilter;\\n",
+)
+patch_once(
+    reaction_layout,
+    """                    ReactionButton old = null;
+                    for (int j = 0; j < oldButtons.size(); ++j) {
+""",
+    """                    if (messageObject.getDialogId() > 0
+                            && DictatorReactionFilter.isBlocked(currentAccount, messageObject.getDialogId(), reactionCount.reaction)) {
+                        continue;
+                    }
+                    ReactionButton old = null;
+                    for (int j = 0; j < oldButtons.size(); ++j) {
+""",
+)
+
+reaction_filter = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DictatorReactionFilter.java"
+reaction_filter.write_text(r\'''/*
+ * Dictator_gram local private-chat reaction display filter.
+ * This changes only the local rendering of standard emoji reactions.
+ * It does not edit Telegram messages, server state, or other clients.
+ */
+package org.telegram.ui;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.text.InputType;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
+
+import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.R;
+import org.telegram.tgnet.TLRPC;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+
+public final class DictatorReactionFilter {
+    private static final String PREFS = "dictator_local_filters";
+    private static final String KEY_PRIVATE_REACTIONS = "private_reaction_emojis";
+
+    private DictatorReactionFilter() {}
+
+    public static boolean isBlocked(int account, long dialogId, TLRPC.Reaction reaction) {
+        if (dialogId <= 0 || !(reaction instanceof TLRPC.TL_reactionEmoji)) {
+            return false;
+        }
+        String emoji = ((TLRPC.TL_reactionEmoji) reaction).emoticon;
+        if (emoji == null || emoji.isEmpty()) return false;
+        Context context = ApplicationLoader.applicationContext;
+        if (context == null) return false;
+        Set<String> blocked = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getStringSet(KEY_PRIVATE_REACTIONS, java.util.Collections.emptySet());
+        return blocked != null && blocked.contains(emoji);
+    }
+
+    public static void show(Context context) {
+        if (context == null) return;
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        Set<String> stored = prefs.getStringSet(KEY_PRIVATE_REACTIONS, java.util.Collections.emptySet());
+        StringBuilder initial = new StringBuilder();
+        if (stored != null) {
+            for (String emoji : stored) {
+                if (initial.length() > 0) initial.append("\\n");
+                initial.append(emoji);
+            }
+        }
+        EditText editor = new EditText(context);
+        editor.setHint(R.string.DictatorReactionFilterHint);
+        editor.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        editor.setMinLines(3);
+        editor.setText(initial.toString());
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.DictatorReactionFilterTitle)
+                .setMessage(R.string.DictatorReactionFilterInfo)
+                .setView(editor)
+                .setPositiveButton(R.string.DictatorReactionFilterSave, (dialog, which) -> {
+                    Set<String> next = new HashSet<>();
+                    for (String line : editor.getText().toString().split("\\R")) {
+                        String value = line.trim();
+                        if (!value.isEmpty() && value.length() <= 16) next.add(value);
+                    }
+                    boolean saved = prefs.edit().putStringSet(KEY_PRIVATE_REACTIONS, next).commit();
+                    Toast.makeText(context, saved ? R.string.DictatorReactionFilterSaved
+                            : R.string.DictatorReactionFilterFailed, Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(R.string.Cancel, null)
+                .show();
+    }
+}
+\''', encoding="utf-8")
+
+# Expose the filter through the existing Settings section.
+patch_once(
+    settings_activity,
+    """        items.add(SettingCell.Factory.of(9002, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_delete, getString(R.string.DictatorHubDeleteAccount), getString(R.string.DictatorHubDeleteAccountInfo)));
+
+        items.add(UItem.asShadow(null));
+""",
+    """        items.add(SettingCell.Factory.of(9002, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_delete, getString(R.string.DictatorHubDeleteAccount), getString(R.string.DictatorHubDeleteAccountInfo)));
+        items.add(SettingCell.Factory.of(9003, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_reactions, getString(R.string.DictatorReactionFilterTitle), getString(R.string.DictatorReactionFilterSummary)));
+
+        items.add(UItem.asShadow(null));
+""",
+)
+patch_once(
+    settings_activity,
+    """            case 9002:
+                DictatorHub.showDeleteAccount(getParentActivity());
+                break;
+
+            case 11:
+""",
+    """            case 9002:
+                DictatorHub.showDeleteAccount(getParentActivity());
+                break;
+            case 9003:
+                DictatorReactionFilter.show(getParentActivity());
+                break;
+
+            case 11:
+""",
+)
+
+for rel, title, summary, info, hint, save, saved, failed in [
+    ("TMessagesProj/src/main/res/values/strings.xml",
+     "Private-chat reaction filter", "Hide selected standard emoji reactions locally",
+     "Enter one emoji per line. This only hides matching reactions in your private chats on this device; it does not change Telegram or other clients.",
+     "🔥\\n😂\\n❤️", "Save filter", "Filter saved", "Could not save filter"),
+    ("TMessagesProj/src/main/res/values-ar/strings.xml",
+     "فلتر تفاعلات المحادثات الخاصة", "إخفاء تفاعلات إيموجي محددة محليًا",
+     "اكتب إيموجي واحدًا في كل سطر. سيُخفي هذا التفاعلات المطابقة في محادثاتك الخاصة على هذا الجهاز فقط، ولن يغيّر تيليجرام أو الأجهزة الأخرى.",
+     "🔥\\n😂\\n❤️", "حفظ الفلتر", "تم حفظ الفلتر", "تعذر حفظ الفلتر"),
+]:
+    patch_once(
+        ROOT / rel,
+        "</resources>",
+        f"""    <string name="DictatorReactionFilterTitle">{title}</string>
+    <string name="DictatorReactionFilterSummary">{summary}</string>
+    <string name="DictatorReactionFilterInfo">{info}</string>
+    <string name="DictatorReactionFilterHint">{hint}</string>
+    <string name="DictatorReactionFilterSave">{save}</string>
+    <string name="DictatorReactionFilterSaved">{saved}</string>
+    <string name="DictatorReactionFilterFailed">{failed}</string>
+</resources>""",
+    )
+
+print("Applied local-only standard emoji reaction filtering in private chats.")
+
