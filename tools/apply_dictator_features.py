@@ -638,19 +638,17 @@ reaction_filter.write_text(r'''/*
  */
 package org.telegram.ui;
 
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.text.InputType;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import android.app.AlertDialog;
-
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
 
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -696,7 +694,7 @@ public final class DictatorReactionFilter {
                 .setView(editor)
                 .setPositiveButton(R.string.DictatorReactionFilterSave, (dialog, which) -> {
                     Set<String> next = new HashSet<>();
-                    for (String line : editor.getText().toString().split("\\R")) {
+                    for (String line : editor.getText().toString().split("\\n")) {
                         String value = line.trim();
                         if (!value.isEmpty() && value.length() <= 16) next.add(value);
                     }
@@ -710,7 +708,7 @@ public final class DictatorReactionFilter {
 }
 ''', encoding="utf-8")
 
-# Expose the filter through the existing Settings section.
+settings_activity = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java"
 patch_once(
     settings_activity,
     """        items.add(SettingCell.Factory.of(9002, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_delete, getString(R.string.DictatorHubDeleteAccount), getString(R.string.DictatorHubDeleteAccountInfo)));
@@ -746,11 +744,11 @@ for rel, title, summary, info, hint, save, cancel, saved, failed in [
     ("TMessagesProj/src/main/res/values/strings.xml",
      "Private-chat reaction filter", "Hide selected standard emoji reactions locally",
      "Enter one emoji per line. This only hides matching reactions in your private chats on this device; it does not change Telegram or other clients.",
-     "🔥\n😂\n❤️", "Save filter", "Filter saved", "Could not save filter"),
+     "🔥\\n😂\\n❤️", "Save filter", "Cancel", "Filter saved", "Could not save filter"),
     ("TMessagesProj/src/main/res/values-ar/strings.xml",
      "فلتر تفاعلات المحادثات الخاصة", "إخفاء تفاعلات إيموجي محددة محليًا",
      "اكتب إيموجي واحدًا في كل سطر. سيُخفي هذا التفاعلات المطابقة في محادثاتك الخاصة على هذا الجهاز فقط، ولن يغيّر تيليجرام أو الأجهزة الأخرى.",
-     "🔥\n😂\n❤️", "حفظ الفلتر", "تم حفظ الفلتر", "تعذر حفظ الفلتر"),
+     "🔥\\n😂\\n❤️", "حفظ الفلتر", "إلغاء", "تم حفظ الفلتر", "تعذر حفظ الفلتر"),
 ]:
     patch_once(
         ROOT / rel,
@@ -760,10 +758,10 @@ for rel, title, summary, info, hint, save, cancel, saved, failed in [
     <string name="DictatorReactionFilterInfo">{info}</string>
     <string name="DictatorReactionFilterHint">{hint}</string>
     <string name="DictatorReactionFilterSave">{save}</string>
+    <string name="DictatorReactionFilterCancel">{cancel}</string>
     <string name="DictatorReactionFilterSaved">{saved}</string>
     <string name="DictatorReactionFilterFailed">{failed}</string>
 </resources>""",
     )
 
 print("Applied local-only standard emoji reaction filtering in private chats.")
-
