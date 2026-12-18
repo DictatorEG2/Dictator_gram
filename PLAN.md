@@ -174,3 +174,15 @@ For each module:
 - Do not auto-join accounts, impersonate identities, or bypass Telegram restrictions.
 - Test two owned accounts in one group and verify actual sender identity from an independent official Telegram client; test non-member fallback, draft/scroll preservation, reply correctness, RTL, and rapid switching.
 - This phase is documentation/planning only until implementation is separately started; no claim of completion.
+
+
+## Phase 19 — Dictator Bot Fleet (approved for planning; not yet implemented)
+- Build a Bot Vault for BotFather tokens with Telegram identity validation, Android Keystore-backed encryption, strict log/crash redaction, token replacement/disconnect, and safe credential handling.
+- Support an unlimited number of configured bots in product terms; do not impose an arbitrary fixed count. Implement paginated/virtualized lists, lazy loading, bounded status polling, and resource-aware operation so large fleets remain usable on low-RAM devices. Actual safe capacity is constrained by device resources and Telegram API limits.
+- Build a fleet dashboard showing bot identity/status, token validity, assigned groups, membership, and missing permissions. Never assume bots join groups with the human account; require explicit group addition or a supported Telegram guest flow.
+- Add per-bot/per-group action profiles, enable/disable controls, templates, commands, activity ledger, cooldowns, deduplication, per-bot result reporting, and a global Emergency Stop.
+- Message sending must support both (A) manual selection of one or more bots for each send and (B) per-group bot presets. Both paths require destination/bot preview and explicit confirmation before any send.
+- Reactions must support both (A) manual target/reaction/bot selection and (B) optional reaction-follow mode. Follow mode is OFF by default, separately opt-in per bot/group, and only operates when Telegram supplies the required reaction update and permissions. Never mirror bot-originated reactions or create repetitive engagement.
+- Enforce Bot API boundaries: no userbot behavior from bot tokens, no automatic group joining, no hidden actions, no unsolicited bulk messaging, no paid-reaction bypass, no limit/permission evasion, and no promise of full group-message visibility.
+- Acceptance tests: large-fleet performance and bounded polling; encrypted tokens/redacted diagnostics; bot membership and permissions; both message modes; both reaction modes; explicit confirmations; rate limits/deduplication; emergency stop; independent official-client verification of sender identity and server outcomes.
+- Keep the feature planning-only until SPEC and PLAN are reviewed and the owner separately authorizes implementation. No changes to main; no paid service or membership billing.
