@@ -129,6 +129,13 @@ These additions are approved scope only. They do not mean the new features have 
 - An APK run (#42) was unintentionally triggered by the old push-based build trigger when the AI overlay was added. It is an early integration build, not the final consolidated release build. The APK workflow is now manual-dispatch only so subsequent feature commits do not trigger repeated builds. A previously queued run (#48) may still execute under the old workflow snapshot.
 - All previously approved features remain in scope and OPEN/PARTIAL until implemented and tested. main, release signing keys, and publishing remain untouched.
 
+## Reconfirmed owner requirements — 2026-12-18
+- The same existing Dictator_gram app must include the in-group personal-account quick switcher, Dictator Saved Vault, first-launch official-channel membership gate, and manual encrypted email export.
+- These requirements are now explicit in SPEC.md and APPROVED_FEATURES.md; they remain OPEN until implemented and tested. The membership gate must use real server-side bot/admin verification and must never collect Telegram login codes/passwords.
+- Email backup is manual and user-initiated through Android's mail app for selected local Vault/workspace data only. No automatic per-message email, SMTP credentials, or new backend.
+- No feature may be marked complete based on a settings row or placeholder screen alone.
+
+
 ## Full historical scope reconciliation — 2026-12-13
 - Rechecked prior approved v1.1 conversations. In addition to the expanded scope, the original approval explicitly includes Dictator AI (policy-gated), local library, Conversation Backup, Control Center, Activity Dashboard, and all common Telegram pain-point remedies. These are now enumerated in APPROVED_FEATURES.md and Phase 16/17 of PLAN.md.
 - Earlier v1.1 notification requirements are superseded by the owner's later explicit instruction: no notification feature work, no push/Firebase. The Control Center excludes notifications. Baseline upstream notification compatibility may remain only where required by core app operation.
