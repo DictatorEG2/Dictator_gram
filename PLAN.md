@@ -186,3 +186,29 @@ For each module:
 - Enforce Bot API boundaries: no userbot behavior from bot tokens, no automatic group joining, no hidden actions, no unsolicited bulk messaging, no paid-reaction bypass, no limit/permission evasion, and no promise of full group-message visibility.
 - Acceptance tests: large-fleet performance and bounded polling; encrypted tokens/redacted diagnostics; bot membership and permissions; both message modes; both reaction modes; explicit confirmations; rate limits/deduplication; emergency stop; independent official-client verification of sender identity and server outcomes.
 - Keep the feature planning-only until SPEC and PLAN are reviewed and the owner separately authorizes implementation. No changes to main; no paid service or membership billing.
+
+
+## Phase 20 — Onboarding and required channel verification
+- Design the welcome screen and channel join/verify states.
+- Confirm the channel bot is an administrator with permission to inspect membership; provision backend secrets outside the APK.
+- Implement privacy-minimized verification, retry/offline behavior, and verified-state persistence only after the backend contract is tested.
+- Acceptance: joined, not joined, left channel, unavailable backend, offline, and bot permission failure are all handled without false-positive access.
+
+## Phase 21 — Command Center and quality-of-life modules
+- Implement Command Center, Workspaces, encrypted Clipboard Manager, Privacy Profiles, Message Studio, and Smart Storage as separate modules.
+- Add wrong-account warnings, draft recovery, pre-send review, and safe Undo only for cancellable local pending actions.
+- Keep local-only functions independent of Telegram server state; require confirmation for destructive actions.
+- Profile memory, startup, scrolling, storage and background work on a low-RAM Android device.
+
+## Phase 22 — Reproducible source and incremental update pipeline
+- Pin Telegram upstream source revisions and retain the Dictator_gram overlay as versioned source; no moving-master builds.
+- Fix workflow path filters so docs-only changes never trigger APK builds.
+- Add cache restore/save for the pinned source tree and Gradle/Android dependencies, with clean-checkout fallback and cache validation.
+- Publish signed update manifests and verified artifacts with full APK fallback. Evaluate delta delivery only after exact-base hash, patch integrity, APK signature, package ID, and version checks are implemented.
+- Add in-app update discovery, release notes, download progress, integrity verification, and Android Package Installer handoff.
+- Acceptance: upgrade from the last accepted APK preserves data and signing identity; corrupted/incorrect deltas fall back to the full APK; unsupported silent installation is never promised.
+
+## Phase 23 — Release gates and regression prevention
+- Run unit/static checks before Gradle compilation; preserve actionable failure logs and identify the failing Gradle task.
+- Require successful build, APK SHA-256, APK signature verification, package/version inspection, clean install, in-place upgrade, and device smoke tests.
+- Keep main untouched until owner review; no branding-only build may be presented as a feature release.
