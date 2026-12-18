@@ -170,3 +170,14 @@ The original v1.1 draft included notification-center, notification-history, quie
 - Acceptance: verify blocked 🔥 is absent from the local reaction UI but remains unchanged in an independent official Telegram client; verify one sticker and one full pack are filtered only locally; verify allowlist exceptions, per-chat overrides, persistence across restart, undo, and no impact on sent/server messages.
 - Execution boundary: **Local UI filtering**. Telegram server state and other clients are unaffected. Feature remains OPEN until implemented and tested.
 
+### 9.7 Local sticker and reaction usage statistics
+- Add a Settings page named **Sticker & Reaction Statistics** with Today, Last 7 days, Last 30 days, and All time ranges, plus Private chats / Groups filters.
+- Count only successful outgoing sticker sends and successful outgoing standard/custom-emoji reactions made through this Dictator_gram installation. Never count received stickers/reactions as the owner's usage; never infer activity from other clients or devices.
+- Record the event only after Telegram accepts the send/reaction operation. Failed, cancelled, or still-pending sends must not increment counts.
+- Show the most-used sticker pack, top 10 packs, and most-used individual stickers within each pack; separately show most-used reaction emoji. Keep sticker and reaction metrics distinct.
+- Resolve pack identity from Telegram sticker-set metadata. If metadata is unavailable, use an explicit Unknown/Unattributed bucket; never guess a pack from the image.
+- Tapping a pack opens its detail view and offers the existing local block/allow management actions. Do not silently change filter rules from a statistics screen.
+- Keep usage records local and privacy-conscious. Do not upload statistics or store message text/media. Store only the minimum identifiers, timestamps, event type, and private/group classification needed for aggregation.
+- Provide a clear reset action with confirmation. Define date boundaries consistently using the device's local timezone and preserve correct historical timestamps across timezone changes.
+- Bound storage and query cost; aggregate efficiently, avoid N+1/SELECT *, and paginate or cap detail lists on low-resource devices.
+- Acceptance tests: successful vs failed sends; sticker vs reaction separation; private vs group classification; custom emoji reactions; unknown pack metadata; all date ranges; top-10 ordering; per-pack details; reset; persistence after restart; and proof that received content is never counted.
