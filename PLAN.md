@@ -184,3 +184,11 @@ For each module:
 - Add unit and UI tests for emoji blocking (including 🔥), single-sticker and full-pack filtering, pack identity, precedence, persistence, undo, and unaffected server state.
 - Verify with an independent official Telegram client that filters are local only. Do not mark complete until build, UI tests, and device verification pass.
 
+## Phase 19 — Local sticker and reaction usage statistics
+- Audit upstream successful-send callbacks for stickers and standard/custom-emoji reactions; identify the exact acceptance point before counting. Do not count received events, queued attempts, failures, or cancelled actions.
+- Add a bounded local event store containing only event type, relevant sticker/reaction ID, known pack ID, timestamp, and private/group scope. Do not store message bodies/media or transmit analytics.
+- Implement Today / Last 7 days / Last 30 days / All time and Private chats / Groups filters, top pack, top 10 packs, per-pack top stickers, and separate reaction rankings.
+- Resolve pack labels from authoritative sticker-set metadata; show Unknown/Unattributed when unavailable.
+- Link pack detail to local filter management without changing rules implicitly; add confirmed reset and persistence tests.
+- Validate date-boundary/timezone behavior, successful vs failed sends, event separation, rankings, reset, storage bounds, and low-memory query performance.
+- Do not claim complete until the feature is integrated into the existing app, built, and tested on-device.
