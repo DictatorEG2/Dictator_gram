@@ -55,7 +55,7 @@ for rel in (
     for name in ("DictatorHubCopyAll", "DictatorHubCopied", "DictatorHubFolder", "DictatorHubTags", "DictatorAIConfigure",
                  "DictatorAIAsk", "DictatorAICopy", "DictatorHubDeleteAccount",
                  "DictatorSelectLoadedSavedMessages", "DictatorCopyLoadedSavedMessages",
-                 "DictatorNoLoadedSavedMessages", "DictatorSelectedLoadedSavedMessages"):
+                 "DictatorNoLoadedSavedMessages", "DictatorSelectedLoadedSavedMessages",\n                 "DictatorReactionFilterTitle", "DictatorReactionFilterSummary",\n                 "DictatorReactionFilterInfo", "DictatorReactionFilterHint",\n                 "DictatorReactionFilterSave", "DictatorReactionFilterSaved", "DictatorReactionFilterFailed"):
         if name not in names:
             raise SystemExit(f"Missing localized string {name} in {rel}")
         if names.count(name) != 1:
@@ -64,4 +64,16 @@ for rel in (
 if "getMessagesController" in ai or "MessagesStorage" in ai or "MessagesController" in ai:
     raise SystemExit("Dictator AI overlay must not access Telegram message/session APIs")
 
-print("Overlay acceptance checks passed: encrypted local vault, isolated AI with response copy, Saved Messages loaded-page bulk actions, settings hooks, and EN/AR XML.")
+
+reaction_filter = require(
+    "TMessagesProj/src/main/java/org/telegram/ui/DictatorReactionFilter.java",
+    ("private_reaction_emojis", "isBlocked", "TL_reactionEmoji",
+     "getDialogId", "TYPE_TEXT_FLAG_MULTI_LINE", "putStringSet",
+     "DictatorReactionFilterInfo", "DictatorReactionFilterSaved"),
+)
+reaction_layout = require(
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java",
+    ("DictatorReactionFilter.isBlocked", "reactionCount.reaction"),
+)
+
+print("Overlay acceptance checks passed: encrypted local vault, isolated AI, Saved Messages loaded-page actions, private-chat reaction filter, settings hooks, and EN/AR XML.")
