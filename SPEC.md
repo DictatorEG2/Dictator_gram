@@ -298,3 +298,14 @@ Dictator AI remains an approved product direction for permitted user-provided/no
 - This is a client-side presentation/selection filter only. It cannot remove a reaction/sticker from Telegram's server-side message, stop another participant from sending it, or affect what other clients display. Do not claim otherwise.
 - Acceptance tests: block 🔥 and confirm it disappears from this app's relevant local UI; block one sticker and a complete pack; test allowlist and per-chat precedence; restart and verify persistence; restore rules; confirm an independent official Telegram client still displays the original server content.
 
+## 25. Local sticker and reaction usage statistics
+- Add a Settings destination for local sticker/reaction usage analytics with Today, Last 7 days, Last 30 days, and All time ranges, and a Private chats / Groups scope filter.
+- Count only successful outgoing sticker sends and standard/custom-emoji reactions performed through this app. Increment only after the relevant Telegram send/reaction operation is accepted; exclude failed, cancelled, and pending operations.
+- Never count received content as the owner's usage, and never claim to know historical usage from another Telegram client/device or before this installation recorded events.
+- Show the most-used sticker pack, top 10 packs, top stickers within a selected pack, and most-used reaction emoji in separate sections.
+- Resolve sticker-pack identity from Telegram sticker-set metadata; place unavailable metadata in an explicit Unknown/Unattributed group rather than guessing.
+- A pack detail view may link to local sticker filter management (block/allow), but statistics must not mutate filter rules automatically.
+- Keep all metrics on-device. Persist only minimum event metadata (event type, sticker/reaction identifier, pack identifier when known, timestamp, and private/group scope); do not retain message bodies/media or upload analytics.
+- Provide a confirmed reset. Use device-local calendar boundaries for date-range selection and handle timezone changes without rewriting original event timestamps.
+- Keep aggregation and detail queries bounded and efficient for low-memory Android devices.
+- Test event success/failure boundaries, received-vs-sent separation, sticker/reaction separation, private/group scopes, custom emoji, unknown pack metadata, date ranges, rankings, reset, and persistence.
