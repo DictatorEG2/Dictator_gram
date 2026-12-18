@@ -165,3 +165,12 @@ For each module:
 - Verify the distinct Dictator_gram design across app navigation, chat list, conversation, profile, settings, accounts, channel administration and all new modules.
 - Verify all supported features on Android 13 and a low-resource device profile, including account isolation, Arabic RTL/English, accessibility, offline behavior, storage and restore.
 - Do not create a release candidate while any required feature remains unimplemented or untested.
+
+## Phase 18 — In-Group Quick Account Switcher
+- Add a compact account picker reachable from the user's own message avatar/name and from a dedicated composer identity control in group conversations.
+- List only signed-in personal accounts; indicate which accounts can access the current group.
+- On selection, switch the active session and return to the same group/scroll position without navigating through the global account menu.
+- Keep active sender identity visible at the composer; preserve separate drafts, reply targets, permissions, and session state per account.
+- Do not auto-join accounts, impersonate identities, or bypass Telegram restrictions.
+- Test two owned accounts in one group and verify actual sender identity from an independent official Telegram client; test non-member fallback, draft/scroll preservation, reply correctness, RTL, and rapid switching.
+- This phase is documentation/planning only until implementation is separately started; no claim of completion.
