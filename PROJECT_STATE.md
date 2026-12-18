@@ -150,3 +150,10 @@ These additions are approved scope only. They do not mean the new features have 
 - These workflow changes are committed but not yet exercised by a GitHub Actions run. Do not call the cache validated until a cache-miss build and a cache-hit build both succeed.
 - This cache is not a permanent source mirror: GitHub may evict caches. A separate owner-controlled source mirror/fork remains a follow-up if the full upstream tree must be durably retained under the owner's repositories.
 - The docs branch remains isolated from feature/full-approved-scope and main. No Android application source code was changed in this step.
+
+
+## Dictator Saved Vault scope approved — 2026-12-18
+- Added user-created Saved Vault collections with emoji labels, pinning, assignment of saved messages/files/links, per-collection views, search and bulk actions.
+- Added explicit app-owned local archive copies and encrypted backup/restore so previously backed-up Vault items can survive device changes, reinstalls, and loss of Telegram account access.
+- Hard limit: a permanently deleted Telegram account and its server-side Saved Messages cannot be restored by the client. Only content previously copied into the app-owned Vault and included in a valid backup can be recovered. Account-ban recovery must not bypass Telegram restrictions.
+- Status: approved specification and plan only; no runtime implementation or recovery test has been completed.
