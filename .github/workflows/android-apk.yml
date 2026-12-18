@@ -75,11 +75,17 @@ jobs:
           path: telegram-src
 
       - name: Save pinned Telegram source cache
-        if: always() && steps.telegram-source-cache.outputs.cache-hit != 'true'
+        if: success() && steps.telegram-source-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: telegram-src
           key: telegram-source-${{ runner.os }}-4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7
+
+      - name: Verify cached or checked-out source revision
+        working-directory: telegram-src
+        run: |
+          test "$(git rev-parse HEAD)" = "4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7"
+          git submodule status
 
       - name: Record upstream revision
         working-directory: telegram-src
