@@ -151,7 +151,8 @@ For each module:
 - Next: install and exercise Build #34 on-device, test create/search/browse/edit/delete and data persistence, then expand the hub into the approved local library, workspace, backup and activity modules.
 
 ## Phase 16 — Restore complete v1.1 approved scope
-- Implement Dictator AI shell and permitted assistant utilities for user-provided/non-Telegram content only; keep Telegram-originated chat/media processing disabled pending authoritative policy clearance.
+- Extend and verify the Dictator AI assistant: provider-neutral HTTPS configuration, encrypted key storage, explicit user-submitted prompts, provider error handling, response display/copy, and tests. Keep Telegram-originated chat/media processing disabled pending authoritative policy clearance.
+- Current implementation checkpoint: an overlay adds the Dictator AI Settings entry and initial text-prompt/provider request flow. Build compilation, Android runtime, encrypted persistence, network failure handling, and real compatible-provider testing remain pending.
 - Implement local library for selected messages/media/files/links with folders, tags, search, pinning and offline access.
 - Implement encrypted Conversation Backup, integrity verification and restore for explicitly selected data; exclude secrets by default and distinguish local snapshots from Telegram cloud state.
 - Implement searchable Dictator Control Center and privacy-conscious local Activity Dashboard.
