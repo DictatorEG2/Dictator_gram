@@ -19,6 +19,7 @@ def require(path: str, tokens: tuple[str, ...]) -> str:
 hub = require(
     "TMessagesProj/src/main/java/org/telegram/ui/DictatorHub.java",
     ("AES/GCM/NoPadding", "AndroidKeyStore", "copyAllNotes", "ClipboardManager",
+     "DictatorHubFolder", "DictatorHubTags", "folder.toLowerCase()", "tags.toLowerCase()",
      "my.telegram.org/auth?to=delete"),
 )
 ai = require(
@@ -41,7 +42,7 @@ for rel in (
     except ET.ParseError as exc:
         raise SystemExit(f"Invalid Android string XML {rel}: {exc}")
     names = [node.attrib.get("name") for node in tree.getroot().findall("string")]
-    for name in ("DictatorHubCopyAll", "DictatorHubCopied", "DictatorAIConfigure",
+    for name in ("DictatorHubCopyAll", "DictatorHubCopied", "DictatorHubFolder", "DictatorHubTags", "DictatorAIConfigure",
                  "DictatorAIAsk", "DictatorHubDeleteAccount"):
         if name not in names:
             raise SystemExit(f"Missing localized string {name} in {rel}")
