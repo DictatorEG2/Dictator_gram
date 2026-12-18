@@ -813,6 +813,13 @@ public final class DictatorUsageStats {
         return LocaleController.getString(id);
     }
 
+    private static boolean isGroupDialog(int account, long dialogId) {
+        if (dialogId >= 0) return false;
+        TLRPC.Chat chat = org.telegram.messenger.MessagesController.getInstance(account).getChat(-dialogId);
+        return chat != null && (!org.telegram.messenger.ChatObject.isChannel(chat)
+                || org.telegram.messenger.ChatObject.isMegagroup(chat));
+    }
+
     public static void recordSticker(int account, TLRPC.Message message) {
         if (message == null || !message.out || !MessageObject.isStickerMessage(message)
                 || !(message.media instanceof TLRPC.TL_messageMediaDocument)
@@ -842,7 +849,7 @@ public final class DictatorUsageStats {
             event.put("id", Long.toString(document.id));
             event.put("pack", pack);
             event.put("time", System.currentTimeMillis());
-            event.put("group", message.dialog_id < 0);
+            event.put("group", isGroupDialog(account, message.dialog_id));
             append(event);
         } catch (JSONException ignored) {
         }
@@ -868,7 +875,7 @@ public final class DictatorUsageStats {
             event.put("id", id);
             event.put("pack", "Unknown / Unattributed");
             event.put("time", System.currentTimeMillis());
-            event.put("group", dialogId < 0);
+            event.put("group", isGroupDialog(account, dialogId));
             append(event);
         } catch (JSONException ignored) {
         }
