@@ -613,8 +613,8 @@ print("Applied Saved Messages bulk actions for currently loaded messages (select
 reaction_layout = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java"
 patch_once(
     reaction_layout,
-    "package org.telegram.ui.Components.Reactions;\\n",
-    "package org.telegram.ui.Components.Reactions;\\n\\nimport org.telegram.ui.DictatorReactionFilter;\\n",
+    "package org.telegram.ui.Components.Reactions;\n",
+    "package org.telegram.ui.Components.Reactions;\n\nimport org.telegram.ui.DictatorReactionFilter;\n",
 )
 patch_once(
     reaction_layout,
@@ -631,7 +631,7 @@ patch_once(
 )
 
 reaction_filter = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DictatorReactionFilter.java"
-reaction_filter.write_text(r\'''/*
+reaction_filter.write_text(r'''/*
  * Dictator_gram local private-chat reaction display filter.
  * This changes only the local rendering of standard emoji reactions.
  * It does not edit Telegram messages, server state, or other clients.
@@ -680,7 +680,7 @@ public final class DictatorReactionFilter {
         StringBuilder initial = new StringBuilder();
         if (stored != null) {
             for (String emoji : stored) {
-                if (initial.length() > 0) initial.append("\\n");
+                if (initial.length() > 0) initial.append("\n");
                 initial.append(emoji);
             }
         }
@@ -708,7 +708,7 @@ public final class DictatorReactionFilter {
                 .show();
     }
 }
-\''', encoding="utf-8")
+''', encoding="utf-8")
 
 # Expose the filter through the existing Settings section.
 patch_once(
@@ -718,7 +718,7 @@ patch_once(
         items.add(UItem.asShadow(null));
 """,
     """        items.add(SettingCell.Factory.of(9002, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_delete, getString(R.string.DictatorHubDeleteAccount), getString(R.string.DictatorHubDeleteAccountInfo)));
-        items.add(SettingCell.Factory.of(9003, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_reactions, getString(R.string.DictatorReactionFilterTitle), getString(R.string.DictatorReactionFilterSummary)));
+        items.add(SettingCell.Factory.of(9003, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_sticker, getString(R.string.DictatorReactionFilterTitle), getString(R.string.DictatorReactionFilterSummary)));
 
         items.add(UItem.asShadow(null));
 """,
@@ -746,11 +746,11 @@ for rel, title, summary, info, hint, save, saved, failed in [
     ("TMessagesProj/src/main/res/values/strings.xml",
      "Private-chat reaction filter", "Hide selected standard emoji reactions locally",
      "Enter one emoji per line. This only hides matching reactions in your private chats on this device; it does not change Telegram or other clients.",
-     "🔥\\n😂\\n❤️", "Save filter", "Filter saved", "Could not save filter"),
+     "🔥\n😂\n❤️", "Save filter", "Filter saved", "Could not save filter"),
     ("TMessagesProj/src/main/res/values-ar/strings.xml",
      "فلتر تفاعلات المحادثات الخاصة", "إخفاء تفاعلات إيموجي محددة محليًا",
      "اكتب إيموجي واحدًا في كل سطر. سيُخفي هذا التفاعلات المطابقة في محادثاتك الخاصة على هذا الجهاز فقط، ولن يغيّر تيليجرام أو الأجهزة الأخرى.",
-     "🔥\\n😂\\n❤️", "حفظ الفلتر", "تم حفظ الفلتر", "تعذر حفظ الفلتر"),
+     "🔥\n😂\n❤️", "حفظ الفلتر", "تم حفظ الفلتر", "تعذر حفظ الفلتر"),
 ]:
     patch_once(
         ROOT / rel,
