@@ -166,3 +166,5 @@ These additions are approved scope only. They do not mean the new features have 
 - Expanded post-overlay acceptance checks to require Vault folder/tag search markers, folder/tag resource IDs, and provider-endpoint disclosure.
 - Overlay validation is configured to keep the newest branch validation run rather than queueing multiple stale revisions.
 - These are incremental local-first capabilities. Multi-select, Saved Messages import, media vaulting, backup/restore, and the remaining full feature scope are still open.
+
+- Follow-up review caught escaped newline literals in the clipboard formatter and AI provider disclosure. Corrected them so copied notes are separated by actual line breaks and the endpoint is shown on separate lines in the confirmation dialog.
