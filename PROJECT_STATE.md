@@ -142,3 +142,11 @@ These additions are approved scope only. They do not mean the new features have 
 - Current workflow pins Telegram source commit 4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7, but checks out the source again on each fresh GitHub-hosted runner. The workflow also currently includes documentation files in its push path filter, causing docs-only commits to trigger costly APK builds; fix this before further documentation commits are merged into the build branch.
 - The build workflow currently exposes only a debug build variant and uploads temporary Actions artifacts (14-day retention). A production update channel, stable signing identity, signed manifest and installer flow are not yet proven.
 - No native app code for the newly approved features or updater has been implemented by this documentation update. Keep main untouched and do not call any of these features complete.
+
+
+## CI efficiency work started — 2026-12-18
+- On docs/dictator-ai-agent-architecture, the APK workflow path filter now excludes documentation-only files and includes both branding and feature overlay scripts.
+- The workflow now has a pinned Telegram source cache restore/fetch/verify/save path and a separate Gradle dependency cache. A cache miss uses a clean pinned checkout; a restored older cache fetches the exact pinned revision; the source revision is checked before build.
+- These workflow changes are committed but not yet exercised by a GitHub Actions run. Do not call the cache validated until a cache-miss build and a cache-hit build both succeed.
+- This cache is not a permanent source mirror: GitHub may evict caches. A separate owner-controlled source mirror/fork remains a follow-up if the full upstream tree must be durably retained under the owner's repositories.
+- The docs branch remains isolated from feature/full-approved-scope and main. No Android application source code was changed in this step.
