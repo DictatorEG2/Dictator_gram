@@ -157,3 +157,16 @@ This section restores and makes explicit the earlier owner-approved v1.1 scope. 
 
 ### Explicitly superseded requirements
 The original v1.1 draft included notification-center, notification-history, quiet-hours, per-account notification controls, and notification diagnostics. The owner later explicitly excluded all notification feature work and push/Firebase integration. These earlier notification requirements are therefore **cancelled**, not pending implementation. Preserve upstream baseline notification compatibility only if removing it would break core Telegram operation; do not develop notification features.
+
+### 9.6 Private-chat reaction and sticker controls — owner-approved 2026-12-18
+- Add a local **Reaction & Sticker Filter** for private conversations, reachable from chat settings and a long-press/context action on a reaction or sticker.
+- Allow the owner to hide/block an individual reaction emoji (for example 🔥) from the local reaction display and reaction-picker choices. Support restoring it at any time.
+- Allow hiding an individual sticker and blocking an entire sticker pack from local display and picker/suggestion surfaces. Resolve pack identity from Telegram's actual sticker-set metadata; do not guess from the sticker image alone.
+- Provide global private-chat rules plus per-chat overrides, with explicit allowlist exceptions that take precedence over broader blocked-pack rules.
+- Include searchable management lists for blocked reactions, stickers and packs; show the source chat/scope and provide undo/restore.
+- Local filter semantics: hide filtered items only in this Dictator_gram installation and prevent accidental selection from its picker where possible. Do not delete or alter the original Telegram message, change server-side reaction state, prevent another participant from sending an item, or claim the item is removed for other Telegram clients.
+- If a filtered sticker is hidden in a message, preserve message layout with a clear local placeholder or collapsed-media affordance; never silently mutate message history. Keep accessibility labels and RTL/English parity.
+- Distinguish standard reactions, custom-emoji reactions, and stickers; a sticker pack block must not accidentally block a matching emoji/reaction unless the owner separately chooses that rule.
+- Acceptance: verify blocked 🔥 is absent from the local reaction UI but remains unchanged in an independent official Telegram client; verify one sticker and one full pack are filtered only locally; verify allowlist exceptions, per-chat overrides, persistence across restart, undo, and no impact on sent/server messages.
+- Execution boundary: **Local UI filtering**. Telegram server state and other clients are unaffected. Feature remains OPEN until implemented and tested.
+
