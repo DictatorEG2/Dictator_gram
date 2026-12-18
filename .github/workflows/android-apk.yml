@@ -1,8 +1,13 @@
 name: Dictator_gram Android APK
 
 on:
-  # APK builds are manual only. Feature implementation and documentation pushes
-  # must not trigger repeated full Android builds.
+  # Build on overlay/workflow changes only; documentation commits stay cheap.
+  push:
+    branches:
+      - feature/full-approved-scope
+    paths:
+      - '.github/workflows/android-apk.yml'
+      - 'tools/**'
   workflow_dispatch:
     inputs:
       build_type:
