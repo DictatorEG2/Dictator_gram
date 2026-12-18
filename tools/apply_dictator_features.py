@@ -161,6 +161,8 @@ hub.write_text(r"""/*
 package org.telegram.ui;
 
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -209,6 +211,7 @@ public final class DictatorHub {
             s(R.string.DictatorHubNewNote),
             s(R.string.DictatorHubSearch),
             s(R.string.DictatorHubBrowse),
+            s(R.string.DictatorHubCopyAll),
             s(R.string.DictatorHubPrivacy),
             s(R.string.DictatorHubDeleteAccount)
         };
@@ -218,8 +221,9 @@ public final class DictatorHub {
                 if (which == 0) createNote(context, null, -1);
                 else if (which == 1) search(context);
                 else if (which == 2) browse(context, null);
-                else if (which == 3) showPrivacy(context);
-                else if (which == 4) showDeleteAccount(context);
+                else if (which == 3) copyAllNotes(context);
+                else if (which == 4) showPrivacy(context);
+                else if (which == 5) showDeleteAccount(context);
             })
             .setNegativeButton(s(R.string.DictatorHubCancel), null)
             .create();
@@ -262,8 +266,9 @@ public final class DictatorHub {
         byte[] ciphertext = cipher.doFinal(notes.toString().getBytes(StandardCharsets.UTF_8));
         String encoded = Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP)
             + ":" + Base64.encodeToString(ciphertext, Base64.NO_WRAP);
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        boolean saved = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString(DATA_KEY, encoded).commit();
+        if (!saved) throw new IllegalStateException("Could not persist encrypted library");
     }
 
     private static void createNote(Context context, JSONObject existing, int index) {
@@ -304,6 +309,30 @@ public final class DictatorHub {
             .setNegativeButton(s(R.string.DictatorHubCancel), null)
             .create();
         dialog.show();
+    }
+
+    private static void copyAllNotes(Context context) {
+        try {
+            JSONArray notes = readNotes(context);
+            if (notes.length() == 0) {
+                Toast.makeText(context, s(R.string.DictatorHubEmpty), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            StringBuilder text = new StringBuilder();
+            for (int i = 0; i < notes.length(); i++) {
+                JSONObject note = notes.getJSONObject(i);
+                if (text.length() > 0) text.append("\\n\\n---\\n\\n");
+                text.append(note.optString("title", "Note"));
+                text.append("\\n");
+                text.append(note.optString("body", ""));
+            }
+            ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (clipboard == null) throw new IllegalStateException("Clipboard unavailable");
+            clipboard.setPrimaryClip(ClipData.newPlainText("Dictator_gram private notes", text.toString()));
+            Toast.makeText(context, s(R.string.DictatorHubCopied), Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(context, "Could not copy encrypted notes", Toast.LENGTH_LONG).show();
+        }
     }
 
     private static void search(Context context) {
