@@ -36,10 +36,10 @@ saved_messages = require(
      "isDictatorSavedMessagesChat()", "candidates.size() > 100",
      "getMessageContent(message, previousUid, false)", "message.messageOwner.noforwards"),
 )
-
 settings = require(
     "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
-    ("9001", "9002", "DictatorHub.show", "DictatorAI.show"),
+    ("9001", "9002", "9003", "DictatorHub.show", "DictatorAI.show",
+     "DictatorReactionFilter.show"),
 )
 
 for rel in (
@@ -52,10 +52,16 @@ for rel in (
     except ET.ParseError as exc:
         raise SystemExit(f"Invalid Android string XML {rel}: {exc}")
     names = [node.attrib.get("name") for node in tree.getroot().findall("string")]
-    for name in ("DictatorHubCopyAll", "DictatorHubCopied", "DictatorHubFolder", "DictatorHubTags", "DictatorAIConfigure",
-                 "DictatorAIAsk", "DictatorAICopy", "DictatorHubDeleteAccount",
-                 "DictatorSelectLoadedSavedMessages", "DictatorCopyLoadedSavedMessages",
-                 "DictatorNoLoadedSavedMessages", "DictatorSelectedLoadedSavedMessages",\n                 "DictatorReactionFilterTitle", "DictatorReactionFilterSummary",\n                 "DictatorReactionFilterInfo", "DictatorReactionFilterHint",\n                 "DictatorReactionFilterSave", "DictatorReactionFilterSaved", "DictatorReactionFilterFailed"):
+    for name in (
+        "DictatorHubCopyAll", "DictatorHubCopied", "DictatorHubFolder", "DictatorHubTags",
+        "DictatorAIConfigure", "DictatorAIAsk", "DictatorAICopy", "DictatorHubDeleteAccount",
+        "DictatorSelectLoadedSavedMessages", "DictatorCopyLoadedSavedMessages",
+        "DictatorNoLoadedSavedMessages", "DictatorSelectedLoadedSavedMessages",
+        "DictatorReactionFilterTitle", "DictatorReactionFilterSummary",
+        "DictatorReactionFilterInfo", "DictatorReactionFilterHint",
+        "DictatorReactionFilterSave", "DictatorReactionFilterCancel",
+        "DictatorReactionFilterSaved", "DictatorReactionFilterFailed",
+    ):
         if name not in names:
             raise SystemExit(f"Missing localized string {name} in {rel}")
         if names.count(name) != 1:
@@ -64,14 +70,13 @@ for rel in (
 if "getMessagesController" in ai or "MessagesStorage" in ai or "MessagesController" in ai:
     raise SystemExit("Dictator AI overlay must not access Telegram message/session APIs")
 
-
-reaction_filter = require(
+require(
     "TMessagesProj/src/main/java/org/telegram/ui/DictatorReactionFilter.java",
     ("private_reaction_emojis", "isBlocked", "TL_reactionEmoji",
-     "getDialogId", "TYPE_TEXT_FLAG_MULTI_LINE", "putStringSet",
-     "DictatorReactionFilterInfo", "DictatorReactionFilterSaved"),
+     "TYPE_TEXT_FLAG_MULTI_LINE", "putStringSet", "DictatorReactionFilterInfo",
+     "DictatorReactionFilterSaved", "DictatorReactionFilterCancel"),
 )
-reaction_layout = require(
+require(
     "TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java",
     ("DictatorReactionFilter.isBlocked", "reactionCount.reaction"),
 )
