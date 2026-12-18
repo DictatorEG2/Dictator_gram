@@ -644,7 +644,7 @@ import android.text.InputType;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
+import android.app.AlertDialog;
 
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.R;
@@ -704,7 +704,7 @@ public final class DictatorReactionFilter {
                     Toast.makeText(context, saved ? R.string.DictatorReactionFilterSaved
                             : R.string.DictatorReactionFilterFailed, Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton(R.string.Cancel, null)
+                .setNegativeButton(R.string.DictatorReactionFilterCancel, null)
                 .show();
     }
 }
