@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Post-application acceptance checks for the Dictator_gram source overlays."""
+from pathlib import Path
+import sys
+import xml.etree.ElementTree as ET
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
+
+def require(path: str, tokens: tuple[str, ...]) -> str:
+    file = root / path
+    if not file.is_file():
+        raise SystemExit(f"Missing generated overlay file: {path}")
+    value = file.read_text(encoding="utf-8")
+    for token in tokens:
+        if token not in value:
+            raise SystemExit(f"Missing required token in {path}: {token}")
+    return value
+
+hub = require(
+    "TMessagesProj/src/main/java/org/telegram/ui/DictatorHub.java",
+    ("AES/GCM/NoPadding", "AndroidKeyStore", "copyAllNotes", "ClipboardManager",
+     "my.telegram.org/auth?to=delete"),
+)
+ai = require(
+    "TMessagesProj/src/main/java/org/telegram/ui/DictatorAI.java",
+    ("AES/GCM/NoPadding", "AndroidKeyStore", "HttpURLConnection",
+     "setInstanceFollowRedirects(false)", "24000", "1000000"),
+)
+settings = require(
+    "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
+    ("9001", "9002", "DictatorHub.show", "DictatorAI.show"),
+)
+
+for rel in (
+    "TMessagesProj/src/main/res/values/strings.xml",
+    "TMessagesProj/src/main/res/values-ar/strings.xml",
+):
+    path = root / rel
+    try:
+        tree = ET.parse(path)
+    except ET.ParseError as exc:
+        raise SystemExit(f"Invalid Android string XML {rel}: {exc}")
+    names = [node.attrib.get("name") for node in tree.getroot().findall("string")]
+    for name in ("DictatorHubCopyAll", "DictatorHubCopied", "DictatorAIConfigure",
+                 "DictatorAIAsk", "DictatorHubDeleteAccount"):
+        if name not in names:
+            raise SystemExit(f"Missing localized string {name} in {rel}")
+        if names.count(name) != 1:
+            raise SystemExit(f"Duplicate localized string {name} in {rel}")
+
+if "getMessagesController" in ai or "MessagesStorage" in ai or "MessagesController" in ai:
+    raise SystemExit("Dictator AI overlay must not access Telegram message/session APIs")
+
+print("Overlay acceptance checks passed: local encrypted vault, bulk copy, AI isolation, settings hooks, and EN/AR XML.")
