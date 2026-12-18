@@ -200,3 +200,13 @@ These additions are approved scope only. They do not mean the new features have 
 - Overlay Validation run #34 (ID 50368558479), commit `2c0ad90c38e56757930222710e7e6c50685a25fb`, completed successfully. Python syntax validation, pinned Telegram source restoration, exact source revision check, all overlay application, and the post-overlay acceptance verifier passed.
 - This is source-overlay validation only. It does not prove Java/Gradle compilation, APK installation, runtime correctness, or device behavior. No final APK is produced or claimed by this run.
 - Development remains on `feature/full-approved-scope`. Do not merge to `main`, alter signing keys, or publish a release without explicit approval.
+
+
+## Sticker and reaction statistics implementation — validation pending
+- Added a local statistics screen with Today / Last 7 days / Last 30 days / All time ranges and All chats / Private chats / Groups scopes.
+- Successful outgoing sticker sends are recorded only after the message request succeeds; accepted reaction additions are recorded only when Telegram returns a successful response. Removals, received content, failed requests, pending sends, and scheduled sticker messages are not counted.
+- Stored event metadata is limited to type, sticker/reaction ID, pack ID when available, timestamp, and private/group classification. No message text, message IDs, chat IDs, media payloads, or account credentials are stored.
+- Sticker pack identity comes from Telegram sticker-set metadata; unresolved packs are labeled Unknown / Unattributed. The local event log is capped at 5,000 records and persisted on the background queue. Reset is confirmed and serialized with pending writes.
+- The report displays the top 10 packs, up to 10 sticker IDs per pack, and the top 10 reactions. Pack-detail navigation into block/allow controls is still open.
+- Current validation run #49 (ID 50370014509, commit `4a6b2df6654d21c9e253ec9fa1c720aae7e980d7`) has passed Python syntax validation and is still restoring the pinned Telegram source. Overlay application and acceptance checks are not yet confirmed.
+- Java/Gradle compilation, APK creation, installation, and on-device behavior remain unverified. This is not a release.
