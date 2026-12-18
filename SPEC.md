@@ -90,10 +90,13 @@ Build a full-featured personal Telegram client with an independent Dictator_gram
 - Retain upstream baseline notification compatibility only if required for core Telegram operation; no project work is allocated to notifications.
 
 ## 12. Dictator AI
-- AI features may operate only on data sources and use cases permitted by applicable platform terms.
-- Do not process Telegram-originated chat content with AI/ML while the current Telegram API Terms restriction remains unresolved.
-- No mandatory paid provider; never silently upload private content.
-- Non-Telegram user-provided content may be evaluated separately with explicit consent.
+- Provide a clearly separated Dictator AI assistant inside the existing app, with provider-neutral configuration for compatible HTTPS chat-completion APIs.
+- The user supplies the endpoint, model name, and API key; no provider key is embedded in the APK and no paid provider is mandatory.
+- Encrypt provider configuration and API keys at rest using Android Keystore-backed AES-GCM; never log secrets or include them in diagnostics/backups by default.
+- Only text deliberately entered or pasted into the Dictator AI prompt may be sent, and only after the user explicitly presses Send. Disclose the selected endpoint before submission.
+- Do not read, import, summarize, index, classify, translate, transcribe, train on, or otherwise process Telegram-originated chats, messages, media, contacts, or sessions while applicable Telegram API restrictions remain unresolved.
+- No silent uploads, no automatic chat analysis, and no AI action that sends or changes Telegram messages. Non-Telegram user-provided files/text and assistant utilities may be added separately with explicit consent and policy review.
+- If policy clearance is later obtained, re-evaluate Telegram-content use cases; do not silently enable them.
 
 ## 13. Local library and backups
 - Save selected messages and media locally.
