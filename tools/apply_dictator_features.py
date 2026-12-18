@@ -1029,7 +1029,7 @@ patch_once(
         items.add(SettingCell.Factory.of(9001, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_data, getString(R.string.DictatorHubTitle), getString(R.string.DictatorHubInfo)));
 """,
     """        items.add(SettingCell.Factory.of(9004, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_sticker, getString(R.string.DictatorReactionFilterTitle), getString(R.string.DictatorReactionFilterSummary)));
-        items.add(SettingCell.Factory.of(9005, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.msg_stats, getString(R.string.DictatorStatsTitle), getString(R.string.DictatorStatsSummary)));
+        items.add(SettingCell.Factory.of(9005, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_data, getString(R.string.DictatorStatsTitle), getString(R.string.DictatorStatsSummary)));
         items.add(SettingCell.Factory.of(9001, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_data, getString(R.string.DictatorHubTitle), getString(R.string.DictatorHubInfo)));
 """,
 )
