@@ -12,6 +12,7 @@ on:
       - 'SPEC.md'
       - 'APPROVED_FEATURES.md'
       - 'tools/apply_dictator_features.py'
+      - 'tools/apply_dictator_ai.py'
   workflow_dispatch:
     inputs:
       build_type:
@@ -45,7 +46,15 @@ jobs:
         run: |
           python3 -m py_compile tools/apply_branding.py tools/apply_dictator_features.py tools/apply_dictator_ai.py
 
+      - name: Restore pinned Telegram source checkout
+        id: telegram-source-cache
+        uses: actions/cache@v4
+        with:
+          path: telegram-src
+          key: telegram-source-4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7
+
       - name: Checkout Telegram Android source with submodules
+        if: steps.telegram-source-cache.outputs.cache-hit != 'true'
         uses: actions/checkout@v4
         with:
           repository: TelegramMessenger/Telegram-Android
@@ -54,10 +63,13 @@ jobs:
           fetch-depth: 1
           path: telegram-src
 
-      - name: Record upstream revision
+      - name: Verify pinned Telegram source checkout
         working-directory: telegram-src
         run: |
-          echo "UPSTREAM_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          ACTUAL_SHA="$(git rev-parse HEAD)"
+          EXPECTED_SHA="4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7"
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+          echo "UPSTREAM_SHA=$ACTUAL_SHA" >> "$GITHUB_ENV"
           git submodule status
 
       - name: Set up JDK 17
@@ -65,6 +77,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Configure preinstalled Android SDK
         run: |
