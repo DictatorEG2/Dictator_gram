@@ -230,7 +230,7 @@ public final class DictatorAI {
             | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         new AlertDialog.Builder(context)
             .setTitle(s(R.string.DictatorAIAsk))
-            .setMessage(s(R.string.DictatorAIPrivacy) + "\\n\\nProvider: " + config.optString("endpoint"))
+            .setMessage(s(R.string.DictatorAIPrivacy) + "\n\nProvider: " + config.optString("endpoint"))
             .setView(prompt)
             .setPositiveButton(s(R.string.DictatorAISend), (d, w) -> {
                 String text = prompt.getText().toString().trim();
