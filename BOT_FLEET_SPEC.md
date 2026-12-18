@@ -6,7 +6,7 @@ Project: Dictator_gram (official Telegram Android client fork)
 
 ## Goal
 
-Provide one in-app control center for up to five owner-authorized Telegram bots, with room for a future membership-based limit only if separately approved. Bot tokens authenticate bot identities through Telegram Bot API; they are not user-account login sessions.
+Provide one in-app control center for an owner-configurable, practically unbounded number of owner-authorized Telegram bots. The app must not impose an arbitrary fixed cap; actual capacity is bounded by device storage/memory, API limits, and safe performance. The owner may optionally organize bots into groups and profiles. Bot tokens authenticate bot identities through Telegram Bot API; they are not user-account login sessions.
 
 ## 1. Bot Vault
 
@@ -15,7 +15,7 @@ Provide one in-app control center for up to five owner-authorized Telegram bots,
 - Store tokens encrypted at rest using Android Keystore-backed encryption; never print tokens in logs, analytics, crash reports, or UI after save.
 - Provide reveal-on-demand, replace token, disconnect, and revoke/rotate guidance.
 - Never send tokens to an untrusted third-party service. If a remote gateway is later required, require explicit approval and use authenticated TLS, strict access control, redaction, and no token logging.
-- Initial target capacity: five bots per local profile, subject to device and API testing. Do not add paid membership or billing in this phase.
+- No fixed product cap for the number of locally registered bots. Use lazy loading, pagination/virtualized lists, bounded status polling, and per-bot controls so large fleets do not degrade weak devices. Do not add paid membership or billing in this phase.
 
 ## 2. Bot Fleet Dashboard
 
@@ -30,7 +30,8 @@ Provide one in-app control center for up to five owner-authorized Telegram bots,
 Each group gets its own profile with independent toggles:
 - Allow this bot to send a message when the owner explicitly selects it.
 - Allow this bot to react to a message when the owner explicitly selects it.
-- Optional reaction-follow mode: a selected bot may mirror the owner's own reaction only when Telegram delivers the relevant reaction update and the bot has the required admin permission/update configuration. Off by default; per-group and per-bot opt-in.
+- Manual reaction mode: choose the target message, reaction, and one or more bots; preview and confirm.
+- Optional reaction-follow mode: selected bots may mirror the owner's own reaction only when Telegram delivers the relevant reaction update and the bot has the required admin permission/update configuration. Off by default; per-group and per-bot opt-in. Never mirror reactions set by bots or generate repetitive engagement.
 - Allow replies/commands for the bot's own supported workflows.
 - Pause all fleet actions in this group.
 - No automatic posting on every group entry, no unsolicited message blasts, and no hidden activity.
@@ -38,6 +39,7 @@ Each group gets its own profile with independent toggles:
 ## 4. Composer and Action Controls
 
 - Add a Fleet button beside the message composer.
+- Support both send workflows: (A) choose one or more bots manually for each message; (B) choose a per-group preset of eligible bots, while still showing a clear preview and requiring confirmation before each externally visible send.
 - Compose once, then explicitly select one bot or a subset of bots to send the same approved message as their own bot identities.
 - Preview each bot identity and destination before sending.
 - Show per-bot send results and errors; allow retry only for failed sends.
@@ -75,11 +77,18 @@ Each group gets its own profile with independent toggles:
 
 ## Acceptance Tests
 
-1. Add five valid owner-controlled bots; reject invalid/revoked tokens without leaking token text.
+1. Add a large test fleet of valid owner-controlled bots without an arbitrary app cap; reject invalid/revoked tokens without leaking token text.
 2. Verify tokens remain encrypted at rest and absent from logs/crash output.
 3. Assign bots to groups independently; absent bots are clearly marked and never assumed to be present.
 4. Send a test message only after preview and explicit confirmation; verify the sender identity is the selected bot.
-5. Set a supported ordinary reaction only after explicit selection; handle unsupported/paid reactions gracefully.
-6. Verify reaction-follow mode stays off by default and works only when Telegram supplies the required update and permissions.
-7. Verify cooldowns, deduplication, emergency stop, error reporting, and no automatic join/send behavior.
-8. Test on the target low-resource Android device before claiming release readiness.
+5. Verify both manual reactions and opt-in reaction-follow mode; handle unsupported/paid reactions gracefully.
+6. Verify reaction-follow mode stays off by default and works only when Telegram supplies the required update and permissions; verify manual mode independently.
+7. Verify both per-send bot selection and group presets, with preview/confirmation; test cooldowns, deduplication, emergency stop, error reporting, and no automatic join/send behavior.
+8. Load-test a large bot list on the target low-resource device; verify pagination, bounded polling, and no unbounded background work.
+9. Test on the target low-resource Android device before claiming release readiness.
+
+
+## Owner-approved configuration (2026-12-18)
+- Fleet capacity: unlimited in product terms; no arbitrary fixed bot count. Practical limits are device resources, Telegram API limits, and safe polling/operation controls.
+- Reactions: both manual selection and optional reaction-follow mode. Reaction-follow is off by default and requires the documented Telegram update and permission conditions.
+- Sending: both per-send bot selection and per-group bot presets. Every externally visible send remains previewed and explicitly confirmed.
