@@ -742,7 +742,7 @@ patch_once(
 """,
 )
 
-for rel, title, summary, info, hint, save, saved, failed in [
+for rel, title, summary, info, hint, save, cancel, saved, failed in [
     ("TMessagesProj/src/main/res/values/strings.xml",
      "Private-chat reaction filter", "Hide selected standard emoji reactions locally",
      "Enter one emoji per line. This only hides matching reactions in your private chats on this device; it does not change Telegram or other clients.",
