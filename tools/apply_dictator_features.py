@@ -739,3 +739,355 @@ for rel, title, summary, info, hint, save, cancel, saved, failed in [
     )
 
 print("Applied local-only standard emoji reaction filtering in private chats.")
+
+# Record only successful outgoing sticker sends and accepted reaction additions.
+# No message text, message IDs, peer IDs, or received content is persisted.
+send_helper = ROOT / "TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java"
+patch_once(
+    send_helper,
+    """                    if (response != null) {
+                getMessagesController().processUpdates((TLRPC.Updates) response, false);
+""",
+    """                    if (response != null) {
+                org.telegram.ui.DictatorUsageStats.recordReaction(currentAccount, messageObject.getDialogId(), addedReaction);
+                getMessagesController().processUpdates((TLRPC.Updates) response, false);
+""",
+)
+patch_once(
+    send_helper,
+    """                    boolean currentSchedule = scheduled;
+                    boolean isSentError = false;
+                    if (error == null) {
+                        final int oldId = newMsgObj.id;
+""",
+    """                    boolean currentSchedule = scheduled;
+                    boolean isSentError = false;
+                    if (error == null) {
+                        if (!scheduled && newMsgObj.out && MessageObject.isStickerMessage(newMsgObj)) {
+                            org.telegram.ui.DictatorUsageStats.recordSticker(currentAccount, newMsgObj);
+                        }
+                        final int oldId = newMsgObj.id;
+""",
+)
+
+usage_stats = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DictatorUsageStats.java"
+usage_stats.write_text(r'''/*
+ * On-device sticker/reaction usage statistics.
+ * Stores only type, sticker/reaction ID, sticker-pack ID when known,
+ * timestamp, and private/group classification. No chat IDs, message IDs,
+ * message text, media payloads, or account credentials are retained.
+ */
+package org.telegram.ui;
+
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.widget.Toast;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+import org.telegram.messenger.MessageObject;
+import org.telegram.messenger.R;
+import org.telegram.messenger.LocaleController;
+import org.telegram.tgnet.TLRPC;
+import org.telegram.ui.Components.Reactions.ReactionsLayoutInBubble;
+
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public final class DictatorUsageStats {
+    private static final String PREFS = "dictator_usage_stats";
+    private static final String EVENTS = "events_v1";
+    private static final int MAX_EVENTS = 5000;
+    private static final Object LOCK = new Object();
+
+    private DictatorUsageStats() {}
+
+    private static String text(int id) {
+        return LocaleController.getString(id);
+    }
+
+    public static void recordSticker(int account, TLRPC.Message message) {
+        if (message == null || !message.out || !MessageObject.isStickerMessage(message)
+                || !(message.media instanceof TLRPC.TL_messageMediaDocument)
+                || message.media.document == null) {
+            return;
+        }
+        TLRPC.Document document = message.media.document;
+        String pack = "Unknown / Unattributed";
+        if (document.attributes != null) {
+            for (TLRPC.DocumentAttribute attribute : document.attributes) {
+                if (attribute instanceof TLRPC.TL_documentAttributeSticker
+                        || attribute instanceof TLRPC.TL_documentAttributeCustomEmoji) {
+                    TLRPC.InputStickerSet set = attribute.stickerset;
+                    if (set instanceof TLRPC.TL_inputStickerSetID && set.id != 0) {
+                        pack = "id:" + set.id;
+                    } else if (set instanceof TLRPC.TL_inputStickerSetShortName
+                            && set.short_name != null && !set.short_name.isEmpty()) {
+                        pack = "name:" + set.short_name;
+                    }
+                    break;
+                }
+            }
+        }
+        JSONObject event = new JSONObject();
+        try {
+            event.put("type", "sticker");
+            event.put("id", Long.toString(document.id));
+            event.put("pack", pack);
+            event.put("time", System.currentTimeMillis());
+            event.put("group", message.dialog_id < 0);
+            append(event);
+        } catch (JSONException ignored) {
+        }
+    }
+
+    public static void recordReaction(int account, long dialogId,
+            ReactionsLayoutInBubble.VisibleReaction reaction) {
+        if (reaction == null) return;
+        String type;
+        String id;
+        if (reaction.documentId != 0) {
+            type = "custom_reaction";
+            id = Long.toString(reaction.documentId);
+        } else if (reaction.emojicon != null && !reaction.emojicon.isEmpty()) {
+            type = "reaction";
+            id = reaction.emojicon;
+        } else {
+            return;
+        }
+        JSONObject event = new JSONObject();
+        try {
+            event.put("type", type);
+            event.put("id", id);
+            event.put("pack", "Unknown / Unattributed");
+            event.put("time", System.currentTimeMillis());
+            event.put("group", dialogId < 0);
+            append(event);
+        } catch (JSONException ignored) {
+        }
+    }
+
+    private static void append(JSONObject event) {
+        Context context = org.telegram.messenger.ApplicationLoader.applicationContext;
+        if (context == null) return;
+        synchronized (LOCK) {
+            SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            JSONArray current;
+            try {
+                current = new JSONArray(prefs.getString(EVENTS, "[]"));
+            } catch (JSONException error) {
+                current = new JSONArray();
+            }
+            JSONArray next = new JSONArray();
+            int start = Math.max(0, current.length() - MAX_EVENTS + 1);
+            for (int i = start; i < current.length(); i++) {
+                JSONObject old = current.optJSONObject(i);
+                if (old != null) next.put(old);
+            }
+            next.put(event);
+            prefs.edit().putString(EVENTS, next.toString()).apply();
+        }
+    }
+
+    public static void show(Context context) {
+        if (context == null) return;
+        String[] ranges = {
+            text(R.string.DictatorStatsToday),
+            text(R.string.DictatorStats7Days),
+            text(R.string.DictatorStats30Days),
+            text(R.string.DictatorStatsAllTime)
+        };
+        new AlertDialog.Builder(context)
+            .setTitle(R.string.DictatorStatsTitle)
+            .setItems(ranges, (dialog, which) -> chooseScope(context, which))
+            .setNegativeButton(R.string.DictatorStatsClose, null)
+            .show();
+    }
+
+    private static void chooseScope(Context context, int range) {
+        String[] scopes = {
+            text(R.string.DictatorStatsAllChats),
+            text(R.string.DictatorStatsPrivate),
+            text(R.string.DictatorStatsGroups)
+        };
+        new AlertDialog.Builder(context)
+            .setTitle(R.string.DictatorStatsScope)
+            .setItems(scopes, (dialog, which) -> showReport(context, range, which))
+            .setNegativeButton(R.string.DictatorStatsClose, null)
+            .show();
+    }
+
+    private static long startTime(int range) {
+        if (range == 3) return 0;
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(Calendar.HOUR_OF_DAY, 0);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
+        if (range == 1) calendar.add(Calendar.DAY_OF_YEAR, -6);
+        else if (range == 2) calendar.add(Calendar.DAY_OF_YEAR, -29);
+        return calendar.getTimeInMillis();
+    }
+
+    private static List<Map.Entry<String, Integer>> sorted(Map<String, Integer> map) {
+        ArrayList<Map.Entry<String, Integer>> values = new ArrayList<>(map.entrySet());
+        Collections.sort(values, (a, b) -> Integer.compare(b.getValue(), a.getValue()));
+        return values;
+    }
+
+    private static void showReport(Context context, int range, int scope) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        JSONArray events;
+        try {
+            events = new JSONArray(prefs.getString(EVENTS, "[]"));
+        } catch (JSONException error) {
+            events = new JSONArray();
+        }
+        long from = startTime(range);
+        int stickers = 0;
+        int reactions = 0;
+        HashMap<String, Integer> packs = new HashMap<>();
+        HashMap<String, HashMap<String, Integer>> stickersByPack = new HashMap<>();
+        HashMap<String, Integer> reactionItems = new HashMap<>();
+        for (int i = 0; i < events.length(); i++) {
+            JSONObject event = events.optJSONObject(i);
+            if (event == null || event.optLong("time", 0) < from) continue;
+            boolean group = event.optBoolean("group", false);
+            if ((scope == 1 && group) || (scope == 2 && !group)) continue;
+            String type = event.optString("type", "");
+            String id = event.optString("id", "");
+            if ("sticker".equals(type)) {
+                stickers++;
+                String pack = event.optString("pack", "Unknown / Unattributed");
+                packs.put(pack, packs.containsKey(pack) ? packs.get(pack) + 1 : 1);
+                HashMap<String, Integer> items = stickersByPack.get(pack);
+                if (items == null) {
+                    items = new HashMap<>();
+                    stickersByPack.put(pack, items);
+                }
+                items.put(id, items.containsKey(id) ? items.get(id) + 1 : 1);
+            } else if ("reaction".equals(type) || "custom_reaction".equals(type)) {
+                reactions++;
+                String key = ("custom_reaction".equals(type) ? "Custom emoji ID " : "") + id;
+                reactionItems.put(key, reactionItems.containsKey(key) ? reactionItems.get(key) + 1 : 1);
+            }
+        }
+
+        StringBuilder report = new StringBuilder();
+        report.append(text(R.string.DictatorStatsStickerSends)).append(": ").append(stickers).append('\n');
+        report.append(text(R.string.DictatorStatsReactionAdds)).append(": ").append(reactions).append("\n\n");
+        report.append(text(R.string.DictatorStatsTopPacks)).append('\n');
+        List<Map.Entry<String, Integer>> topPacks = sorted(packs);
+        if (topPacks.isEmpty()) report.append(text(R.string.DictatorStatsNoData)).append('\n');
+        for (int i = 0; i < Math.min(10, topPacks.size()); i++) {
+            Map.Entry<String, Integer> entry = topPacks.get(i);
+            report.append(i + 1).append(". ").append(entry.getKey()).append(" — ").append(entry.getValue()).append('\n');
+            List<Map.Entry<String, Integer>> topStickers = sorted(stickersByPack.get(entry.getKey()));
+            for (int j = 0; j < Math.min(3, topStickers.size()); j++) {
+                report.append("   • ").append(text(R.string.DictatorStatsStickerId)).append(' ')
+                    .append(topStickers.get(j).getKey()).append(" (").append(topStickers.get(j).getValue()).append(")\n");
+            }
+        }
+        report.append('\n').append(text(R.string.DictatorStatsTopReactions)).append('\n');
+        List<Map.Entry<String, Integer>> topReactions = sorted(reactionItems);
+        if (topReactions.isEmpty()) report.append(text(R.string.DictatorStatsNoData)).append('\n');
+        for (int i = 0; i < Math.min(10, topReactions.size()); i++) {
+            Map.Entry<String, Integer> entry = topReactions.get(i);
+            report.append(i + 1).append(". ").append(entry.getKey()).append(" — ").append(entry.getValue()).append('\n');
+        }
+        new AlertDialog.Builder(context)
+            .setTitle(R.string.DictatorStatsTitle)
+            .setMessage(report.toString())
+            .setPositiveButton(R.string.DictatorStatsReset, (dialog, which) ->
+                new AlertDialog.Builder(context)
+                    .setTitle(R.string.DictatorStatsReset)
+                    .setMessage(R.string.DictatorStatsResetConfirm)
+                    .setPositiveButton(R.string.DictatorStatsReset, (d, w) -> {
+                        boolean saved = prefs.edit().remove(EVENTS).commit();
+                        Toast.makeText(context, saved ? R.string.DictatorStatsResetDone
+                            : R.string.DictatorStatsResetFailed, Toast.LENGTH_SHORT).show();
+                    })
+                    .setNegativeButton(R.string.DictatorStatsClose, null)
+                    .show())
+            .setNegativeButton(R.string.DictatorStatsClose, null)
+            .show();
+    }
+}
+''', encoding="utf-8")
+
+# Add the statistics entry without disturbing the AI overlay's reserved Settings anchors.
+patch_once(
+    settings_activity,
+    """        items.add(SettingCell.Factory.of(9004, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_sticker, getString(R.string.DictatorReactionFilterTitle), getString(R.string.DictatorReactionFilterSummary)));
+        items.add(SettingCell.Factory.of(9001, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_data, getString(R.string.DictatorHubTitle), getString(R.string.DictatorHubInfo)));
+""",
+    """        items.add(SettingCell.Factory.of(9004, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_sticker, getString(R.string.DictatorReactionFilterTitle), getString(R.string.DictatorReactionFilterSummary)));
+        items.add(SettingCell.Factory.of(9005, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.msg_stats, getString(R.string.DictatorStatsTitle), getString(R.string.DictatorStatsSummary)));
+        items.add(SettingCell.Factory.of(9001, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_data, getString(R.string.DictatorHubTitle), getString(R.string.DictatorHubInfo)));
+""",
+)
+patch_once(
+    settings_activity,
+    """            case 9004:
+                DictatorReactionFilter.show(getParentActivity());
+                break;
+            case 9001:
+""",
+    """            case 9004:
+                DictatorReactionFilter.show(getParentActivity());
+                break;
+            case 9005:
+                DictatorUsageStats.show(getParentActivity());
+                break;
+            case 9001:
+""",
+)
+
+for rel, title, summary, today, days7, days30, alltime, scope, allchats, privatechats, groups, sticker_sends, reaction_adds, top_packs, top_reactions, sticker_id, no_data, reset, confirm, done, failed, close in [
+    ("TMessagesProj/src/main/res/values/strings.xml",
+     "Sticker & Reaction Statistics", "On-device counts for successful sends and reaction additions",
+     "Today", "Last 7 days", "Last 30 days", "All time", "Chat scope", "All chats", "Private chats", "Groups",
+     "Successful sticker sends", "Accepted reaction additions", "Top sticker packs", "Top reactions", "Sticker ID", "No data yet",
+     "Reset statistics", "Reset all locally stored usage statistics?", "Statistics reset", "Could not reset statistics", "Close"),
+    ("TMessagesProj/src/main/res/values-ar/strings.xml",
+     "إحصائيات الملصقات والتفاعلات", "إحصاءات محلية للإرسال الناجح وإضافات التفاعلات",
+     "اليوم", "آخر 7 أيام", "آخر 30 يومًا", "كل الوقت", "نطاق المحادثات", "كل المحادثات", "المحادثات الخاصة", "المجموعات",
+     "إرسالات الملصقات الناجحة", "إضافات التفاعلات المقبولة", "أكثر حزم الملصقات استخدامًا", "أكثر التفاعلات استخدامًا", "معرّف الملصق", "لا توجد بيانات بعد",
+     "إعادة ضبط الإحصائيات", "هل تريد حذف كل إحصائيات الاستخدام المحفوظة محليًا؟", "تمت إعادة ضبط الإحصائيات", "تعذر إعادة ضبط الإحصائيات", "إغلاق"),
+]:
+    patch_once(
+        ROOT / rel,
+        "</resources>",
+        f"""    <string name="DictatorStatsTitle">{title}</string>
+    <string name="DictatorStatsSummary">{summary}</string>
+    <string name="DictatorStatsToday">{today}</string>
+    <string name="DictatorStats7Days">{days7}</string>
+    <string name="DictatorStats30Days">{days30}</string>
+    <string name="DictatorStatsAllTime">{alltime}</string>
+    <string name="DictatorStatsScope">{scope}</string>
+    <string name="DictatorStatsAllChats">{allchats}</string>
+    <string name="DictatorStatsPrivate">{privatechats}</string>
+    <string name="DictatorStatsGroups">{groups}</string>
+    <string name="DictatorStatsStickerSends">{sticker_sends}</string>
+    <string name="DictatorStatsReactionAdds">{reaction_adds}</string>
+    <string name="DictatorStatsTopPacks">{top_packs}</string>
+    <string name="DictatorStatsTopReactions">{top_reactions}</string>
+    <string name="DictatorStatsStickerId">{sticker_id}</string>
+    <string name="DictatorStatsNoData">{no_data}</string>
+    <string name="DictatorStatsReset">{reset}</string>
+    <string name="DictatorStatsResetConfirm">{confirm}</string>
+    <string name="DictatorStatsResetDone">{done}</string>
+    <string name="DictatorStatsResetFailed">{failed}</string>
+    <string name="DictatorStatsClose">{close}</string>
+</resources>""",
+    )
+
+print("Applied local-only sticker and reaction usage statistics.")
+
