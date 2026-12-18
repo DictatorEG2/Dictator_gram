@@ -183,3 +183,9 @@ These additions are approved scope only. They do not mean the new features have 
 - Pack identity must come from Telegram sticker-set metadata; unavailable metadata is labeled Unknown/Unattributed.
 - Statistics remain on-device, store minimal event metadata only, include a confirmed reset, and connect pack details to local block/allow management without silently mutating rules.
 - **Status: APPROVED / NOT IMPLEMENTED.** See Section 25 in SPEC.md and Phase 19 in PLAN.md. No implementation or test result is claimed yet.
+
+## Dictator AI response-copy increment — 2026-12-18
+- Added an explicit **Copy response / نسخ الرد** action to the Dictator AI response dialog. Copying is user-initiated and uses the Android clipboard; it does not introduce background export or Telegram-content access.
+- Updated the post-overlay verifier to require the clipboard implementation and the Arabic/English resource.
+- Python syntax validation passed in Overlay Validation run #20 (run ID 50362875237); the run is still applying the pinned Telegram source and overlays. Do not mark Java compilation or runtime behavior as verified until the run completes and device tests are performed.
+- The APK workflow has been returned to manual dispatch only. Any older run triggered before that workflow revision is not the final consolidated APK.
