@@ -850,6 +850,7 @@ public final class DictatorUsageStats {
             event.put("pack", pack);
             event.put("time", System.currentTimeMillis());
             event.put("group", isGroupDialog(account, message.dialog_id));
+            event.put("private", message.dialog_id > 0);
             org.telegram.messenger.Utilities.globalQueue.postRunnable(() -> append(event));
         } catch (JSONException ignored) {
         }
@@ -876,6 +877,7 @@ public final class DictatorUsageStats {
             event.put("pack", "Unknown / Unattributed");
             event.put("time", System.currentTimeMillis());
             event.put("group", isGroupDialog(account, dialogId));
+            event.put("private", dialogId > 0);
             org.telegram.messenger.Utilities.globalQueue.postRunnable(() -> append(event));
         } catch (JSONException ignored) {
         }
@@ -967,7 +969,8 @@ public final class DictatorUsageStats {
             JSONObject event = events.optJSONObject(i);
             if (event == null || event.optLong("time", 0) < from) continue;
             boolean group = event.optBoolean("group", false);
-            if ((scope == 1 && group) || (scope == 2 && !group)) continue;
+            boolean privateChat = event.optBoolean("private", false);
+            if ((scope == 1 && !privateChat) || (scope == 2 && !group)) continue;
             String type = event.optString("type", "");
             String id = event.optString("id", "");
             if ("sticker".equals(type)) {
@@ -997,7 +1000,7 @@ public final class DictatorUsageStats {
             Map.Entry<String, Integer> entry = topPacks.get(i);
             report.append(i + 1).append(". ").append(entry.getKey()).append(" — ").append(entry.getValue()).append('\n');
             List<Map.Entry<String, Integer>> topStickers = sorted(stickersByPack.get(entry.getKey()));
-            for (int j = 0; j < Math.min(3, topStickers.size()); j++) {
+            for (int j = 0; j < Math.min(10, topStickers.size()); j++) {
                 report.append("   • ").append(text(R.string.DictatorStatsStickerId)).append(' ')
                     .append(topStickers.get(j).getKey()).append(" (").append(topStickers.get(j).getValue()).append(")\n");
             }
