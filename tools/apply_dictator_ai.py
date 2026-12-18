@@ -235,6 +235,10 @@ public final class DictatorAI {
             .setPositiveButton(s(R.string.DictatorAISend), (d, w) -> {
                 String text = prompt.getText().toString().trim();
                 if (text.isEmpty()) return;
+                if (text.length() > 24000) {
+                    Toast.makeText(context, s(R.string.DictatorAIError), Toast.LENGTH_LONG).show();
+                    return;
+                }
                 send(context, config, text);
             })
             .setNegativeButton(s(R.string.DictatorAICancel), null)
@@ -303,6 +307,8 @@ public final class DictatorAI {
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
         try {
             connection.setRequestMethod("POST");
+            connection.setInstanceFollowRedirects(false);
+            connection.setUseCaches(false);
             connection.setConnectTimeout(15000);
             connection.setReadTimeout(45000);
             connection.setDoOutput(true);
@@ -330,7 +336,10 @@ public final class DictatorAI {
         StringBuilder result = new StringBuilder();
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
             String line;
-            while ((line = reader.readLine()) != null) result.append(line);
+            while ((line = reader.readLine()) != null) {
+                result.append(line);
+                if (result.length() > 1000000) throw new IllegalStateException("Provider response too large");
+            }
         }
         return result.toString();
     }
@@ -340,7 +349,7 @@ public final class DictatorAI {
             URL url = new URL(value);
             return "https".equalsIgnoreCase(url.getProtocol()) && url.getHost() != null
                 && !url.getHost().isEmpty() && url.getUserInfo() == null
-                && !value.contains("#");
+                && url.getQuery() == null && url.getRef() == null;
         } catch (Exception e) {
             return false;
         }
@@ -367,7 +376,9 @@ public final class DictatorAI {
         byte[] encrypted = cipher.doFinal(config.toString().getBytes(StandardCharsets.UTF_8));
         String value = Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP) + ":"
             + Base64.encodeToString(encrypted, Base64.NO_WRAP);
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(CONFIG, value).commit();
+        if (!context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(CONFIG, value).commit()) {
+            throw new IllegalStateException("Could not persist encrypted provider settings");
+        }
     }
 
     private static JSONObject loadConfig(Context context) {
