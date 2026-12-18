@@ -149,3 +149,12 @@ These additions are approved scope only. They do not mean the new features have 
 - Validation run #3 (ID `50354791947`) is checking the corrected workflow. Do not treat it as passed until the complete overlay-application step succeeds.
 - APK build runs #42 and #48 were triggered by the earlier push-trigger configuration and are not final consolidated release builds. The APK workflow is now manual-only; no new full APK build is being intentionally started.
 - Current branch head after workflow correction: `9bcf6ad3e70db5e770c43083645ba9e5df443de6`.
+
+## Local Vault incremental implementation — 2026-12-18
+- Added a **Copy all notes** action to Dictator Hub, copying explicitly user-authored local notes in their stored order to Android's clipboard. It does not read or copy Telegram chats or Saved Messages.
+- Added Arabic and English labels/confirmation for this action.
+- Encrypted vault writes now check the SharedPreferences commit result and report persistence failure rather than silently claiming a save.
+- Added `tools/verify_dictator_overlays.py` to validate generated local vault/AI source markers, settings hooks, and both Android string-resource XML files. It also rejects Telegram message/session API references in the AI module.
+- Wired the acceptance check into both the overlay validation workflow and the APK build workflow. Added the verifier to the validation workflow's path filters.
+- The pristine-source/cache-reset validation run #3 succeeded before these latest Vault/verifier additions. New validation is queued/running; do not treat the latest additions as validated until that run completes successfully.
+- The full feature register remains authoritative. Copy All is one incremental Vault capability, not completion of the Vault, backup/restore, multi-select, tags, or broader app scope.
