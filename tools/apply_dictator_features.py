@@ -876,7 +876,7 @@ public final class DictatorUsageStats {
             event.put("pack", "Unknown / Unattributed");
             event.put("time", System.currentTimeMillis());
             event.put("group", isGroupDialog(account, dialogId));
-            append(event);
+            org.telegram.messenger.Utilities.globalQueue.postRunnable(() -> append(event));
         } catch (JSONException ignored) {
         }
     }
