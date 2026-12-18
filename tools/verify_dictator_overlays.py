@@ -19,13 +19,14 @@ def require(path: str, tokens: tuple[str, ...]) -> str:
 hub = require(
     "TMessagesProj/src/main/java/org/telegram/ui/DictatorHub.java",
     ("AES/GCM/NoPadding", "AndroidKeyStore", "copyAllNotes", "ClipboardManager",
-     "DictatorHubFolder", "DictatorHubTags", "folder.toLowerCase()", "tags.toLowerCase()",
-     "my.telegram.org/auth?to=delete"),
+     "setPrimaryClip", "boolean saved", "if (!saved)", "DictatorHubFolder", "DictatorHubTags",
+     "folder.toLowerCase()", "tags.toLowerCase()", "my.telegram.org/auth?to=delete"),
 )
 ai = require(
     "TMessagesProj/src/main/java/org/telegram/ui/DictatorAI.java",
     ("AES/GCM/NoPadding", "AndroidKeyStore", "HttpURLConnection",
-     "setInstanceFollowRedirects(false)", "Provider: ", "24000", "1000000"),
+     "setInstanceFollowRedirects(false)", "https".equalsIgnoreCase(url.getProtocol())",
+     "getUserInfo()", "getQuery()", "getRef()", "Provider: ", "24000", "1000000"),
 )
 settings = require(
     "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
