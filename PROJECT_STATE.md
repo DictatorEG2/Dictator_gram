@@ -141,3 +141,11 @@ These additions are approved scope only. They do not mean the new features have 
 - Earlier v1.1 notification requirements are superseded by the owner's later explicit instruction: no notification feature work, no push/Firebase. The Control Center excludes notifications. Baseline upstream notification compatibility may remain only where required by core app operation.
 - The pain-point scope includes scam/spam filtering, inbox decluttering, advanced search, storage/downloads, account identity safeguards, safe send/edit/delete/forward flows, admin shortcuts, media usability, connectivity/retry, data/battery saving, contact-sync transparency, accessibility/RTL, draft/error reliability and privacy-conscious diagnostics.
 - This reconciliation updates scope only. It does not imply these features have been implemented. The branding-only Build #14 remains rejected as product delivery; the feature overlay currently under test is only a narrow initial change, not the full product.
+
+## Cache integrity correction — 2026-12-18
+- The first AI-overlay validation run passed, but the next run failed before feature overlays: the shared Actions cache had captured the Telegram checkout after branding had already modified it. Reapplying branding then found the app-name anchor missing.
+- Corrected both `.github/workflows/validate-overlays.yml` and `.github/workflows/android-apk.yml` to reset the cached checkout to the exact pinned upstream commit, remove untracked overlay outputs, refresh submodules, and verify a clean checkout before applying overlays.
+- This correction does not change `main`, package identity, Telegram API credentials, or signing keys.
+- Validation run #3 (ID `50354791947`) is checking the corrected workflow. Do not treat it as passed until the complete overlay-application step succeeds.
+- APK build runs #42 and #48 were triggered by the earlier push-trigger configuration and are not final consolidated release builds. The APK workflow is now manual-only; no new full APK build is being intentionally started.
+- Current branch head after workflow correction: `9bcf6ad3e70db5e770c43083645ba9e5df443de6`.
