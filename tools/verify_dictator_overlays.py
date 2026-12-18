@@ -38,7 +38,7 @@ saved_messages = require(
 )
 settings = require(
     "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
-    ("9001", "9002", "9003", "DictatorHub.show", "DictatorAI.show",
+    ("9001", "9002", "9003", "9004", "DictatorHub.show", "DictatorAI.show",
      "DictatorReactionFilter.show"),
 )
 
