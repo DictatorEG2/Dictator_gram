@@ -471,9 +471,9 @@ public final class DictatorHub {
 print("Applied Dictator Hub settings entry and encrypted local-notes foundation.")
 
 
-// Add safe bulk actions for the currently loaded Saved Messages page.
-// Telegram's native multi-select action bar has a 100-message selection cap;
-// labels disclose that this operates on loaded messages, not the full cloud archive.
+# Add safe bulk actions for the currently loaded Saved Messages page.
+# Telegram's native multi-select action bar has a 100-message selection cap;
+# labels disclose that this operates on loaded messages, not the full cloud archive.
 chat_activity = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
 patch_once(
     chat_activity,
