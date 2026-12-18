@@ -160,7 +160,7 @@ For each module:
 - Do not implement any notification-center, quiet-hours, notification-history, notification-diagnostic, per-account notification enhancement or push/Firebase feature. This later owner decision supersedes all earlier plan text.
 - Each module must have implementation evidence and unit/UI/integration/regression tests; server-backed operations require independent official-client verification.
 
-## Phase 18 — Reconfirmed owner requirements and integrated acceptance
+## Phase 16.5 — Reconfirmed owner requirements and integrated acceptance
 - Implement the in-group personal-account switcher from the user's own avatar/name/message, preserving group context and clearly identifying the selected account.
 - Complete Dictator Saved Vault collections, tags, custom icons, pin/archive/reorder, bulk actions, encrypted local copies, export/restore, integrity checks, and recovery/conflict flows.
 - Implement the first-launch official-channel membership gate only with real server-side bot/admin verification; otherwise keep a clearly labeled non-enforcing preview.
