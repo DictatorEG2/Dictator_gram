@@ -125,3 +125,9 @@ These additions are approved scope only. They do not mean the new features have 
 - Earlier v1.1 notification requirements are superseded by the owner's later explicit instruction: no notification feature work, no push/Firebase. The Control Center excludes notifications. Baseline upstream notification compatibility may remain only where required by core app operation.
 - The pain-point scope includes scam/spam filtering, inbox decluttering, advanced search, storage/downloads, account identity safeguards, safe send/edit/delete/forward flows, admin shortcuts, media usability, connectivity/retry, data/battery saving, contact-sync transparency, accessibility/RTL, draft/error reliability and privacy-conscious diagnostics.
 - This reconciliation updates scope only. It does not imply these features have been implemented. The branding-only Build #14 remains rejected as product delivery; the feature overlay currently under test is only a narrow initial change, not the full product.
+
+## Documentation checkpoint — In-Group Quick Account Switcher (2026-12-18)
+- Added the owner-requested In-Group Quick Account Switcher to SPEC.md, APPROVED_FEATURES.md, and PLAN.md on the isolated documentation branch.
+- Intended behavior: choose an already signed-in account from the user's own message identity/composer control, switch into the same group without returning to the global account menu, and send through that account's real Telegram session.
+- Requires group membership/access for the selected account; no auto-join, impersonation, or server-rule bypass.
+- This is a specification/plan update only. No Android implementation, build, or device test was performed. 
