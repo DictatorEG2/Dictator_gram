@@ -1,0 +1,65 @@
+name: Dictator_gram Overlay Validation
+
+on:
+  push:
+    branches:
+      - feature/full-approved-scope
+    paths:
+      - 'tools/apply_branding.py'
+      - 'tools/apply_dictator_features.py'
+      - 'tools/apply_dictator_ai.py'
+      - '.github/workflows/validate-overlays.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dictator-gram-overlay-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Dictator_gram configuration
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          path: dictator-config
+
+      - name: Validate Python overlay syntax
+        working-directory: dictator-config
+        run: |
+          python3 -m py_compile tools/apply_branding.py tools/apply_dictator_features.py tools/apply_dictator_ai.py
+
+      - name: Restore pinned Telegram source
+        id: telegram-source-cache
+        uses: actions/cache@v4
+        with:
+          path: telegram-src
+          key: telegram-source-4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7
+
+      - name: Checkout pinned Telegram source on cache miss
+        if: steps.telegram-source-cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: TelegramMessenger/Telegram-Android
+          ref: 4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7
+          submodules: recursive
+          fetch-depth: 1
+          path: telegram-src
+
+      - name: Verify pinned source revision
+        working-directory: telegram-src
+        run: |
+          test "$(git rev-parse HEAD)" = "4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7"
+          git submodule status
+
+      - name: Apply all current overlays to the existing Telegram app source
+        working-directory: telegram-src
+        run: |
+          python3 ../dictator-config/tools/apply_branding.py .
+          python3 ../dictator-config/tools/apply_dictator_features.py .
+          python3 ../dictator-config/tools/apply_dictator_ai.py .
