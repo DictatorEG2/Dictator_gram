@@ -53,6 +53,14 @@ jobs:
           fetch-depth: 1
           path: telegram-src
 
+      - name: Restore pristine pinned source before applying overlays
+        working-directory: telegram-src
+        run: |
+          git reset --hard 4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7
+          git clean -fd
+          git submodule update --init --recursive
+          test -z "$(git status --porcelain)"
+
       - name: Verify pinned Telegram source checkout
         working-directory: telegram-src
         run: |
