@@ -43,7 +43,7 @@ jobs:
       - name: Validate Dictator_gram overlay scripts
         working-directory: dictator-config
         run: |
-          python3 -m py_compile tools/apply_branding.py tools/apply_dictator_features.py
+          python3 -m py_compile tools/apply_branding.py tools/apply_dictator_features.py tools/apply_dictator_ai.py
 
       - name: Checkout Telegram Android source with submodules
         uses: actions/checkout@v4
@@ -87,6 +87,7 @@ jobs:
           grep -E '^(APP_PACKAGE|APP_VERSION_CODE|APP_VERSION_NAME|IS_PRIVATE)=' gradle.properties
           python3 ../dictator-config/tools/apply_branding.py .
           python3 ../dictator-config/tools/apply_dictator_features.py .
+          python3 ../dictator-config/tools/apply_dictator_ai.py .
 
       - name: Inject Telegram API credentials
         working-directory: telegram-src
