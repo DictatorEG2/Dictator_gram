@@ -29,6 +29,14 @@ ai = require(
      "getUserInfo()", "getQuery()", "getRef()", "Provider: ", "24000", "1000000",
      "ClipboardManager", "ClipData.newPlainText", "DictatorAICopy"),
 )
+saved_messages = require(
+    "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+    ("dictator_select_loaded_saved", "dictator_copy_loaded_saved",
+     "selectLoadedSavedMessages()", "copyLoadedSavedMessages()",
+     "isDictatorSavedMessagesChat()", "candidates.size() > 100",
+     "getMessageContent(message, previousUid, false)", "message.messageOwner.noforwards"),
+)
+
 settings = require(
     "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
     ("9001", "9002", "DictatorHub.show", "DictatorAI.show"),
@@ -45,7 +53,9 @@ for rel in (
         raise SystemExit(f"Invalid Android string XML {rel}: {exc}")
     names = [node.attrib.get("name") for node in tree.getroot().findall("string")]
     for name in ("DictatorHubCopyAll", "DictatorHubCopied", "DictatorHubFolder", "DictatorHubTags", "DictatorAIConfigure",
-                 "DictatorAIAsk", "DictatorAICopy", "DictatorHubDeleteAccount"):
+                 "DictatorAIAsk", "DictatorAICopy", "DictatorHubDeleteAccount",
+                 "DictatorSelectLoadedSavedMessages", "DictatorCopyLoadedSavedMessages",
+                 "DictatorNoLoadedSavedMessages", "DictatorSelectedLoadedSavedMessages"):
         if name not in names:
             raise SystemExit(f"Missing localized string {name} in {rel}")
         if names.count(name) != 1:
@@ -54,4 +64,4 @@ for rel in (
 if "getMessagesController" in ai or "MessagesStorage" in ai or "MessagesController" in ai:
     raise SystemExit("Dictator AI overlay must not access Telegram message/session APIs")
 
-print("Overlay acceptance checks passed: local encrypted vault, bulk copy, isolated AI with response copy, settings hooks, and EN/AR XML.")
+print("Overlay acceptance checks passed: encrypted local vault, isolated AI with response copy, Saved Messages loaded-page bulk actions, settings hooks, and EN/AR XML.")
