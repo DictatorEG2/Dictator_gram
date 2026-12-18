@@ -108,14 +108,14 @@ patch_once(
 """,
 )
 
-for rel, title, info, new_note, search, browse, copy_all, privacy, empty, saved, delete, cancel in [
+for rel, title, info, new_note, search, browse, copy_all, copied, privacy, empty, saved, delete, cancel in [
     ("TMessagesProj/src/main/res/values/strings.xml",
      "Dictator Hub", "Local library, private notes and activity overview",
-     "New private note", "Search local library", "Browse local library", "Copy all notes", "Privacy and AI status",
+     "New private note", "Search local library", "Browse local library", "Copy all notes", "Copied all notes to clipboard", "Privacy and AI status",
      "No saved notes yet", "Saved locally in encrypted storage", "Delete", "Cancel"),
     ("TMessagesProj/src/main/res/values-ar/strings.xml",
      "مركز Dictator", "المكتبة المحلية والملاحظات الخاصة ونظرة على النشاط",
-     "ملاحظة خاصة جديدة", "البحث في المكتبة المحلية", "تصفح المكتبة المحلية", "نسخ كل الملاحظات", "الخصوصية وحالة الذكاء الاصطناعي",
+     "ملاحظة خاصة جديدة", "البحث في المكتبة المحلية", "تصفح المكتبة المحلية", "نسخ كل الملاحظات", "تم نسخ كل الملاحظات إلى الحافظة", "الخصوصية وحالة الذكاء الاصطناعي",
      "لا توجد ملاحظات محفوظة بعد", "تم الحفظ محليًا في مساحة تخزين مشفرة", "حذف", "إلغاء"),
 ]:
     patch_once(
@@ -127,7 +127,7 @@ for rel, title, info, new_note, search, browse, copy_all, privacy, empty, saved,
     <string name="DictatorHubSearch">{search}</string>
     <string name="DictatorHubBrowse">{browse}</string>
     <string name="DictatorHubCopyAll">{copy_all}</string>
-    <string name="DictatorHubCopied">Copied all notes to clipboard</string>
+    <string name="DictatorHubCopied">{copied}</string>
     <string name="DictatorHubPrivacy">{privacy}</string>
     <string name="DictatorHubEmpty">{empty}</string>
     <string name="DictatorHubSaved">{saved}</string>
