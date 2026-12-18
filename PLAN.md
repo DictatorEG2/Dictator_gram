@@ -212,3 +212,11 @@ For each module:
 - Run unit/static checks before Gradle compilation; preserve actionable failure logs and identify the failing Gradle task.
 - Require successful build, APK SHA-256, APK signature verification, package/version inspection, clean install, in-place upgrade, and device smoke tests.
 - Keep main untouched until owner review; no branding-only build may be presented as a feature release.
+
+
+## Phase 24 — Dictator Saved Vault
+- Build custom collections with emoji labels, pinning, ordering and archive controls.
+- Add item-to-collection assignment, multi-collection membership, multi-select, bulk actions, search and per-collection views.
+- Implement encrypted app-owned Vault storage and explicit copy-to-Vault behavior for content that must survive source-message loss.
+- Implement encrypted export/restore with integrity checks, recovery-secret handling, conflict preview/merge and partial-restore reporting.
+- Test device replacement, reinstall, account ban/deletion scenarios and verify that the feature never claims to recover Telegram cloud data after permanent account deletion.
