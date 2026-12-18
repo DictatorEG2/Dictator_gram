@@ -25,7 +25,7 @@ hub = require(
 ai = require(
     "TMessagesProj/src/main/java/org/telegram/ui/DictatorAI.java",
     ("AES/GCM/NoPadding", "AndroidKeyStore", "HttpURLConnection",
-     "setInstanceFollowRedirects(false)", "https".equalsIgnoreCase(url.getProtocol())",
+     "setInstanceFollowRedirects(false)", '"https".equalsIgnoreCase(url.getProtocol())',
      "getUserInfo()", "getQuery()", "getRef()", "Provider: ", "24000", "1000000"),
 )
 settings = require(
