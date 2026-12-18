@@ -498,7 +498,13 @@ patch_once(
 )
 patch_once(
     chat_activity,
+    "                savedChatsItem = headerItem.lazilyAddSubItem(view_as_topics, R.drawable.msg_topics, LocaleController.getString(R.string.SavedViewAsChats));\n"
+    "                savedChatsGap = headerItem.lazilyAddColoredGap();\n"
+    "                savedChatsItem.setVisibility(getMessagesController().getSavedMessagesController().hasDialogs() ? View.VISIBLE : View.GONE);\n"
     "                savedChatsGap.setVisibility(getMessagesController().getSavedMessagesController().hasDialogs() ? View.VISIBLE : View.GONE);\n",
+    "                savedChatsItem = headerItem.lazilyAddSubItem(view_as_topics, R.drawable.msg_topics, LocaleController.getString(R.string.SavedViewAsChats));\n"
+    "                savedChatsGap = headerItem.lazilyAddColoredGap();\n"
+    "                savedChatsItem.setVisibility(getMessagesController().getSavedMessagesController().hasDialogs() ? View.VISIBLE : View.GONE);\n"
     "                savedChatsGap.setVisibility(getMessagesController().getSavedMessagesController().hasDialogs() ? View.VISIBLE : View.GONE);\n"
     "                if (getDialogId() == getUserConfig().getClientUserId() && chatMode == 0) {\n"
     "                    headerItem.lazilyAddSubItem(dictator_select_loaded_saved, R.drawable.msg_copy, getString(R.string.DictatorSelectLoadedSavedMessages));\n"
