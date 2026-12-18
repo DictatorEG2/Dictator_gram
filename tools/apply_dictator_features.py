@@ -1019,11 +1019,17 @@ public final class DictatorUsageStats {
                 new AlertDialog.Builder(context)
                     .setTitle(R.string.DictatorStatsReset)
                     .setMessage(R.string.DictatorStatsResetConfirm)
-                    .setPositiveButton(R.string.DictatorStatsReset, (d, w) -> {
-                        boolean saved = prefs.edit().remove(EVENTS).commit();
-                        Toast.makeText(context, saved ? R.string.DictatorStatsResetDone
-                            : R.string.DictatorStatsResetFailed, Toast.LENGTH_SHORT).show();
-                    })
+                    .setPositiveButton(R.string.DictatorStatsReset, (d, w) ->
+                        org.telegram.messenger.Utilities.globalQueue.postRunnable(() -> {
+                            boolean saved;
+                            synchronized (LOCK) {
+                                saved = prefs.edit().remove(EVENTS).commit();
+                            }
+                            final boolean resetSaved = saved;
+                            org.telegram.messenger.AndroidUtilities.runOnUIThread(() ->
+                                Toast.makeText(context, resetSaved ? R.string.DictatorStatsResetDone
+                                    : R.string.DictatorStatsResetFailed, Toast.LENGTH_SHORT).show());
+                        }))
                     .setNegativeButton(R.string.DictatorStatsClose, null)
                     .show())
             .setNegativeButton(R.string.DictatorStatsClose, null)
