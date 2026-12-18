@@ -850,7 +850,7 @@ public final class DictatorUsageStats {
             event.put("pack", pack);
             event.put("time", System.currentTimeMillis());
             event.put("group", isGroupDialog(account, message.dialog_id));
-            append(event);
+            org.telegram.messenger.Utilities.globalQueue.postRunnable(() -> append(event));
         } catch (JSONException ignored) {
         }
     }
