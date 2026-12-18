@@ -287,3 +287,32 @@ Dictator AI remains an approved product direction for permitted user-provided/no
 - Keep all operations transparent and owner-controlled. No mandatory paid membership/service is authorized by this scope.
 - Acceptance: large-fleet performance on the target low-resource Android device; encrypted token storage and log redaction; group membership/permission handling; explicit preview/confirmation; both message modes; both reaction modes; emergency stop; rate limits; per-bot error handling; independent verification of actual bot identities and server-side outcomes.
 - Status: APPROVED FOR SPEC/PLAN ONLY; implementation has not started and requires the owner's subsequent approval after reviewing the updated SPEC and PLAN.
+
+
+## 25. First-run onboarding and required community membership — 2026-12-18
+- First launch presents a branded Dictator_gram welcome/onboarding screen with a concise feature tour and a prominent join-channel action for the owner's official channel: https://t.me/Dictator_channel2.
+- Access to the main app is gated until membership is verified, as explicitly requested by the owner. Show clear states: not joined, checking, verified, offline/retry, and verification service unavailable. Never claim membership was verified when the service is unreachable.
+- Membership verification must be server-side through a Telegram bot that is an administrator of the channel and has the required permission to inspect member status. Never embed the bot token in the APK. The app must not pretend a local button click proves membership.
+- The verification design must minimize personal data, explain what is checked, avoid collecting Telegram login codes/passwords, and provide a retry path. Decide and document whether verification is one-time or periodically rechecked before implementation; do not unexpectedly lock out an already verified user during a service outage.
+- If no secure verification backend and administrator bot are configured, only a clearly labeled non-enforcing preview can be shipped; do not ship a fake mandatory gate.
+
+## 26. Command Center and productivity features — 2026-12-18
+- Dictator Command Center: one dashboard for accounts, bot fleet, groups, workspaces, saved lists, backups, storage, and shortcuts. Notifications remain excluded.
+- Workspaces: separate local-first spaces (work, study, projects, friends) with independent saved references, folders, tags, notes, and search. Never silently move or mutate Telegram chats.
+- Clipboard Manager: encrypted local snippets, copied links/text, favorites, search, and manual clear controls. Do not read the system clipboard continuously or upload it.
+- Privacy Profiles: local privacy presets for app lock, hidden previews, private workspace protection, and quick concealment of sensitive local UI. Do not claim to hide public Telegram membership or usernames from external lookup tools.
+- Message Studio: reusable templates, formatting helpers, draft staging, and scheduling only where official Telegram capabilities support it. Always preview and confirm the selected sending account before sending.
+- Smart Storage: inspect cache/media usage, identify large and duplicate local files where safely detectable, protect user-selected files, and require confirmation before deletion.
+- Safety refinements: wrong-account warning, pre-send review, draft recovery, and Undo only for a locally cancellable pending action; never promise recall after Telegram has accepted a message.
+
+## 27. Update and source-delivery architecture — 2026-12-18
+- Preserve a pinned, reproducible Telegram upstream source baseline and the Dictator_gram overlay as versioned source. Do not silently build against a moving upstream master branch.
+- Separate source acquisition, dependency caches, compilation, artifact publication, and user-device update delivery. Documentation-only commits must not trigger APK builds.
+- Cache the pinned source checkout and Gradle/Android build dependencies on GitHub Actions; restore the cache before fetching only the missing source revision. Cache eviction or cache misses must fall back safely to a clean checkout. Never assume GitHub-hosted runners retain a workspace between jobs.
+- Build only when app code, build scripts, dependencies, or workflow inputs change. Changes to SPEC/PLAN/project notes alone must not start a full Android build.
+- Publish a signed update manifest containing package ID, version code/name, minimum supported version, artifact URL, full artifact SHA-256, release notes, and optional delta metadata. Verify manifest and artifact integrity before offering installation.
+- Prefer small remote configuration/content packs for changes that do not require native code. Native Java/Kotlin/resources/native-library changes still require a new Android package.
+- Evaluate binary delta packages only as an optimization: generate against an exact prior signed APK, verify the base APK hash and target hash, apply atomically, validate the resulting APK signature/package/version, and fall back to the full APK on any mismatch. Never apply arbitrary executable patches.
+- Android's normal package installer remains responsible for installation. The app can notify, download, verify, and launch the installer, but cannot promise silent unattended installation on ordinary non-managed Android devices. User confirmation may be required.
+- Keep the existing application ID and signing identity stable. Never generate or rotate the signing key without explicit owner approval. Maintain a recoverable full-APK fallback and preserve local user data.
+- No update is released merely because CI compiled: require APK signature/hash checks, install/upgrade test from the previous accepted build, data-preservation test, runtime smoke test, and release notes.
