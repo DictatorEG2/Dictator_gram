@@ -287,3 +287,14 @@ The owner-approved v1.1 direction also includes Dictator AI (within policy limit
 **Precedence rule:** later explicit owner decisions override earlier drafts. Therefore the former Section 11 Notifications and all notification requirements in Sections 18 and 19 are cancelled: no notification center, quiet hours, notification history, per-account notification controls, notification diagnostics, push/Firebase integration, or notification enhancement work. Retain only upstream baseline compatibility if required for core operation. The Control Center must not include notification features.
 
 Dictator AI remains an approved product direction for permitted user-provided/non-Telegram content and assistant utilities. AI/ML processing of Telegram-originated messages/media remains blocked until authoritative policy clearance. The local library and Conversation Backup must be local-first, encrypted, explicitly selected, integrity-checked, and clearly distinguished from Telegram cloud data.
+
+## 24. Private-chat reaction and sticker filtering
+- Add a dedicated local filter manager for private chats. A long press on a reaction or sticker should offer a clear “Hide this reaction”, “Hide this sticker”, or “Block this sticker pack” action, plus an undo path.
+- Support blocking a specific reaction emoji such as 🔥 from the local reaction display and picker. Support blocking a single sticker and an entire sticker set from local message rendering, picker, and suggestions.
+- Provide global private-chat defaults and per-chat overrides. Explicit allowlist exceptions override a broader blocked-pack or blocked-reaction rule.
+- Store filter rules locally and persist them across restarts. Show blocked items in searchable management lists with scope and restore controls.
+- Identify sticker packs using Telegram sticker-set metadata, not visual similarity. Keep sticker filters separate from standard/custom-emoji reaction filters.
+- When hiding an incoming sticker, retain a readable placeholder/collapsed item so the conversation layout and message context remain understandable.
+- This is a client-side presentation/selection filter only. It cannot remove a reaction/sticker from Telegram's server-side message, stop another participant from sending it, or affect what other clients display. Do not claim otherwise.
+- Acceptance tests: block 🔥 and confirm it disappears from this app's relevant local UI; block one sticker and a complete pack; test allowlist and per-chat precedence; restart and verify persistence; restore rules; confirm an independent official Telegram client still displays the original server content.
+
