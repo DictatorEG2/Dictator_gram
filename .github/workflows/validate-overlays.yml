@@ -8,6 +8,7 @@ on:
       - 'tools/apply_branding.py'
       - 'tools/apply_dictator_features.py'
       - 'tools/apply_dictator_ai.py'
+      - 'tools/verify_dictator_overlays.py'
       - '.github/workflows/validate-overlays.yml'
   workflow_dispatch:
 
