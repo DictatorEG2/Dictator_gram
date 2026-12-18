@@ -92,7 +92,7 @@ require(
     ("MAX_EVENTS = 5000", "recordSticker", "recordReaction", "MessageObject.isStickerMessage",
      "TL_inputStickerSetID", "Unknown / Unattributed", "Calendar.getInstance()",
      "DictatorStatsResetConfirm", 'putString(EVENTS, next.toString()).apply()',
-     "message.dialog_id < 0", "dialogId < 0"),
+     "isGroupDialog", "ChatObject.isMegagroup", "ChatObject.isChannel", "getChat(-dialogId)"),
 )
 require(
     "TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java",
