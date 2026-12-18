@@ -257,6 +257,29 @@ See **APPROVED_FEATURES.md** for the complete owner-approved feature register an
 
 
 
+### 22.7 In-group personal-account quick switcher
+- In a group, tapping the owner's own avatar/name/message opens a selector of the owner's already signed-in personal accounts.
+- Selecting an account opens the same group as that account only if it has access, visibly changes the active sender identity, and preserves draft/reply/scroll/group context where possible.
+- This is account switching, not impersonation. Bot API identities remain separate and cannot act as personal user accounts.
+
+### 22.8 Dictator Saved Vault
+- Upgrade Saved Messages with a local-first Vault: custom collections, names, icons/emojis, tags, pins/favorites, reorder/archive, search, bulk assignment, Select All, and Copy All.
+- Allow an explicit “Save a copy to Vault” action for selected files/media; warn about storage and distinguish copied content from a reference to a Telegram message.
+- Encrypt local data and provide encrypted export/restore, integrity validation, conflict preview/merge, and recovery-key handling.
+- A local backup is not Telegram cloud storage and must not bypass Telegram bans, restrictions, or server-side deletion.
+
+### 22.9 First-launch channel membership gate
+- Show a branded first-launch welcome screen with a Join action for https://t.me/Dictator_channel2.
+- The approved gate requires server-side membership verification by an authorized bot/admin; a local button tap is never proof.
+- Keep bot tokens server-side, never ask for login codes/passwords, and expose not-joined/checking/verified/offline-retry/service-unavailable states.
+- Do not falsely verify membership or lock an already verified user during transient outages. If secure verification is not configured, use a clearly labeled non-enforcing preview.
+
+### 22.10 Manual encrypted email export
+- Add a user-triggered backup-to-email flow for explicitly selected local Vault/workspace data: create an encrypted archive and open the Android mail app with an attachment where supported.
+- The user must review and manually send. No per-message automatic email, silent mail sending, SMTP credentials in the APK, or server upload.
+- Keep the recovery key separate from the email destination; handle attachment limits and retain local export as fallback.
+
+
 ## 23. Restored earlier approved scope and precedence
 
 The owner-approved v1.1 direction also includes Dictator AI (within policy limits), a local library, Conversation Backup, Dictator Control Center, Activity Dashboard, and the complete common Telegram pain-point remedies. The authoritative detailed list and acceptance rules are in `APPROVED_FEATURES.md`.
