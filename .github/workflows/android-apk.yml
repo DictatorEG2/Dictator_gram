@@ -6,11 +6,7 @@ on:
       - feature/full-approved-scope
     paths:
       - '.github/workflows/android-apk.yml'
-      - 'AUDIT.md'
-      - 'PLAN.md'
-      - 'PROJECT_STATE.md'
-      - 'SPEC.md'
-      - 'APPROVED_FEATURES.md'
+      - 'tools/apply_branding.py'
       - 'tools/apply_dictator_features.py'
   workflow_dispatch:
     inputs:
