@@ -220,3 +220,11 @@ For each module:
 - Implement encrypted app-owned Vault storage and explicit copy-to-Vault behavior for content that must survive source-message loss.
 - Implement encrypted export/restore with integrity checks, recovery-secret handling, conflict preview/merge and partial-restore reporting.
 - Test device replacement, reinstall, account ban/deletion scenarios and verify that the feature never claims to recover Telegram cloud data after permanent account deletion.
+
+
+## Phase 25 — Optional serverless email backup handoff
+- Add a manual export action for the app-owned Saved Vault only.
+- Create an encrypted archive and hand it to Android's email app using the system share/mail intent; user reviews and sends it.
+- Keep the recovery secret separate from the archive email; enforce attachment-size handling and local export fallback.
+- Do not implement per-message auto-email, silent sending, SMTP credentials in the APK, or email-based identity/account recovery.
+- Acceptance: export with no mail app installed, with multiple mail apps, with large attachments, and with incorrect/missing recovery secret; no message is sent without the user's explicit Send action.
