@@ -176,3 +176,10 @@ These additions are approved scope only. They do not mean the new features have 
 - This is a local display/picker filter only: it does not remove server-side content or prevent other participants/clients from seeing or sending it.
 - **Status: APPROVED / NOT IMPLEMENTED.** Upstream render and picker hook points have not yet been audited; no build or device test is claimed. See Phase 18 in PLAN.md and Section 9.6 in APPROVED_FEATURES.md.
 
+## Local sticker/reaction usage statistics — scope added 2026-12-18
+- Owner approved local usage analytics for successful outgoing stickers and reactions, including top sticker packs, top 10 packs, top stickers per pack, and most-used reaction emoji.
+- Required filters: Today / Last 7 days / Last 30 days / All time and Private chats / Groups.
+- Counts must reflect only successful sends performed through this Dictator_gram installation; received content, failed/pending sends, and usage from other clients/devices are excluded.
+- Pack identity must come from Telegram sticker-set metadata; unavailable metadata is labeled Unknown/Unattributed.
+- Statistics remain on-device, store minimal event metadata only, include a confirmed reset, and connect pack details to local block/allow management without silently mutating rules.
+- **Status: APPROVED / NOT IMPLEMENTED.** See Section 25 in SPEC.md and Phase 19 in PLAN.md. No implementation or test result is claimed yet.
