@@ -157,3 +157,10 @@ These additions are approved scope only. They do not mean the new features have 
 - Added explicit app-owned local archive copies and encrypted backup/restore so previously backed-up Vault items can survive device changes, reinstalls, and loss of Telegram account access.
 - Hard limit: a permanently deleted Telegram account and its server-side Saved Messages cannot be restored by the client. Only content previously copied into the app-owned Vault and included in a valid backup can be recovered. Account-ban recovery must not bypass Telegram restrictions.
 - Status: approved specification and plan only; no runtime implementation or recovery test has been completed.
+
+
+## Email backup decision — 2026-12-18
+- Evaluated automatic email delivery for every message: rejected for this scope because it needs a provider integration/backend or user-mediated send action, creates privacy and reliability risks, and cannot be silently sent by a regular Android app through the user's mail account.
+- Added only a lightweight optional serverless flow: manually create an encrypted export of the user's app-owned Saved Vault and open the installed mail app with the archive attached; the user reviews and sends it.
+- A locally saved email address is only a convenience destination, not identity verification or account recovery. Never include the recovery secret in the same email as the archive.
+- Status: specification/plan only; implementation not started. If the mail handoff or encrypted export proves too complex or unreliable, omit it without introducing a custom server.
