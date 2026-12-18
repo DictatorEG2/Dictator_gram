@@ -261,3 +261,79 @@ The owner-approved v1.1 direction also includes Dictator AI (within policy limit
 **Precedence rule:** later explicit owner decisions override earlier drafts. Therefore the former Section 11 Notifications and all notification requirements in Sections 18 and 19 are cancelled: no notification center, quiet hours, notification history, per-account notification controls, notification diagnostics, push/Firebase integration, or notification enhancement work. Retain only upstream baseline compatibility if required for core operation. The Control Center must not include notification features.
 
 Dictator AI remains an approved product direction for permitted user-provided/non-Telegram content and assistant utilities. AI/ML processing of Telegram-originated messages/media remains blocked until authoritative policy clearance. The local library and Conversation Backup must be local-first, encrypted, explicitly selected, integrity-checked, and clearly distinguished from Telegram cloud data.
+
+## 23. In-Group Quick Account Switcher
+- In a group conversation, tapping the current user's own message avatar/name (or a dedicated identity chip beside the composer) opens a compact picker of already signed-in personal accounts.
+- Selecting an account that is already a member of the group switches the active session and returns to the same group, preserving scroll position and the current draft. The user can then reply/send from that account without leaving the conversation for the global account menu.
+- The active sending account must remain clearly visible beside the composer and in the send confirmation/preview. Sending must use the selected account's real Telegram session and identity.
+- Only show eligible signed-in accounts; if an account is not a group member or lacks access, explain why it cannot send there. Do not silently join it, impersonate another identity, or bypass group restrictions.
+- Preserve per-account session isolation, permissions, drafts, and settings. Switching back restores that account's own draft and context.
+- Keep a one-tap route to the full account manager for adding/removing accounts; this quick picker is for switching among existing sessions, not account creation.
+- Acceptance tests: two owned accounts in the same group; confirm sender identity from an independent official Telegram client; non-member account fallback; draft/scroll preservation; reply-to correctness; rapid repeated switching; Arabic RTL and small-screen layout.
+- Boundary: Local UI/session selection using official Telegram account sessions; group membership and sending remain Telegram API/server-controlled.
+- Status: OPEN until implemented and tested.
+
+
+## 24. Dictator Bot Fleet — owner-approved configuration (2026-12-18)
+- Provide a unified Bot Fleet control center for multiple owner-controlled Telegram bots authenticated with BotFather Bot API tokens. A bot token is not a personal Telegram account login/session and must never be presented as one.
+- **Capacity: unlimited in product terms.** Do not impose an arbitrary fixed bot-count cap. Practical limits remain device resources, Telegram Bot API limits, and safe operational limits. Use paginated/virtualized lists, lazy loading, bounded polling, and per-bot enable/disable to protect low-RAM devices.
+- Bot Vault: validate tokens using the supported Bot API identity check; store tokens encrypted at rest with Android Keystore-backed protection; redact them from logs, crash reports, diagnostics, and UI after save. Support replacing/disconnecting tokens and explain revocation/rotation. Do not transmit tokens to third parties without separate explicit approval.
+- Fleet dashboard: show bot identity, validity/status, assigned groups, membership presence, and missing permissions. Each bot must be explicitly added to a group or use a supported Telegram guest interaction; joining a group with the human account must not silently add bots.
+- Per-group profiles: configure eligible bots, supported commands/replies, message sending, reactions, cooldowns, and pause state independently for each group and bot.
+- **Sending supports both modes:** (A) manually select one or more bots for each composed message; (B) configure a per-group bot preset. Both modes require a clear preview of the destination and each bot identity, followed by explicit confirmation before sending. Show per-bot results and allow retry only for failed sends.
+- **Reactions support both modes:** (A) manually choose target message, supported reaction, and one or more bots; (B) optional reaction-follow mode that mirrors the owner's own reaction only when Telegram delivers the required update and the bot has the necessary administrator permission and update configuration. Reaction-follow is OFF by default and separately enabled per bot/group. Do not mirror bot-originated reactions or create repetitive engagement.
+- Include an emergency stop, activity ledger, duplicate prevention, rate/cooldown limits, health checks, templates, command shortcuts, group presets, and encrypted configuration backup excluding plaintext credentials.
+- Never promise that bots can automatically accompany the user into every group, read every message, act without permissions, use paid reactions, evade limits, impersonate human accounts, or perform mass/repetitive engagement. No unsolicited bulk messaging or hidden activity.
+- Keep all operations transparent and owner-controlled. No mandatory paid membership/service is authorized by this scope.
+- Acceptance: large-fleet performance on the target low-resource Android device; encrypted token storage and log redaction; group membership/permission handling; explicit preview/confirmation; both message modes; both reaction modes; emergency stop; rate limits; per-bot error handling; independent verification of actual bot identities and server-side outcomes.
+- Status: APPROVED FOR SPEC/PLAN ONLY; implementation has not started and requires the owner's subsequent approval after reviewing the updated SPEC and PLAN.
+
+
+## 25. First-run onboarding and required community membership — 2026-12-18
+- First launch presents a branded Dictator_gram welcome/onboarding screen with a concise feature tour and a prominent join-channel action for the owner's official channel: https://t.me/Dictator_channel2.
+- Access to the main app is gated until membership is verified, as explicitly requested by the owner. Show clear states: not joined, checking, verified, offline/retry, and verification service unavailable. Never claim membership was verified when the service is unreachable.
+- Membership verification must be server-side through a Telegram bot that is an administrator of the channel and has the required permission to inspect member status. Never embed the bot token in the APK. The app must not pretend a local button click proves membership.
+- The verification design must minimize personal data, explain what is checked, avoid collecting Telegram login codes/passwords, and provide a retry path. Decide and document whether verification is one-time or periodically rechecked before implementation; do not unexpectedly lock out an already verified user during a service outage.
+- If no secure verification backend and administrator bot are configured, only a clearly labeled non-enforcing preview can be shipped; do not ship a fake mandatory gate.
+
+## 26. Command Center and productivity features — 2026-12-18
+- Dictator Command Center: one dashboard for accounts, bot fleet, groups, workspaces, saved lists, backups, storage, and shortcuts. Notifications remain excluded.
+- Workspaces: separate local-first spaces (work, study, projects, friends) with independent saved references, folders, tags, notes, and search. Never silently move or mutate Telegram chats.
+- Clipboard Manager: encrypted local snippets, copied links/text, favorites, search, and manual clear controls. Do not read the system clipboard continuously or upload it.
+- Privacy Profiles: local privacy presets for app lock, hidden previews, private workspace protection, and quick concealment of sensitive local UI. Do not claim to hide public Telegram membership or usernames from external lookup tools.
+- Message Studio: reusable templates, formatting helpers, draft staging, and scheduling only where official Telegram capabilities support it. Always preview and confirm the selected sending account before sending.
+- Smart Storage: inspect cache/media usage, identify large and duplicate local files where safely detectable, protect user-selected files, and require confirmation before deletion.
+- Safety refinements: wrong-account warning, pre-send review, draft recovery, and Undo only for a locally cancellable pending action; never promise recall after Telegram has accepted a message.
+
+## 27. Update and source-delivery architecture — 2026-12-18
+- Preserve a pinned, reproducible Telegram upstream source baseline and the Dictator_gram overlay as versioned source. Do not silently build against a moving upstream master branch.
+- Separate source acquisition, dependency caches, compilation, artifact publication, and user-device update delivery. Documentation-only commits must not trigger APK builds.
+- Cache the pinned source checkout and Gradle/Android build dependencies on GitHub Actions; restore the cache before fetching only the missing source revision. Cache eviction or cache misses must fall back safely to a clean checkout. Never assume GitHub-hosted runners retain a workspace between jobs.
+- Build only when app code, build scripts, dependencies, or workflow inputs change. Changes to SPEC/PLAN/project notes alone must not start a full Android build.
+- Publish a signed update manifest containing package ID, version code/name, minimum supported version, artifact URL, full artifact SHA-256, release notes, and optional delta metadata. Verify manifest and artifact integrity before offering installation.
+- Prefer small remote configuration/content packs for changes that do not require native code. Native Java/Kotlin/resources/native-library changes still require a new Android package.
+- Evaluate binary delta packages only as an optimization: generate against an exact prior signed APK, verify the base APK hash and target hash, apply atomically, validate the resulting APK signature/package/version, and fall back to the full APK on any mismatch. Never apply arbitrary executable patches.
+- Android's normal package installer remains responsible for installation. The app can notify, download, verify, and launch the installer, but cannot promise silent unattended installation on ordinary non-managed Android devices. User confirmation may be required.
+- Keep the existing application ID and signing identity stable. Never generate or rotate the signing key without explicit owner approval. Maintain a recoverable full-APK fallback and preserve local user data.
+- No update is released merely because CI compiled: require APK signature/hash checks, install/upgrade test from the previous accepted build, data-preservation test, runtime smoke test, and release notes.
+
+
+## 28. Dictator Saved Vault — categorized resilient archive (2026-12-18)
+- Upgrade Saved Messages organization into a local-first library called Dictator Saved Vault, while preserving the Telegram Saved Messages experience and avoiding destructive changes to Telegram cloud data.
+- Users can create, rename, reorder, archive and delete custom collections (examples: Programming, Experiments, Books, Links). Each collection supports a user-selected emoji/icon and optional pin/favorite status.
+- Users can assign a saved message, link, file or supported media reference to one or more collections; support multi-select and bulk assignment. Opening a collection shows only its assigned items, with search, sort, pinning, copy/share and select-all actions where supported.
+- Store collection metadata, tags, pins and app-owned saved-item references in the local encrypted database. Where content must remain available after the source message disappears, provide an explicit "Save a copy to Vault" action and explain storage/size implications; do not silently duplicate large media.
+- Provide encrypted export/backup and restore so a user can recover the app-owned Vault after device replacement, app reinstall, Telegram account ban, or loss of access to the Telegram account. Backups must be user-controlled, integrity-checked, and protected by a user-held recovery secret or equivalent secure mechanism; never store plaintext credentials or Telegram login codes.
+- Keep the Vault logically separate from Telegram cloud Saved Messages. Do not claim that a deleted Telegram account or Telegram's server-side Saved Messages can be restored by Dictator_gram. Only data already copied into the app-owned Vault and included in a valid backup can be restored.
+- For a banned account, the app may allow access to locally available Vault data and restore a valid backup, but must not bypass Telegram restrictions, impersonate the account, or promise access to cloud messages.
+- Add clear empty, missing-media, corrupted-backup, wrong-password and partial-restore states. Restore should merge or preview conflicts rather than silently overwrite existing Vault content.
+- Acceptance tests: create and emoji-label collections; pin/unpin; assign one item to multiple collections; search/filter; bulk assign/copy; export, reinstall and restore; restore with a different Telegram login; simulate banned/deleted account while verifying that only backed-up app-owned content is recovered; validate backup integrity and wrong-secret rejection.
+
+
+## 29. Optional email-based Vault export — lightweight, no custom server (2026-12-18)
+- Do not implement automatic per-message email delivery. A normal Android app cannot silently send email through the user's mail account without a mail-provider integration/backend or user-mediated mail-client action; embedding SMTP credentials or mail-provider secrets in the APK is prohibited.
+- Provide a simple user-initiated "Back up to email" action from Dictator Saved Vault and Settings. It exports a portable encrypted archive of app-owned Vault collections, metadata, and selected saved copies, then opens the user's installed email app with a prefilled recipient (if configured), subject, and archive attachment. The user must review and press Send.
+- Do not send every newly typed or received message to email. Do not automatically include private Telegram chats, account sessions, credentials, or content that the user has not explicitly saved to the Vault and selected for export.
+- Let the user optionally save a backup email address locally as a convenience only; it is not proof of identity or account recovery and does not authenticate the user. No email verification or account-linking claim unless a separate secure provider flow is later approved.
+- Encrypt the archive before handing it to the mail app. The recovery password/key must be chosen or retained by the user and must not be included in the same email as the encrypted archive. Warn about attachment-size limits; offer split/export-to-file fallback when too large.
+- Keep this feature optional, manual, low-maintenance, and serverless. If encrypted archive creation or Android mail-client attachment sharing cannot be implemented reliably, omit the feature rather than adding a backend or complex email integration.

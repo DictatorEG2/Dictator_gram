@@ -125,3 +125,42 @@ These additions are approved scope only. They do not mean the new features have 
 - Earlier v1.1 notification requirements are superseded by the owner's later explicit instruction: no notification feature work, no push/Firebase. The Control Center excludes notifications. Baseline upstream notification compatibility may remain only where required by core app operation.
 - The pain-point scope includes scam/spam filtering, inbox decluttering, advanced search, storage/downloads, account identity safeguards, safe send/edit/delete/forward flows, admin shortcuts, media usability, connectivity/retry, data/battery saving, contact-sync transparency, accessibility/RTL, draft/error reliability and privacy-conscious diagnostics.
 - This reconciliation updates scope only. It does not imply these features have been implemented. The branding-only Build #14 remains rejected as product delivery; the feature overlay currently under test is only a narrow initial change, not the full product.
+
+## Documentation checkpoint — In-Group Quick Account Switcher (2026-12-18)
+- Added the owner-requested In-Group Quick Account Switcher to SPEC.md, APPROVED_FEATURES.md, and PLAN.md on the isolated documentation branch.
+- Intended behavior: choose an already signed-in account from the user's own message identity/composer control, switch into the same group without returning to the global account menu, and send through that account's real Telegram session.
+- Requires group membership/access for the selected account; no auto-join, impersonation, or server-rule bypass.
+- This is a specification/plan update only. No Android implementation, build, or device test was performed. 
+
+## Owner-approved onboarding, productivity and update-system expansion — 2026-12-18
+- Added first-run welcome and mandatory membership verification for the official channel https://t.me/Dictator_channel2. This is a requirement, not implementation evidence. Secure enforcement requires a Telegram bot with channel-admin membership lookup and a backend; the bot token must never be shipped in the APK.
+- Added Command Center, Workspaces, encrypted Clipboard Manager, Privacy Profiles, Message Studio, Smart Storage, wrong-account safeguards, draft recovery and safe pre-send review to approved scope.
+- Added source retention, pinned upstream revisions, source/dependency caching, docs-only build suppression, signed update manifests, optional verified binary deltas, full-APK fallback, and in-app update handoff to the roadmap.
+- Important Android limit: a regular app cannot guarantee silent self-installation. It can check, notify, download, verify, and invoke Android's installer; user confirmation may be required.
+- A delta update cannot replace all full APK releases in every case. It must match the exact installed base artifact and pass hash/signature/package/version checks; otherwise download the full APK.
+- Historical CI review: Build #40 failed in the Gradle APK build step after source checkout, overlay, SDK setup, API-secret injection and Firebase exclusion all succeeded. Build #41 then succeeded after the account-deletion string apostrophe was escaped. Do not infer further failure details without the full log.
+- Current workflow pins Telegram source commit 4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7, but checks out the source again on each fresh GitHub-hosted runner. The workflow also currently includes documentation files in its push path filter, causing docs-only commits to trigger costly APK builds; fix this before further documentation commits are merged into the build branch.
+- The build workflow currently exposes only a debug build variant and uploads temporary Actions artifacts (14-day retention). A production update channel, stable signing identity, signed manifest and installer flow are not yet proven.
+- No native app code for the newly approved features or updater has been implemented by this documentation update. Keep main untouched and do not call any of these features complete.
+
+
+## CI efficiency work started — 2026-12-18
+- On docs/dictator-ai-agent-architecture, the APK workflow path filter now excludes documentation-only files and includes both branding and feature overlay scripts.
+- The workflow now has a pinned Telegram source cache restore/fetch/verify/save path and a separate Gradle dependency cache. A cache miss uses a clean pinned checkout; a restored older cache fetches the exact pinned revision; the source revision is checked before build.
+- These workflow changes are committed but not yet exercised by a GitHub Actions run. Do not call the cache validated until a cache-miss build and a cache-hit build both succeed.
+- This cache is not a permanent source mirror: GitHub may evict caches. A separate owner-controlled source mirror/fork remains a follow-up if the full upstream tree must be durably retained under the owner's repositories.
+- The docs branch remains isolated from feature/full-approved-scope and main. No Android application source code was changed in this step.
+
+
+## Dictator Saved Vault scope approved — 2026-12-18
+- Added user-created Saved Vault collections with emoji labels, pinning, assignment of saved messages/files/links, per-collection views, search and bulk actions.
+- Added explicit app-owned local archive copies and encrypted backup/restore so previously backed-up Vault items can survive device changes, reinstalls, and loss of Telegram account access.
+- Hard limit: a permanently deleted Telegram account and its server-side Saved Messages cannot be restored by the client. Only content previously copied into the app-owned Vault and included in a valid backup can be recovered. Account-ban recovery must not bypass Telegram restrictions.
+- Status: approved specification and plan only; no runtime implementation or recovery test has been completed.
+
+
+## Email backup decision — 2026-12-18
+- Evaluated automatic email delivery for every message: rejected for this scope because it needs a provider integration/backend or user-mediated send action, creates privacy and reliability risks, and cannot be silently sent by a regular Android app through the user's mail account.
+- Added only a lightweight optional serverless flow: manually create an encrypted export of the user's app-owned Saved Vault and open the installed mail app with the archive attached; the user reviews and sends it.
+- A locally saved email address is only a convenience destination, not identity verification or account recovery. Never include the recovery secret in the same email as the archive.
+- Status: specification/plan only; implementation not started. If the mail handoff or encrypted export proves too complex or unreliable, omit it without introducing a custom server.

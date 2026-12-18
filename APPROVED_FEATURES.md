@@ -115,3 +115,13 @@ This section restores and makes explicit the earlier owner-approved v1.1 scope. 
 
 ### Explicitly superseded requirements
 The original v1.1 draft included notification-center, notification-history, quiet-hours, per-account notification controls, and notification diagnostics. The owner later explicitly excluded all notification feature work and push/Firebase integration. These earlier notification requirements are therefore **cancelled**, not pending implementation. Preserve upstream baseline notification compatibility only if removing it would break core Telegram operation; do not develop notification features.
+
+## Owner-requested addition — In-Group Quick Account Switcher (2026-12-18)
+- While viewing a group, tapping the current user's own message avatar/name or the composer identity control opens a compact picker of the user's already signed-in personal accounts.
+- Selecting another account switches the active Telegram identity and reopens the same group at the same scroll position, without requiring navigation back to the global account menu.
+- The composer, reply target, draft, and send action must clearly show the selected account; the outgoing message must be sent by that account's actual Telegram session.
+- Show only accounts that are already signed in and have access to the group. If the selected account is not a member or cannot access the group, explain that and offer no impersonation or automatic joining.
+- Keep each account's identity, permissions, mute state, and session isolated. Never combine sessions or make one account appear to be another.
+- Provide a visible active-account chip/avatar and an optional confirmation guard to reduce wrong-account sends. Preserve the current account's draft and restore it when switching back.
+- Execution boundary: Local UI/session selection plus official Telegram session operations. Acceptance: test with two owned accounts in the same group; verify each message's sender identity in an independent official Telegram client; test non-member account, draft preservation, back navigation, and rapid switching.
+- Status: **OPEN — specification only; not implemented or device-tested.**

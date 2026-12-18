@@ -165,3 +165,66 @@ For each module:
 - Verify the distinct Dictator_gram design across app navigation, chat list, conversation, profile, settings, accounts, channel administration and all new modules.
 - Verify all supported features on Android 13 and a low-resource device profile, including account isolation, Arabic RTL/English, accessibility, offline behavior, storage and restore.
 - Do not create a release candidate while any required feature remains unimplemented or untested.
+
+## Phase 18 — In-Group Quick Account Switcher
+- Add a compact account picker reachable from the user's own message avatar/name and from a dedicated composer identity control in group conversations.
+- List only signed-in personal accounts; indicate which accounts can access the current group.
+- On selection, switch the active session and return to the same group/scroll position without navigating through the global account menu.
+- Keep active sender identity visible at the composer; preserve separate drafts, reply targets, permissions, and session state per account.
+- Do not auto-join accounts, impersonate identities, or bypass Telegram restrictions.
+- Test two owned accounts in one group and verify actual sender identity from an independent official Telegram client; test non-member fallback, draft/scroll preservation, reply correctness, RTL, and rapid switching.
+- This phase is documentation/planning only until implementation is separately started; no claim of completion.
+
+
+## Phase 19 — Dictator Bot Fleet (approved for planning; not yet implemented)
+- Build a Bot Vault for BotFather tokens with Telegram identity validation, Android Keystore-backed encryption, strict log/crash redaction, token replacement/disconnect, and safe credential handling.
+- Support an unlimited number of configured bots in product terms; do not impose an arbitrary fixed count. Implement paginated/virtualized lists, lazy loading, bounded status polling, and resource-aware operation so large fleets remain usable on low-RAM devices. Actual safe capacity is constrained by device resources and Telegram API limits.
+- Build a fleet dashboard showing bot identity/status, token validity, assigned groups, membership, and missing permissions. Never assume bots join groups with the human account; require explicit group addition or a supported Telegram guest flow.
+- Add per-bot/per-group action profiles, enable/disable controls, templates, commands, activity ledger, cooldowns, deduplication, per-bot result reporting, and a global Emergency Stop.
+- Message sending must support both (A) manual selection of one or more bots for each send and (B) per-group bot presets. Both paths require destination/bot preview and explicit confirmation before any send.
+- Reactions must support both (A) manual target/reaction/bot selection and (B) optional reaction-follow mode. Follow mode is OFF by default, separately opt-in per bot/group, and only operates when Telegram supplies the required reaction update and permissions. Never mirror bot-originated reactions or create repetitive engagement.
+- Enforce Bot API boundaries: no userbot behavior from bot tokens, no automatic group joining, no hidden actions, no unsolicited bulk messaging, no paid-reaction bypass, no limit/permission evasion, and no promise of full group-message visibility.
+- Acceptance tests: large-fleet performance and bounded polling; encrypted tokens/redacted diagnostics; bot membership and permissions; both message modes; both reaction modes; explicit confirmations; rate limits/deduplication; emergency stop; independent official-client verification of sender identity and server outcomes.
+- Keep the feature planning-only until SPEC and PLAN are reviewed and the owner separately authorizes implementation. No changes to main; no paid service or membership billing.
+
+
+## Phase 20 — Onboarding and required channel verification
+- Design the welcome screen and channel join/verify states.
+- Confirm the channel bot is an administrator with permission to inspect membership; provision backend secrets outside the APK.
+- Implement privacy-minimized verification, retry/offline behavior, and verified-state persistence only after the backend contract is tested.
+- Acceptance: joined, not joined, left channel, unavailable backend, offline, and bot permission failure are all handled without false-positive access.
+
+## Phase 21 — Command Center and quality-of-life modules
+- Implement Command Center, Workspaces, encrypted Clipboard Manager, Privacy Profiles, Message Studio, and Smart Storage as separate modules.
+- Add wrong-account warnings, draft recovery, pre-send review, and safe Undo only for cancellable local pending actions.
+- Keep local-only functions independent of Telegram server state; require confirmation for destructive actions.
+- Profile memory, startup, scrolling, storage and background work on a low-RAM Android device.
+
+## Phase 22 — Reproducible source and incremental update pipeline
+- Pin Telegram upstream source revisions and retain the Dictator_gram overlay as versioned source; no moving-master builds.
+- Fix workflow path filters so docs-only changes never trigger APK builds.
+- Add cache restore/save for the pinned source tree and Gradle/Android dependencies, with clean-checkout fallback and cache validation.
+- Publish signed update manifests and verified artifacts with full APK fallback. Evaluate delta delivery only after exact-base hash, patch integrity, APK signature, package ID, and version checks are implemented.
+- Add in-app update discovery, release notes, download progress, integrity verification, and Android Package Installer handoff.
+- Acceptance: upgrade from the last accepted APK preserves data and signing identity; corrupted/incorrect deltas fall back to the full APK; unsupported silent installation is never promised.
+
+## Phase 23 — Release gates and regression prevention
+- Run unit/static checks before Gradle compilation; preserve actionable failure logs and identify the failing Gradle task.
+- Require successful build, APK SHA-256, APK signature verification, package/version inspection, clean install, in-place upgrade, and device smoke tests.
+- Keep main untouched until owner review; no branding-only build may be presented as a feature release.
+
+
+## Phase 24 — Dictator Saved Vault
+- Build custom collections with emoji labels, pinning, ordering and archive controls.
+- Add item-to-collection assignment, multi-collection membership, multi-select, bulk actions, search and per-collection views.
+- Implement encrypted app-owned Vault storage and explicit copy-to-Vault behavior for content that must survive source-message loss.
+- Implement encrypted export/restore with integrity checks, recovery-secret handling, conflict preview/merge and partial-restore reporting.
+- Test device replacement, reinstall, account ban/deletion scenarios and verify that the feature never claims to recover Telegram cloud data after permanent account deletion.
+
+
+## Phase 25 — Optional serverless email backup handoff
+- Add a manual export action for the app-owned Saved Vault only.
+- Create an encrypted archive and hand it to Android's email app using the system share/mail intent; user reviews and sends it.
+- Keep the recovery secret separate from the archive email; enforce attachment-size handling and local export fallback.
+- Do not implement per-message auto-email, silent sending, SMTP credentials in the APK, or email-based identity/account recovery.
+- Acceptance: export with no mail app installed, with multiple mail apps, with large attachments, and with incorrect/missing recovery secret; no message is sent without the user's explicit Send action.
