@@ -189,3 +189,14 @@ These additions are approved scope only. They do not mean the new features have 
 - Updated the post-overlay verifier to require the clipboard implementation and the Arabic/English resource.
 - Python syntax validation passed in Overlay Validation run #20 (run ID 50362875237); the run is still applying the pinned Telegram source and overlays. Do not mark Java compilation or runtime behavior as verified until the run completes and device tests are performed.
 - The APK workflow has been returned to manual dispatch only. Any older run triggered before that workflow revision is not the final consolidated APK.
+
+
+## Incremental local reaction filter and Saved Messages actions — 2026-12-18
+- Added a Settings entry for a local private-chat standard-emoji reaction filter. Users can enter emoji values one per line; matching standard emoji reactions are skipped in the local reaction layout for positive-ID private dialogs.
+- The filter is local display behavior only. It does not change server state, remove reactions for other users, or affect other Telegram clients.
+- This is an initial narrow implementation only. Sticker filtering, custom-emoji reaction handling, per-chat overrides, allowlist exceptions, contextual long-press controls, searchable management, undo/restore, and broader picker integration remain unimplemented.
+- Added Saved Messages actions to select currently loaded eligible messages (maximum 100) and copy currently loaded eligible text to the Android clipboard. Forward-protected messages are excluded. This does not fetch or copy the complete Saved Messages history.
+- Resolved a Settings overlay collision by assigning distinct item IDs: Dictator Hub 9001/9002, Dictator AI 9003, and reaction filter 9004. The reaction filter row/handler is inserted before the Hub anchors so the AI overlay can still patch its own expected anchor.
+- Overlay Validation run #34 (ID 50368558479), commit `2c0ad90c38e56757930222710e7e6c50685a25fb`, completed successfully. Python syntax validation, pinned Telegram source restoration, exact source revision check, all overlay application, and the post-overlay acceptance verifier passed.
+- This is source-overlay validation only. It does not prove Java/Gradle compilation, APK installation, runtime correctness, or device behavior. No final APK is produced or claimed by this run.
+- Development remains on `feature/full-approved-scope`. Do not merge to `main`, alter signing keys, or publish a release without explicit approval.
