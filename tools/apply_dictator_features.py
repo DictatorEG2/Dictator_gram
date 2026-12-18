@@ -81,6 +81,7 @@ patch_once(
         items.add(UItem.asShadow(null));
 """,
     """        items.add(SettingCell.Factory.of(10, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, getString(R.string.SettingsLanguage), LocaleController.getCurrentLanguageName()));
+        items.add(SettingCell.Factory.of(9004, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_sticker, getString(R.string.DictatorReactionFilterTitle), getString(R.string.DictatorReactionFilterSummary)));
         items.add(SettingCell.Factory.of(9001, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_data, getString(R.string.DictatorHubTitle), getString(R.string.DictatorHubInfo)));
         items.add(SettingCell.Factory.of(9002, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_delete, getString(R.string.DictatorHubDeleteAccount), getString(R.string.DictatorHubDeleteAccountInfo)));
 
@@ -97,6 +98,9 @@ patch_once(
 """,
     """            case 10:
                 presentSettingFragment(new LanguageSelectActivity());
+                break;
+            case 9004:
+                DictatorReactionFilter.show(getParentActivity());
                 break;
             case 9001:
                 DictatorHub.show(getParentActivity());
@@ -710,37 +714,6 @@ public final class DictatorReactionFilter {
 ''', encoding="utf-8")
 
 settings_activity = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java"
-patch_once(
-    settings_activity,
-    """        items.add(SettingCell.Factory.of(9002, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_delete, getString(R.string.DictatorHubDeleteAccount), getString(R.string.DictatorHubDeleteAccountInfo)));
-
-        items.add(UItem.asShadow(null));
-""",
-    """        items.add(SettingCell.Factory.of(9002, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_delete, getString(R.string.DictatorHubDeleteAccount), getString(R.string.DictatorHubDeleteAccountInfo)));
-        items.add(SettingCell.Factory.of(9003, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_sticker, getString(R.string.DictatorReactionFilterTitle), getString(R.string.DictatorReactionFilterSummary)));
-
-        items.add(UItem.asShadow(null));
-""",
-)
-patch_once(
-    settings_activity,
-    """            case 9002:
-                DictatorHub.showDeleteAccount(getParentActivity());
-                break;
-
-            case 11:
-""",
-    """            case 9002:
-                DictatorHub.showDeleteAccount(getParentActivity());
-                break;
-            case 9003:
-                DictatorReactionFilter.show(getParentActivity());
-                break;
-
-            case 11:
-""",
-)
-
 for rel, title, summary, info, hint, save, cancel, saved, failed in [
     ("TMessagesProj/src/main/res/values/strings.xml",
      "Private-chat reaction filter", "Hide selected standard emoji reactions locally",
