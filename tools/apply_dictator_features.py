@@ -660,30 +660,45 @@ import java.util.Set;
 public final class DictatorReactionFilter {
     private static final String PREFS = "dictator_local_filters";
     private static final String KEY_PRIVATE_REACTIONS = "private_reaction_emojis";
+    private static final String KEY_ALLOWED_REACTIONS = "allowed_private_reaction_emojis";
 
     private DictatorReactionFilter() {}
 
     public static boolean isBlocked(int account, long dialogId, TLRPC.Reaction reaction) {
-        if (dialogId <= 0 || !(reaction instanceof TLRPC.TL_reactionEmoji)) {
-            return false;
-        }
+        if (dialogId <= 0 || !(reaction instanceof TLRPC.TL_reactionEmoji)) return false;
         String emoji = ((TLRPC.TL_reactionEmoji) reaction).emoticon;
         if (emoji == null || emoji.isEmpty()) return false;
         Context context = ApplicationLoader.applicationContext;
         if (context == null) return false;
-        Set<String> blocked = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getStringSet(KEY_PRIVATE_REACTIONS, java.util.Collections.emptySet());
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        Set<String> allowed = prefs.getStringSet(KEY_ALLOWED_REACTIONS, java.util.Collections.emptySet());
+        if (allowed != null && allowed.contains(emoji)) return false;
+        Set<String> blocked = prefs.getStringSet(KEY_PRIVATE_REACTIONS, java.util.Collections.emptySet());
         return blocked != null && blocked.contains(emoji);
     }
 
     public static void show(Context context) {
         if (context == null) return;
+        String[] choices = {
+            context.getString(R.string.DictatorReactionFilterBlocked),
+            context.getString(R.string.DictatorReactionFilterAllowed)
+        };
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.DictatorReactionFilterTitle)
+                .setItems(choices, (dialog, which) -> editSet(context,
+                        which == 0 ? KEY_PRIVATE_REACTIONS : KEY_ALLOWED_REACTIONS,
+                        which == 0 ? R.string.DictatorReactionFilterBlocked : R.string.DictatorReactionFilterAllowed))
+                .setNegativeButton(R.string.DictatorReactionFilterCancel, null)
+                .show();
+    }
+
+    private static void editSet(Context context, String key, int title) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        Set<String> stored = prefs.getStringSet(KEY_PRIVATE_REACTIONS, java.util.Collections.emptySet());
+        Set<String> stored = prefs.getStringSet(key, java.util.Collections.emptySet());
         StringBuilder initial = new StringBuilder();
         if (stored != null) {
             for (String emoji : stored) {
-                if (initial.length() > 0) initial.append("\n");
+                if (initial.length() > 0) initial.append("\\n");
                 initial.append(emoji);
             }
         }
@@ -694,16 +709,16 @@ public final class DictatorReactionFilter {
         editor.setMinLines(3);
         editor.setText(initial.toString());
         new AlertDialog.Builder(context)
-                .setTitle(R.string.DictatorReactionFilterTitle)
+                .setTitle(title)
                 .setMessage(R.string.DictatorReactionFilterInfo)
                 .setView(editor)
                 .setPositiveButton(R.string.DictatorReactionFilterSave, (dialog, which) -> {
                     Set<String> next = new HashSet<>();
-                    for (String line : editor.getText().toString().split("\\n")) {
+                    for (String line : editor.getText().toString().split("\\\\n")) {
                         String value = line.trim();
                         if (!value.isEmpty() && value.length() <= 16) next.add(value);
                     }
-                    boolean saved = prefs.edit().putStringSet(KEY_PRIVATE_REACTIONS, next).commit();
+                    boolean saved = prefs.edit().putStringSet(key, next).commit();
                     Toast.makeText(context, saved ? R.string.DictatorReactionFilterSaved
                             : R.string.DictatorReactionFilterFailed, Toast.LENGTH_SHORT).show();
                 })
