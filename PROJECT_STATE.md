@@ -9,11 +9,12 @@
 - **Current phase:** Incremental feature implementation and validation
 - **Release status:** Not released. main, signing keys, and publishing remain untouched.
 - **Latest implementation commit:** `93f6f16284314421e60f13c39ca6f2451576eb25` (encrypted local reaction rules, legacy migration safeguards, and verifier updates).
-- **Validation:** the latest implementation has not yet completed overlay validation. Do not mark encrypted reaction storage as validated until the latest run succeeds.
+- **Validation:** latest overlay validation succeeded in run #60 (ID `50539848822`, job `155944970964`) for commit `93f6f16284314421e60f13c39ca6f2451576eb25`.
 
 ## Current verified checkpoint — 2026-12-19
-- Overlay Validation run #49: run ID `50370014509`, commit `4a6b2df6654d21c9e253ec9fa1c720aae7e980d7`, job ID `155394189426`.
-- **Conclusion: success.** Python overlay syntax, pinned Telegram source restoration, pristine-source reset, exact upstream revision check, application of all current overlays, and the post-overlay acceptance verifier all completed successfully.
+- Latest Overlay Validation run #60: run ID `50539848822`, commit `93f6f16284314421e60f13c39ca6f2451576eb25`, job ID `155944970964`.
+- **Conclusion: success.** Python overlay syntax, pinned Telegram source restoration, pristine-source reset, exact upstream revision check, application of all current overlays, and the post-overlay acceptance verifier all completed successfully. This includes the encrypted local reaction-rule store and legacy migration safeguards.
+- Earlier checkpoint: run #49 (ID `50370014509`, commit `4a6b2df6654d21c9e253ec9fa1c720aae7e980d7`) also succeeded.
 - This validates Python/source overlay integration only. It does **not** establish Java/Gradle compilation, APK creation, installation, runtime stability, encryption behavior on-device, or feature acceptance.
 - APK workflow remains manual-dispatch only. No APK build was started as part of run #49.
 - Next work remains on `feature/full-approved-scope`; do not merge to `main`, change signing keys, or publish without explicit approval.
