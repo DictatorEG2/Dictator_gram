@@ -8,6 +8,8 @@
 - **Pinned Telegram source:** 4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7
 - **Current phase:** Incremental feature implementation and validation
 - **Release status:** Not released. main, signing keys, and publishing remain untouched.
+- **Latest implementation commit:** `a47ed4d6303a791e84192200dd783ba1d50bb0ca` (local reaction-filter allowlist precedence and newline parsing correction).
+- **Latest validation:** Overlay Validation run #53, ID `50539317778`; queued at last check. Do not mark the allowlist increment validated until it completes.
 
 ## Current verified checkpoint — 2026-12-19
 - Overlay Validation run #49: run ID `50370014509`, commit `4a6b2df6654d21c9e253ec9fa1c720aae7e980d7`, job ID `155394189426`.
@@ -20,7 +22,7 @@
 - Dictator Hub encrypted local notes with folder/tags, search, and Copy all notes. Notes are user-authored local data; no Telegram chat scraping.
 - Dictator AI settings for a user-configured HTTPS-compatible endpoint, Android Keystore AES-GCM protected provider configuration, explicit user-entered prompt submission, endpoint disclosure, and copy response. It does not access Telegram messages, chats, media, contacts, or sessions; no mandatory paid provider.
 - Saved Messages actions operate only on currently loaded eligible messages: select loaded (max 100) and copy loaded text. Forward-protected messages are excluded. This is not full-history Select All/Copy All.
-- Initial local private-chat standard-emoji reaction filter. It does not change server state.
+- Initial local private-chat standard-emoji reaction filter, now with separate Blocked emoji and Always show (allowlist) editors. Allowlist entries take precedence over blocked entries. The filter remains limited to standard emoji reactions in private chats; custom-emoji reactions, stickers, per-chat overrides, contextual controls, undo/restore, and picker integration remain open. Latest allowlist overlay validation is pending.
 - Local sticker/reaction usage statistics: records successful outgoing sticker sends and accepted reaction additions only; bounded 5,000-event local log; Today/7/30/All time and All/Private/Groups scopes; top 10 pack/reaction summaries; confirmed reset. Pack-detail integration into block/allow controls remains open.
 - Settings overlay IDs currently allocated: Hub 9001/9002, AI 9003, reaction filter 9004, usage statistics 9005.
 
