@@ -733,8 +733,9 @@ public final class DictatorReactionFilter {
                     Set<String> allowed = new HashSet<>(prefs.getStringSet(KEY_ALLOWED_LEGACY, Collections.emptySet()));
                     cachedBlocked = Collections.unmodifiableSet(blocked);
                     cachedAllowed = Collections.unmodifiableSet(allowed);
-                    persistRules(context, blocked, allowed);
-                    prefs.edit().remove(KEY_BLOCKED_LEGACY).remove(KEY_ALLOWED_LEGACY).commit();
+                    if (persistRules(context, blocked, allowed)) {
+                        prefs.edit().remove(KEY_BLOCKED_LEGACY).remove(KEY_ALLOWED_LEGACY).commit();
+                    }
                 }
             } catch (Exception error) {
                 // Fail open: never hide reactions because local rules could not be decrypted.
