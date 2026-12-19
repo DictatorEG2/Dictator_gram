@@ -177,7 +177,7 @@ For each module:
 - Do not create a release candidate while any required feature remains unimplemented or untested.
 
 ## Phase 18 — Private-chat reaction and sticker filters
-- **Incremental implementation added (validation pending):** the current private-chat standard-emoji display filter now has separate Blocked emoji and Always show (allowlist) editors; allowlist entries take precedence over blocked entries. This is global/local only and does not alter Telegram server state.
+- **Incremental implementation added (validation pending):** the private-chat standard-emoji display filter has separate Blocked emoji and Always show (allowlist) editors; allowlist entries take precedence. Rules are stored as AES-GCM encrypted data using an Android Keystore key, cached in memory for rendering, and migrated from the prior plaintext preference keys only after successful encrypted persistence. Decryption failure fails open (reactions remain visible) and prevents overwriting the unreadable rule store. This is local-only and does not alter Telegram server state.
 - Remaining: audit pinned upstream rendering and picker paths for standard reactions, custom-emoji reactions, individual stickers, and sticker-set metadata before changing UI code.
 - Implement a local encrypted/persisted filter rules store with global private-chat rules, per-chat overrides, explicit allowlist precedence, and searchable restore/undo management.
 - Add contextual long-press actions for hiding a reaction, hiding one sticker, or blocking its sticker pack; integrate picker/suggestion filtering without altering Telegram server data.
