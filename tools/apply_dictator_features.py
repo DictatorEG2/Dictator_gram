@@ -698,7 +698,7 @@ public final class DictatorReactionFilter {
         StringBuilder initial = new StringBuilder();
         if (stored != null) {
             for (String emoji : stored) {
-                if (initial.length() > 0) initial.append("\\n");
+                if (initial.length() > 0) initial.append("\n");
                 initial.append(emoji);
             }
         }
