@@ -714,7 +714,7 @@ public final class DictatorReactionFilter {
                 .setView(editor)
                 .setPositiveButton(R.string.DictatorReactionFilterSave, (dialog, which) -> {
                     Set<String> next = new HashSet<>();
-                    for (String line : editor.getText().toString().split("\\\\n")) {
+                    for (String line : editor.getText().toString().split("\\n")) {
                         String value = line.trim();
                         if (!value.isEmpty() && value.length() <= 16) next.add(value);
                     }
