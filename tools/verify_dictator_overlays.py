@@ -84,6 +84,7 @@ require(
      "AES/GCM/NoPadding", "AndroidKeyStore", "GCMParameterSpec", "persistRules",
      "loadRules", "cachedBlocked", "cachedAllowed", "isBlocked", "TL_reactionEmoji",
      "allowed.contains(emoji)", "DictatorReactionFilterBlocked", "DictatorReactionFilterAllowed",
+     "legacyBlocked", "legacyAllowed", "rulesUnavailable", "Fail open",
      "TYPE_TEXT_FLAG_MULTI_LINE", "putString(KEY_ENCRYPTED", "DictatorReactionFilterInfo",
      "DictatorReactionFilterSaved", "DictatorReactionFilterCancel",
      "if (persistRules(context, blocked, allowed))"),
