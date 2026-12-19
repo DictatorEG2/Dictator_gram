@@ -730,8 +730,10 @@ public final class DictatorReactionFilter {
                     cachedBlocked = Collections.unmodifiableSet(jsonSet(rules.optJSONArray("blocked")));
                     cachedAllowed = Collections.unmodifiableSet(jsonSet(rules.optJSONArray("allowed")));
                 } else {
-                    Set<String> blocked = new HashSet<>(prefs.getStringSet(KEY_BLOCKED_LEGACY, Collections.emptySet()));
-                    Set<String> allowed = new HashSet<>(prefs.getStringSet(KEY_ALLOWED_LEGACY, Collections.emptySet()));
+                    Set<String> legacyBlocked = prefs.getStringSet(KEY_BLOCKED_LEGACY, Collections.emptySet());
+                    Set<String> legacyAllowed = prefs.getStringSet(KEY_ALLOWED_LEGACY, Collections.emptySet());
+                    Set<String> blocked = new HashSet<>(legacyBlocked == null ? Collections.emptySet() : legacyBlocked);
+                    Set<String> allowed = new HashSet<>(legacyAllowed == null ? Collections.emptySet() : legacyAllowed);
                     cachedBlocked = Collections.unmodifiableSet(blocked);
                     cachedAllowed = Collections.unmodifiableSet(allowed);
                     if (persistRules(context, blocked, allowed)) {
