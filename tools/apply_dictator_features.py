@@ -729,15 +729,15 @@ public final class DictatorReactionFilter {
 ''', encoding="utf-8")
 
 settings_activity = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java"
-for rel, title, summary, info, hint, save, cancel, saved, failed in [
+for rel, title, summary, info, hint, save, cancel, saved, failed, blocked, allowed in [
     ("TMessagesProj/src/main/res/values/strings.xml",
      "Private-chat reaction filter", "Hide selected standard emoji reactions locally",
      "Enter one emoji per line. This only hides matching reactions in your private chats on this device; it does not change Telegram or other clients.",
-     "🔥\\n😂\\n❤️", "Save filter", "Cancel", "Filter saved", "Could not save filter"),
+     "🔥\\n😂\\n❤️", "Save filter", "Cancel", "Filter saved", "Could not save filter", "Blocked emoji", "Always show (allowlist)"),
     ("TMessagesProj/src/main/res/values-ar/strings.xml",
      "فلتر تفاعلات المحادثات الخاصة", "إخفاء تفاعلات إيموجي محددة محليًا",
      "اكتب إيموجي واحدًا في كل سطر. سيُخفي هذا التفاعلات المطابقة في محادثاتك الخاصة على هذا الجهاز فقط، ولن يغيّر تيليجرام أو الأجهزة الأخرى.",
-     "🔥\\n😂\\n❤️", "حفظ الفلتر", "إلغاء", "تم حفظ الفلتر", "تعذر حفظ الفلتر"),
+     "🔥\\n😂\\n❤️", "حفظ الفلتر", "إلغاء", "تم حفظ الفلتر", "تعذر حفظ الفلتر", "إيموجي محظور", "السماح دائمًا (قائمة الاستثناء)"),
 ]:
     patch_once(
         ROOT / rel,
@@ -750,6 +750,8 @@ for rel, title, summary, info, hint, save, cancel, saved, failed in [
     <string name="DictatorReactionFilterCancel">{cancel}</string>
     <string name="DictatorReactionFilterSaved">{saved}</string>
     <string name="DictatorReactionFilterFailed">{failed}</string>
+    <string name="DictatorReactionFilterBlocked">{blocked}</string>
+    <string name="DictatorReactionFilterAllowed">{allowed}</string>
 </resources>""",
     )
 
