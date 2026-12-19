@@ -38,8 +38,8 @@ saved_messages = require(
 )
 settings = require(
     "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
-    ("9001", "9002", "9003", "9004", "9005", "DictatorHub.show", "DictatorAI.show",
-     "DictatorReactionFilter.show", "DictatorUsageStats.show"),
+    ("9001", "9002", "9003", "9004", "9005", "9006", "DictatorHub.show", "DictatorAI.show",
+     "DictatorReactionFilter.show", "DictatorUsageStats.show", "DictatorWorkspace.show"),
 )
 
 for rel in (
@@ -69,6 +69,10 @@ for rel in (
         "DictatorStatsTopPacks", "DictatorStatsTopReactions", "DictatorStatsStickerId",
         "DictatorStatsNoData", "DictatorStatsReset", "DictatorStatsResetConfirm",
         "DictatorStatsResetDone", "DictatorStatsResetFailed", "DictatorStatsClose",
+        "DictatorWorkspaceTitle", "DictatorWorkspaceSummary", "DictatorWorkspaceAddLink",
+        "DictatorWorkspaceBrowse", "DictatorWorkspaceLinkTitle", "DictatorWorkspaceTags",
+        "DictatorWorkspaceSave", "DictatorWorkspaceCancel", "DictatorWorkspaceSaved",
+        "DictatorWorkspaceInvalidOrSaveFailed", "DictatorWorkspaceEmpty", "DictatorWorkspaceReadFailed",
     ):
         if name not in names:
             raise SystemExit(f"Missing localized string {name} in {rel}")
@@ -93,6 +97,15 @@ require(
     "TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java",
     ("DictatorReactionFilter.isBlocked", "reactionCount.reaction"),
 )
+
+require(
+    "TMessagesProj/src/main/java/org/telegram/ui/DictatorWorkspace.java",
+    ("AES/GCM/NoPadding", "AndroidKeyStore", "encrypted_links_v1",
+     "DictatorWorkspaceAddLink", "DictatorWorkspaceBrowse", "getUserInfo()",
+     '"https".equalsIgnoreCase(scheme)', '"http".equalsIgnoreCase(scheme)',
+     "parsed.getHost() == null", "links.put(item)", "Intent.ACTION_VIEW"),
+)
+
 require(
     "TMessagesProj/src/main/java/org/telegram/ui/DictatorUsageStats.java",
     ("MAX_EVENTS = 5000", "recordSticker", "recordReaction", "MessageObject.isStickerMessage",
@@ -108,4 +121,4 @@ require(
      "DictatorUsageStats.recordReaction(currentAccount, messageObject.getDialogId(), addedReaction)"),
 )
 
-print("Overlay acceptance checks passed: encrypted local vault, isolated AI, Saved Messages loaded-page actions, private-chat reaction filter, local usage statistics, settings hooks, and EN/AR XML.")
+print("Overlay acceptance checks passed: encrypted local vault and Workspace links, isolated AI, Saved Messages loaded-page actions, private-chat reaction filter, local usage statistics, settings hooks, and EN/AR XML.")
