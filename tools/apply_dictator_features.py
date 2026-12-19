@@ -1174,6 +1174,7 @@ patch_once(
 """,
     """        items.add(SettingCell.Factory.of(9004, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_sticker, getString(R.string.DictatorReactionFilterTitle), getString(R.string.DictatorReactionFilterSummary)));
         items.add(SettingCell.Factory.of(9005, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_data, getString(R.string.DictatorStatsTitle), getString(R.string.DictatorStatsSummary)));
+        items.add(SettingCell.Factory.of(9006, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.msg_link, getString(R.string.DictatorWorkspaceTitle), getString(R.string.DictatorWorkspaceSummary)));
         items.add(SettingCell.Factory.of(9001, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_data, getString(R.string.DictatorHubTitle), getString(R.string.DictatorHubInfo)));
 """,
 )
@@ -1189,6 +1190,9 @@ patch_once(
                 break;
             case 9005:
                 DictatorUsageStats.show(getParentActivity());
+                break;
+            case 9006:
+                DictatorWorkspace.show(getParentActivity());
                 break;
             case 9001:
 """,
@@ -1234,4 +1238,204 @@ for rel, title, summary, today, days7, days30, alltime, scope, allchats, private
     )
 
 print("Applied local-only sticker and reaction usage statistics.")
+
+# Encrypted local Workspace links. This intentionally does not read Telegram chats
+# and does not schedule Android notifications or mutate Telegram messages.
+workspace = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DictatorWorkspace.java"
+workspace.write_text(r'''/*
+ * Dictator_gram local Workspace: user-saved links, encrypted at rest.
+ * No Telegram chat scraping, background sync, or notifications.
+ */
+package org.telegram.ui;
+
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.text.InputType;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.Toast;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.telegram.messenger.R;
+
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+import java.util.ArrayList;
+
+public final class DictatorWorkspace {
+    private static final String PREFS = "dictator_workspace";
+    private static final String DATA = "encrypted_links_v1";
+    private static final String ALIAS = "dictator_gram_workspace_v1";
+
+    private DictatorWorkspace() {}
+
+    private static SecretKey key() throws Exception {
+        KeyStore store = KeyStore.getInstance("AndroidKeyStore");
+        store.load(null);
+        if (!store.containsAlias(ALIAS)) {
+            KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+            generator.init(new KeyGenParameterSpec.Builder(ALIAS,
+                KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true).build());
+            generator.generateKey();
+        }
+        return (SecretKey) store.getKey(ALIAS, null);
+    }
+
+    private static JSONArray read(Context context) throws Exception {
+        String value = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(DATA, null);
+        if (value == null || value.isEmpty()) return new JSONArray();
+        String[] parts = value.split(":", 2);
+        if (parts.length != 2) throw new IllegalStateException("Invalid workspace data");
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, Base64.decode(parts[0], Base64.NO_WRAP)));
+        return new JSONArray(new String(cipher.doFinal(Base64.decode(parts[1], Base64.NO_WRAP)), StandardCharsets.UTF_8));
+    }
+
+    private static void write(Context context, JSONArray links) throws Exception {
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.ENCRYPT_MODE, key());
+        byte[] encrypted = cipher.doFinal(links.toString().getBytes(StandardCharsets.UTF_8));
+        String value = Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP) + ":"
+            + Base64.encodeToString(encrypted, Base64.NO_WRAP);
+        if (!context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(DATA, value).commit())
+            throw new IllegalStateException("Workspace save failed");
+    }
+
+    public static void show(Context context) {
+        if (context == null) return;
+        String[] items = { context.getString(R.string.DictatorWorkspaceAddLink),
+            context.getString(R.string.DictatorWorkspaceBrowse) };
+        new AlertDialog.Builder(context).setTitle(R.string.DictatorWorkspaceTitle)
+            .setItems(items, (dialog, which) -> {
+                if (which == 0) addLink(context);
+                else browse(context);
+            }).setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
+    }
+
+    private static void addLink(Context context) {
+        int pad = (int) (18 * context.getResources().getDisplayMetrics().density);
+        EditText title = new EditText(context);
+        title.setSingleLine(true);
+        title.setHint(R.string.DictatorWorkspaceLinkTitle);
+        EditText url = new EditText(context);
+        url.setSingleLine(true);
+        url.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        url.setHint("https://example.com");
+        EditText tags = new EditText(context);
+        tags.setSingleLine(true);
+        tags.setHint(R.string.DictatorWorkspaceTags);
+        LinearLayout form = new LinearLayout(context);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(pad, pad, pad, 0);
+        form.addView(title, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        form.addView(url, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        form.addView(tags, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        new AlertDialog.Builder(context).setTitle(R.string.DictatorWorkspaceAddLink).setView(form)
+            .setPositiveButton(R.string.DictatorWorkspaceSave, (d, w) -> {
+                String raw = url.getText().toString().trim();
+                try {
+                    Uri parsed = Uri.parse(raw);
+                    String scheme = parsed.getScheme();
+                    if (raw.length() > 2048 || parsed.getHost() == null
+                        || !("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme))
+                        || parsed.getUserInfo() != null) throw new IllegalArgumentException("Invalid URL");
+                    JSONArray links = read(context);
+                    JSONObject item = new JSONObject();
+                    item.put("title", title.getText().toString().trim().isEmpty() ? parsed.getHost() : title.getText().toString().trim());
+                    item.put("url", parsed.toString());
+                    item.put("tags", tags.getText().toString().trim());
+                    item.put("saved_at", System.currentTimeMillis());
+                    links.put(item);
+                    write(context, links);
+                    Toast.makeText(context, R.string.DictatorWorkspaceSaved, Toast.LENGTH_SHORT).show();
+                } catch (Exception e) {
+                    Toast.makeText(context, R.string.DictatorWorkspaceInvalidOrSaveFailed, Toast.LENGTH_LONG).show();
+                }
+            }).setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
+    }
+
+    private static void browse(Context context) {
+        try {
+            JSONArray links = read(context);
+            ArrayList<Integer> indices = new ArrayList<>();
+            ArrayList<String> labels = new ArrayList<>();
+            for (int i = 0; i < links.length(); i++) {
+                JSONObject item = links.getJSONObject(i);
+                indices.add(i);
+                String label = item.optString("title", item.optString("url", "Link"));
+                String tags = item.optString("tags", "");
+                labels.add(tags.isEmpty() ? label : label + "  ·  " + tags);
+            }
+            if (indices.isEmpty()) {
+                Toast.makeText(context, R.string.DictatorWorkspaceEmpty, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            new AlertDialog.Builder(context).setTitle(R.string.DictatorWorkspaceBrowse)
+                .setItems(labels.toArray(new String[0]), (d, which) -> openLink(context, links, indices.get(which)))
+                .setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
+        } catch (Exception e) {
+            Toast.makeText(context, R.string.DictatorWorkspaceReadFailed, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private static void openLink(Context context, JSONArray links, int index) {
+        try {
+            JSONObject item = links.getJSONObject(index);
+            Uri uri = Uri.parse(item.optString("url", ""));
+            String scheme = uri.getScheme();
+            if (uri.getHost() == null || !("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme))
+                || uri.getUserInfo() != null) throw new IllegalArgumentException("Unsafe URL");
+            context.startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (Exception e) {
+            Toast.makeText(context, R.string.DictatorWorkspaceInvalidOrSaveFailed, Toast.LENGTH_LONG).show();
+        }
+    }
+}
+''', encoding="utf-8")
+
+for rel, title, summary, add, browse, link_title, tags, save, cancel, saved, invalid, empty, read_failed in [
+    ("TMessagesProj/src/main/res/values/strings.xml",
+     "Dictator Workspace", "Encrypted local links and research references",
+     "Save a link", "Browse saved links", "Title (optional)", "Tags (optional)", "Save", "Cancel",
+     "Link saved locally", "Invalid link or could not save", "No saved links yet", "Could not open local workspace"),
+    ("TMessagesProj/src/main/res/values-ar/strings.xml",
+     "مساحة عمل Dictator", "روابط ومراجع محفوظة محليًا بتشفير",
+     "حفظ رابط", "تصفح الروابط المحفوظة", "العنوان (اختياري)", "الوسوم (اختياري)", "حفظ", "إلغاء",
+     "تم حفظ الرابط محليًا", "الرابط غير صالح أو تعذر الحفظ", "لا توجد روابط محفوظة بعد", "تعذر فتح مساحة العمل المحلية"),
+]:
+    patch_once(
+        ROOT / rel,
+        "</resources>",
+        f"""    <string name="DictatorWorkspaceTitle">{title}</string>
+    <string name="DictatorWorkspaceSummary">{summary}</string>
+    <string name="DictatorWorkspaceAddLink">{add}</string>
+    <string name="DictatorWorkspaceBrowse">{browse}</string>
+    <string name="DictatorWorkspaceLinkTitle">{link_title}</string>
+    <string name="DictatorWorkspaceTags">{tags}</string>
+    <string name="DictatorWorkspaceSave">{save}</string>
+    <string name="DictatorWorkspaceCancel">{cancel}</string>
+    <string name="DictatorWorkspaceSaved">{saved}</string>
+    <string name="DictatorWorkspaceInvalidOrSaveFailed">{invalid}</string>
+    <string name="DictatorWorkspaceEmpty">{empty}</string>
+    <string name="DictatorWorkspaceReadFailed">{read_failed}</string>
+</resources>""",
+    )
+
+print("Applied encrypted local Workspace links (no notifications or Telegram chat access).")
+
 
