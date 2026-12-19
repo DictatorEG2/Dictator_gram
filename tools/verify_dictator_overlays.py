@@ -61,6 +61,7 @@ for rel in (
         "DictatorReactionFilterInfo", "DictatorReactionFilterHint",
         "DictatorReactionFilterSave", "DictatorReactionFilterCancel",
         "DictatorReactionFilterSaved", "DictatorReactionFilterFailed",
+        "DictatorReactionFilterBlocked", "DictatorReactionFilterAllowed",
         "DictatorStatsTitle", "DictatorStatsSummary", "DictatorStatsToday",
         "DictatorStats7Days", "DictatorStats30Days", "DictatorStatsAllTime",
         "DictatorStatsScope", "DictatorStatsAllChats", "DictatorStatsPrivate",
@@ -79,9 +80,10 @@ if "getMessagesController" in ai or "MessagesStorage" in ai or "MessagesControll
 
 require(
     "TMessagesProj/src/main/java/org/telegram/ui/DictatorReactionFilter.java",
-    ("private_reaction_emojis", "isBlocked", "TL_reactionEmoji",
-     "TYPE_TEXT_FLAG_MULTI_LINE", "putStringSet", "DictatorReactionFilterInfo",
-     "DictatorReactionFilterSaved", "DictatorReactionFilterCancel"),
+    ("private_reaction_emojis", "allowed_private_reaction_emojis", "isBlocked", "TL_reactionEmoji",
+     "KEY_ALLOWED_REACTIONS", "allowed.contains(emoji)", "DictatorReactionFilterBlocked",
+     "DictatorReactionFilterAllowed", "TYPE_TEXT_FLAG_MULTI_LINE", "putStringSet",
+     "DictatorReactionFilterInfo", "DictatorReactionFilterSaved", "DictatorReactionFilterCancel"),
 )
 require(
     "TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java",
