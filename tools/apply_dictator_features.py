@@ -678,6 +678,7 @@ public final class DictatorReactionFilter {
     private static final Object LOCK = new Object();
     private static volatile Set<String> cachedBlocked;
     private static volatile Set<String> cachedAllowed;
+    private static volatile boolean rulesUnavailable;
 
     private DictatorReactionFilter() {}
 
@@ -739,6 +740,7 @@ public final class DictatorReactionFilter {
                 }
             } catch (Exception error) {
                 // Fail open: never hide reactions because local rules could not be decrypted.
+                rulesUnavailable = true;
                 cachedBlocked = Collections.emptySet();
                 cachedAllowed = Collections.emptySet();
             }
@@ -760,6 +762,7 @@ public final class DictatorReactionFilter {
             if (saved) {
                 cachedBlocked = Collections.unmodifiableSet(new HashSet<>(blocked));
                 cachedAllowed = Collections.unmodifiableSet(new HashSet<>(allowed));
+                rulesUnavailable = false;
             }
             return saved;
         } catch (Exception error) {
@@ -795,6 +798,10 @@ public final class DictatorReactionFilter {
 
     private static void editSet(Context context, boolean blockedSet) {
         loadRules(context);
+        if (rulesUnavailable) {
+            Toast.makeText(context, R.string.DictatorReactionFilterFailed, Toast.LENGTH_LONG).show();
+            return;
+        }
         final Set<String> original = blockedSet ? cachedBlocked : cachedAllowed;
         StringBuilder initial = new StringBuilder();
         if (original != null) for (String emoji : original) {
