@@ -80,10 +80,13 @@ if "getMessagesController" in ai or "MessagesStorage" in ai or "MessagesControll
 
 require(
     "TMessagesProj/src/main/java/org/telegram/ui/DictatorReactionFilter.java",
-    ("private_reaction_emojis", "allowed_private_reaction_emojis", "isBlocked", "TL_reactionEmoji",
-     "KEY_ALLOWED_REACTIONS", "allowed.contains(emoji)", "DictatorReactionFilterBlocked",
-     "DictatorReactionFilterAllowed", "TYPE_TEXT_FLAG_MULTI_LINE", "putStringSet",
-     "DictatorReactionFilterInfo", "DictatorReactionFilterSaved", "DictatorReactionFilterCancel"),
+    ("KEY_BLOCKED_LEGACY", "KEY_ALLOWED_LEGACY", "KEY_ENCRYPTED", "KEY_ALIAS",
+     "AES/GCM/NoPadding", "AndroidKeyStore", "GCMParameterSpec", "persistRules",
+     "loadRules", "cachedBlocked", "cachedAllowed", "isBlocked", "TL_reactionEmoji",
+     "allowed.contains(emoji)", "DictatorReactionFilterBlocked", "DictatorReactionFilterAllowed",
+     "TYPE_TEXT_FLAG_MULTI_LINE", "putString(KEY_ENCRYPTED", "DictatorReactionFilterInfo",
+     "DictatorReactionFilterSaved", "DictatorReactionFilterCancel",
+     "if (persistRules(context, blocked, allowed))"),
 )
 require(
     "TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java",
