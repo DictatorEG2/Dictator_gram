@@ -638,8 +638,8 @@ patch_once(
 reaction_filter = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DictatorReactionFilter.java"
 reaction_filter.write_text(r'''/*
  * Dictator_gram local private-chat reaction display filter.
- * This changes only the local rendering of standard emoji reactions.
- * It does not edit Telegram messages, server state, or other clients.
+ * Rules are encrypted at rest with an Android Keystore AES-GCM key.
+ * Filtering changes only this device's rendering; it never edits Telegram state.
  */
 package org.telegram.ui;
 
@@ -649,20 +649,122 @@ import android.content.SharedPreferences;
 import android.text.InputType;
 import android.widget.EditText;
 import android.widget.Toast;
+import android.util.Base64;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
 
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
 
 public final class DictatorReactionFilter {
     private static final String PREFS = "dictator_local_filters";
-    private static final String KEY_PRIVATE_REACTIONS = "private_reaction_emojis";
-    private static final String KEY_ALLOWED_REACTIONS = "allowed_private_reaction_emojis";
+    private static final String KEY_BLOCKED_LEGACY = "private_reaction_emojis";
+    private static final String KEY_ALLOWED_LEGACY = "allowed_private_reaction_emojis";
+    private static final String KEY_ENCRYPTED = "encrypted_reaction_rules_v1";
+    private static final String KEY_ALIAS = "dictator_gram_reaction_rules_v1";
+    private static final Object LOCK = new Object();
+    private static volatile Set<String> cachedBlocked;
+    private static volatile Set<String> cachedAllowed;
 
     private DictatorReactionFilter() {}
+
+    private static SecretKey getKey() throws Exception {
+        KeyStore store = KeyStore.getInstance("AndroidKeyStore");
+        store.load(null);
+        if (!store.containsAlias(KEY_ALIAS)) {
+            KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+            generator.init(new KeyGenParameterSpec.Builder(KEY_ALIAS,
+                    KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setRandomizedEncryptionRequired(true)
+                    .build());
+            generator.generateKey();
+        }
+        return (SecretKey) store.getKey(KEY_ALIAS, null);
+    }
+
+    private static Set<String> jsonSet(JSONArray array) {
+        Set<String> values = new HashSet<>();
+        if (array != null) for (int i = 0; i < array.length(); i++) {
+            String value = array.optString(i, "");
+            if (!value.isEmpty() && value.length() <= 16) values.add(value);
+        }
+        return values;
+    }
+
+    private static JSONArray toJson(Set<String> values) {
+        JSONArray array = new JSONArray();
+        if (values != null) for (String value : values) array.put(value);
+        return array;
+    }
+
+    private static void loadRules(Context context) {
+        synchronized (LOCK) {
+            if (cachedBlocked != null && cachedAllowed != null) return;
+            SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            try {
+                String encoded = prefs.getString(KEY_ENCRYPTED, null);
+                if (encoded != null && !encoded.isEmpty()) {
+                    String[] parts = encoded.split(":", 2);
+                    if (parts.length != 2) throw new IllegalStateException("Invalid reaction rules");
+                    byte[] iv = Base64.decode(parts[0], Base64.NO_WRAP);
+                    byte[] ciphertext = Base64.decode(parts[1], Base64.NO_WRAP);
+                    Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+                    cipher.init(Cipher.DECRYPT_MODE, getKey(), new GCMParameterSpec(128, iv));
+                    JSONObject rules = new JSONObject(new String(cipher.doFinal(ciphertext), StandardCharsets.UTF_8));
+                    cachedBlocked = Collections.unmodifiableSet(jsonSet(rules.optJSONArray("blocked")));
+                    cachedAllowed = Collections.unmodifiableSet(jsonSet(rules.optJSONArray("allowed")));
+                } else {
+                    Set<String> blocked = new HashSet<>(prefs.getStringSet(KEY_BLOCKED_LEGACY, Collections.emptySet()));
+                    Set<String> allowed = new HashSet<>(prefs.getStringSet(KEY_ALLOWED_LEGACY, Collections.emptySet()));
+                    cachedBlocked = Collections.unmodifiableSet(blocked);
+                    cachedAllowed = Collections.unmodifiableSet(allowed);
+                    persistRules(context, blocked, allowed);
+                    prefs.edit().remove(KEY_BLOCKED_LEGACY).remove(KEY_ALLOWED_LEGACY).commit();
+                }
+            } catch (Exception error) {
+                // Fail open: never hide reactions because local rules could not be decrypted.
+                cachedBlocked = Collections.emptySet();
+                cachedAllowed = Collections.emptySet();
+            }
+        }
+    }
+
+    private static boolean persistRules(Context context, Set<String> blocked, Set<String> allowed) {
+        try {
+            JSONObject rules = new JSONObject();
+            rules.put("blocked", toJson(blocked));
+            rules.put("allowed", toJson(allowed));
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.ENCRYPT_MODE, getKey());
+            byte[] encrypted = cipher.doFinal(rules.toString().getBytes(StandardCharsets.UTF_8));
+            String value = Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP)
+                    + ":" + Base64.encodeToString(encrypted, Base64.NO_WRAP);
+            boolean saved = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .edit().putString(KEY_ENCRYPTED, value).commit();
+            if (saved) {
+                cachedBlocked = Collections.unmodifiableSet(new HashSet<>(blocked));
+                cachedAllowed = Collections.unmodifiableSet(new HashSet<>(allowed));
+            }
+            return saved;
+        } catch (Exception error) {
+            return false;
+        }
+    }
 
     public static boolean isBlocked(int account, long dialogId, TLRPC.Reaction reaction) {
         if (dialogId <= 0 || !(reaction instanceof TLRPC.TL_reactionEmoji)) return false;
@@ -670,10 +772,10 @@ public final class DictatorReactionFilter {
         if (emoji == null || emoji.isEmpty()) return false;
         Context context = ApplicationLoader.applicationContext;
         if (context == null) return false;
-        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        Set<String> allowed = prefs.getStringSet(KEY_ALLOWED_REACTIONS, java.util.Collections.emptySet());
+        loadRules(context);
+        Set<String> allowed = cachedAllowed;
         if (allowed != null && allowed.contains(emoji)) return false;
-        Set<String> blocked = prefs.getStringSet(KEY_PRIVATE_REACTIONS, java.util.Collections.emptySet());
+        Set<String> blocked = cachedBlocked;
         return blocked != null && blocked.contains(emoji);
     }
 
@@ -685,22 +787,18 @@ public final class DictatorReactionFilter {
         };
         new AlertDialog.Builder(context)
                 .setTitle(R.string.DictatorReactionFilterTitle)
-                .setItems(choices, (dialog, which) -> editSet(context,
-                        which == 0 ? KEY_PRIVATE_REACTIONS : KEY_ALLOWED_REACTIONS,
-                        which == 0 ? R.string.DictatorReactionFilterBlocked : R.string.DictatorReactionFilterAllowed))
+                .setItems(choices, (dialog, which) -> editSet(context, which == 0))
                 .setNegativeButton(R.string.DictatorReactionFilterCancel, null)
                 .show();
     }
 
-    private static void editSet(Context context, String key, int title) {
-        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        Set<String> stored = prefs.getStringSet(key, java.util.Collections.emptySet());
+    private static void editSet(Context context, boolean blockedSet) {
+        loadRules(context);
+        final Set<String> original = blockedSet ? cachedBlocked : cachedAllowed;
         StringBuilder initial = new StringBuilder();
-        if (stored != null) {
-            for (String emoji : stored) {
-                if (initial.length() > 0) initial.append("\n");
-                initial.append(emoji);
-            }
+        if (original != null) for (String emoji : original) {
+            if (initial.length() > 0) initial.append("\n");
+            initial.append(emoji);
         }
         EditText editor = new EditText(context);
         editor.setHint(R.string.DictatorReactionFilterHint);
@@ -709,7 +807,7 @@ public final class DictatorReactionFilter {
         editor.setMinLines(3);
         editor.setText(initial.toString());
         new AlertDialog.Builder(context)
-                .setTitle(title)
+                .setTitle(blockedSet ? R.string.DictatorReactionFilterBlocked : R.string.DictatorReactionFilterAllowed)
                 .setMessage(R.string.DictatorReactionFilterInfo)
                 .setView(editor)
                 .setPositiveButton(R.string.DictatorReactionFilterSave, (dialog, which) -> {
@@ -718,7 +816,10 @@ public final class DictatorReactionFilter {
                         String value = line.trim();
                         if (!value.isEmpty() && value.length() <= 16) next.add(value);
                     }
-                    boolean saved = prefs.edit().putStringSet(key, next).commit();
+                    Set<String> blocked = new HashSet<>(cachedBlocked == null ? Collections.emptySet() : cachedBlocked);
+                    Set<String> allowed = new HashSet<>(cachedAllowed == null ? Collections.emptySet() : cachedAllowed);
+                    if (blockedSet) blocked = next; else allowed = next;
+                    boolean saved = persistRules(context, blocked, allowed);
                     Toast.makeText(context, saved ? R.string.DictatorReactionFilterSaved
                             : R.string.DictatorReactionFilterFailed, Toast.LENGTH_SHORT).show();
                 })
