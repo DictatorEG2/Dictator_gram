@@ -1,7 +1,7 @@
 # Dictator_gram — Phase 0 Source & Feasibility Audit
 
-**Audit date:** 2026-12-13  
-**Status:** Preliminary findings recorded; the CI overlay has one successful pinned-source build (#34), while the untouched-upstream baseline, full source audit, runtime verification and reproducibility review remain open.  
+**Audit date:** 2026-12-19  
+**Status:** Preliminary findings remain open. The current guarded overlays passed pinned-source integration validation in run #60; Java/Gradle compilation, APK build/install, runtime verification, untouched-upstream baseline and reproducibility review remain open.  
 **Target:** Android client using Telegram's official network  
 **Working branch:** feature/full-approved-scope  
 **Source layout:** Telegram source is checked out by GitHub Actions at build time from a pinned upstream commit; the repository contains guarded overlay scripts and workflow configuration, not a vendored Telegram source tree.**
@@ -155,3 +155,11 @@ The owner explicitly requested no notification work. This overrides older draft 
 - Local library and Conversation Backup must be encrypted, user-selected, integrity-checked and clearly distinguished from live/cloud Telegram content; credentials and bot tokens are excluded by default.
 - The later owner instruction to omit all notification work overrides older v1.1 requirements for notification center, quiet hours, history, diagnostics, per-account notification enhancements and Firebase/push. Only upstream baseline compatibility may remain if required.
 - The full pain-point categories are recorded in APPROVED_FEATURES.md; every item requires its own implementation status and evidence. Do not mark the scope complete based on documentation or build success.
+
+
+## 12. Latest overlay validation checkpoint — 2026-12-19
+- Run #60 (ID `50539848822`), job `155944970964`, validated commit `93f6f16284314421e60f13c39ca6f2451576eb25` on `feature/full-approved-scope`.
+- Python overlay syntax, pinned Telegram source restoration, pristine-source reset, exact upstream revision check, overlay application and the post-overlay acceptance verifier all succeeded.
+- This specifically validates source-overlay integration for the encrypted local reaction-rule store, legacy plaintext migration safeguards, and existing overlay features. It does **not** prove Java/Gradle compilation, APK generation, installation, runtime behavior, or device acceptance.
+- No APK workflow was triggered. `main`, release signing configuration and publishing remain untouched.
+- Next implementation priority: complete the local Workspace/Saved Vault foundation, then audit account switching against the pinned upstream source before making any account-limit changes. Preserve the owner's no-notifications decision.
