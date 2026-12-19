@@ -8,8 +8,8 @@
 - **Pinned Telegram source:** 4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7
 - **Current phase:** Incremental feature implementation and validation
 - **Release status:** Not released. main, signing keys, and publishing remain untouched.
-- **Latest implementation commit:** `a47ed4d6303a791e84192200dd783ba1d50bb0ca` (local reaction-filter allowlist precedence and newline parsing correction).
-- **Latest validation:** Overlay Validation run #53, ID `50539317778`; queued at last check. Do not mark the allowlist increment validated until it completes.
+- **Latest implementation commit:** `c89aa91a10da8a4cab8d8dc70673d59ad71db035` (local reaction-filter allowlist, precedence, and newline display/parsing corrections).
+- **Validation:** run #53 (ID `50539317778`) was cancelled when the final newline-display correction was pushed. The latest commit has not yet completed overlay validation; do not mark the allowlist increment validated.
 
 ## Current verified checkpoint — 2026-12-19
 - Overlay Validation run #49: run ID `50370014509`, commit `4a6b2df6654d21c9e253ec9fa1c720aae7e980d7`, job ID `155394189426`.
