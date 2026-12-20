@@ -160,3 +160,13 @@
 - Removed the redundant DialogsAdapter-level filter to avoid filtering/copying the same array twice.
 - Latest validation run #90 (ID 50577569080, head 45a205349ff9bfd7c87244f7e7ad34f9576ca643) is pending. Runs #81–89 were cancelled by newer commits and are not passes.
 - Remaining gaps: direct-link opening, already-open chat contents, global message search results, public posts and media are not yet filtered/classified. No automatic +18 detector exists.
+
+## 2026-12-20 — Safe Content Guard search and direct-open coverage
+- Extended filtering to frozen dialog snapshots so hidden peers do not reappear during list transitions.
+- Search now excludes messages returned from marked chats, forum-search messages for marked chats, and public-post results whose source peer is marked.
+- ChatActivity now rejects direct opening of a manually marked group/channel and displays a localized notice. Marking the currently open channel/group closes that view after the encrypted save succeeds.
+- Added English and Arabic blocked-open strings. Added missing imports for Toast and TLRPC in the overlay generator.
+- Workflow #96 (ID 50577924546) reached overlay application but failed in the verifier because it expected a one-line token while the actual Java call was line-wrapped. The verifier was corrected in commit 2059214d064951ec43af702ecd42decd8e2f8c00. The corrected validation run #97 (ID 50578012005) had entered progress but was still in the source-restore step when this checkpoint was recorded; no pass is claimed.
+- Overlay workflow validates Python syntax, restores pinned source, applies overlays and token/XML checks. It does not compile Java/Gradle or build/test an APK.
+- Still not included: automatic +18 classification, image/video/audio classification, filtering media already visible/downloaded, or filtering message contents inside other surfaces outside the covered search paths. Manual marking is the classification source.
+- No APK build, main-branch change, release, signing-key change, or notifications.
