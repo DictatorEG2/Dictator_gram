@@ -66,7 +66,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7"
           git submodule status
 
-      - name: Apply all current overlays to the existing Telegram app source
+      - name: Apply all current overlays, including in-chat account switching, to the existing Telegram app source
         working-directory: telegram-src
         run: |
           python3 ../dictator-config/tools/apply_branding.py .
