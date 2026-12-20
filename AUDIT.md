@@ -301,3 +301,10 @@ A repository-wide code search at the pinned revision found additional arrays and
 - On-device media classification has not been approved or integrated; do not upload private media to external classifiers. Device performance on low-memory Android hardware must be assessed before considering an on-device model.
 - Overlay workflow run #81 / ID 50577238353 was pending and had no jobs at the last check. No passing result is claimed for this revision.
 - Next integration is blocked on retrieving and reviewing exact pinned-source DialogsActivity, dialog adapter and search result code. No speculative patching.
+
+## 10. Safe Content Guard — dialog and peer-search integration
+- The pinned DialogsAdapter builds its displayed rows from DialogsActivity.getDialogsArray(). The overlay filters a copy of that array only for the ordinary default list and filter tabs (dialog types 0, 7 and 8), leaving MessagesController's canonical arrays untouched.
+- DialogsSearchAdapter's shared peer filter now rejects a TLRPC.Chat whose negative dialog ID is in the encrypted account-scoped list. This affects local peer search, recent peer entries, and remote peer results routed through SearchAdapterHelper's filter callback.
+- A per-account in-memory cache limits decrypt overhead; successful add/remove operations invalidate it. On decryption/read failure the code fails open rather than hiding data or replacing the encrypted store.
+- Not covered: public posts, message-search results from a marked peer, chat opening by direct link, already-open chat content, media thumbnails/downloads, or automatic classification. Do not claim those are filtered.
+- Overlay validation must pass on the current branch before treating the integration as accepted. Java/Gradle compilation, APK build and physical-device testing remain separate requirements.
