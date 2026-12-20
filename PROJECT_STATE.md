@@ -92,3 +92,12 @@
 - Verifier commit: `d3c2fffe4996a410d22ce8befa158a82928bd206`.
 - Prior Workspace search overlay validation succeeded in run #72, but this folder extension needs its own run.
 - Full folder manager, Java/Gradle compile, APK, emulator and device tests remain pending.
+
+
+## Latest implementation update — Workspace folders
+- Added a folder browser and per-folder filtering to encrypted Workspace links.
+- Includes an Unfiled category for links with no folder, including older saved records.
+- Folder list is derived from encrypted records; no migration or data rewrite is needed to browse.
+- Existing search, open, edit, and delete link actions remain intact.
+- Overlay acceptance workflow must pass before treating this generator change as validated.
+- Java/Gradle compilation, APK build, and device testing remain outstanding; no release has been created.
