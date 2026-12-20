@@ -1321,13 +1321,15 @@ public final class DictatorWorkspace {
         String[] items = { context.getString(R.string.DictatorWorkspaceAddLink),
             context.getString(R.string.DictatorWorkspaceSearch),
             context.getString(R.string.DictatorWorkspaceBrowse),
-            context.getString(R.string.DictatorWorkspaceFolders) };
+            context.getString(R.string.DictatorWorkspaceFolders),
+            context.getString(R.string.DictatorWorkspaceManageFolders) };
         new AlertDialog.Builder(context).setTitle(R.string.DictatorWorkspaceTitle)
             .setItems(items, (dialog, which) -> {
                 if (which == 0) addLink(context);
                 else if (which == 1) searchLinks(context);
                 else if (which == 2) browse(context, null);
-                else browseFolders(context);
+                else if (which == 3) browseFolders(context);
+                else manageFolders(context);
             }).setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
     }
 
@@ -1414,6 +1416,91 @@ public final class DictatorWorkspace {
         } catch (Exception e) {
             Toast.makeText(context, R.string.DictatorWorkspaceReadFailed, Toast.LENGTH_LONG).show();
         }
+    }
+
+    private static void manageFolders(Context context) {
+        try {
+            JSONArray links = read(context);
+            ArrayList<String> folders = new ArrayList<>();
+            for (int i = 0; i < links.length(); i++) {
+                String folder = links.getJSONObject(i).optString("folder", "").trim();
+                if (!folder.isEmpty() && !folders.contains(folder)) folders.add(folder);
+            }
+            if (folders.isEmpty()) {
+                Toast.makeText(context, R.string.DictatorWorkspaceNoNamedFolders, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            new AlertDialog.Builder(context).setTitle(R.string.DictatorWorkspaceManageFolders)
+                .setItems(folders.toArray(new String[0]), (d, which) -> showFolderActions(context, folders.get(which)))
+                .setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
+        } catch (Exception e) {
+            Toast.makeText(context, R.string.DictatorWorkspaceReadFailed, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private static void showFolderActions(Context context, String folderName) {
+        String[] actions = { context.getString(R.string.DictatorWorkspaceRenameFolder),
+            context.getString(R.string.DictatorWorkspaceRemoveFolder) };
+        new AlertDialog.Builder(context).setTitle(folderName).setItems(actions, (d, which) -> {
+            if (which == 0) renameFolder(context, folderName);
+            else removeFolder(context, folderName);
+        }).setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
+    }
+
+    private static void renameFolder(Context context, String oldName) {
+        EditText input = new EditText(context);
+        input.setSingleLine(true);
+        input.setText(oldName);
+        input.setHint(R.string.DictatorWorkspaceFolder);
+        new AlertDialog.Builder(context).setTitle(R.string.DictatorWorkspaceRenameFolder)
+            .setView(input).setPositiveButton(R.string.DictatorWorkspaceSave, (d, w) -> {
+                String nextName = input.getText().toString().trim();
+                if (nextName.isEmpty()) {
+                    Toast.makeText(context, R.string.DictatorWorkspaceFolderNameRequired, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                try {
+                    JSONArray links = read(context);
+                    int changed = 0;
+                    for (int i = 0; i < links.length(); i++) {
+                        JSONObject item = links.getJSONObject(i);
+                        if (oldName.equals(item.optString("folder", "").trim())) {
+                            item.put("folder", nextName);
+                            changed++;
+                        }
+                    }
+                    if (changed == 0) {
+                        Toast.makeText(context, R.string.DictatorWorkspaceNoNamedFolders, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    write(context, links);
+                    Toast.makeText(context, R.string.DictatorWorkspaceFolderUpdated, Toast.LENGTH_SHORT).show();
+                } catch (Exception e) {
+                    Toast.makeText(context, R.string.DictatorWorkspaceInvalidOrSaveFailed, Toast.LENGTH_LONG).show();
+                }
+            }).setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
+    }
+
+    private static void removeFolder(Context context, String folderName) {
+        new AlertDialog.Builder(context).setTitle(R.string.DictatorWorkspaceRemoveFolder)
+            .setMessage(R.string.DictatorWorkspaceRemoveFolderConfirm)
+            .setPositiveButton(R.string.DictatorWorkspaceRemoveFolder, (d, w) -> {
+                try {
+                    JSONArray links = read(context);
+                    int changed = 0;
+                    for (int i = 0; i < links.length(); i++) {
+                        JSONObject item = links.getJSONObject(i);
+                        if (folderName.equals(item.optString("folder", "").trim())) {
+                            item.put("folder", "");
+                            changed++;
+                        }
+                    }
+                    if (changed > 0) write(context, links);
+                    Toast.makeText(context, R.string.DictatorWorkspaceFolderRemoved, Toast.LENGTH_SHORT).show();
+                } catch (Exception e) {
+                    Toast.makeText(context, R.string.DictatorWorkspaceInvalidOrSaveFailed, Toast.LENGTH_LONG).show();
+                }
+            }).setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
     }
 
     private static void browse(Context context, String query) {
@@ -1574,6 +1661,14 @@ for rel, title, summary, add, browse, link_title, tags, save, cancel, saved, inv
     <string name="DictatorWorkspaceFolder">{"Folder (optional)" if rel.endswith("values/strings.xml") else "المجلد (اختياري)"}</string>
     <string name="DictatorWorkspaceFolders">{"Browse folders" if rel.endswith("values/strings.xml") else "تصفح المجلدات"}</string>
     <string name="DictatorWorkspaceUnfiled">{"Unfiled" if rel.endswith("values/strings.xml") else "بدون مجلد"}</string>
+    <string name="DictatorWorkspaceManageFolders">{"Manage folders" if rel.endswith("values/strings.xml") else "إدارة المجلدات"}</string>
+    <string name="DictatorWorkspaceRenameFolder">{"Rename folder" if rel.endswith("values/strings.xml") else "إعادة تسمية المجلد"}</string>
+    <string name="DictatorWorkspaceRemoveFolder">{"Remove folder" if rel.endswith("values/strings.xml") else "إزالة المجلد"}</string>
+    <string name="DictatorWorkspaceRemoveFolderConfirm">{"Remove this folder? Saved links will be kept and moved to Unfiled." if rel.endswith("values/strings.xml") else "إزالة هذا المجلد؟ ستظل الروابط محفوظة وسيتم نقلها إلى بدون مجلد."}</string>
+    <string name="DictatorWorkspaceNoNamedFolders">{"No named folders yet" if rel.endswith("values/strings.xml") else "لا توجد مجلدات مسماة بعد"}</string>
+    <string name="DictatorWorkspaceFolderNameRequired">{"Enter a folder name" if rel.endswith("values/strings.xml") else "اكتب اسمًا للمجلد"}</string>
+    <string name="DictatorWorkspaceFolderUpdated">{"Folder renamed" if rel.endswith("values/strings.xml") else "تمت إعادة تسمية المجلد"}</string>
+    <string name="DictatorWorkspaceFolderRemoved">{"Folder removed; saved links were kept" if rel.endswith("values/strings.xml") else "تمت إزالة المجلد مع الاحتفاظ بالروابط"}</string>
     <string name="DictatorWorkspaceSave">{save}</string>
     <string name="DictatorWorkspaceCancel">{cancel}</string>
     <string name="DictatorWorkspaceSaved">{saved}</string>
