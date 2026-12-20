@@ -308,3 +308,9 @@ A repository-wide code search at the pinned revision found additional arrays and
 - A per-account in-memory cache limits decrypt overhead; successful add/remove operations invalidate it. On decryption/read failure the code fails open rather than hiding data or replacing the encrypted store.
 - Not covered: public posts, message-search results from a marked peer, chat opening by direct link, already-open chat content, media thumbnails/downloads, or automatic classification. Do not claim those are filtered.
 - Overlay validation must pass on the current branch before treating the integration as accepted. Java/Gradle compilation, APK build and physical-device testing remain separate requirements.
+
+## 11. Safe Content Guard — identity isolation correction
+- Blocklist entries now include the signed-in Telegram user ID in addition to the local account slot. This matters because Telegram account slots can be reused after logout; slot-only matching could otherwise carry an old user's manual marks into a new login.
+- Cache keys include both slot and user ID; settings omit stale entries whose stored user ID no longer matches the identity currently occupying that slot.
+- The implementation remains local-only and reversible. No Telegram server action is performed.
+- Latest workflow run #85 / ID 50577486328 is pending at the time of this audit update. Earlier runs cancelled by newer commits are not validation passes.
