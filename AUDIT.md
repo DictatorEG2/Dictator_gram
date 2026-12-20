@@ -251,3 +251,13 @@ A repository-wide code search at the pinned revision found additional arrays and
 - Added the folder label in English and Arabic and extended the acceptance verifier to require folder persistence and localization.
 - Folders are currently user-entered labels, not yet a full folder manager (rename/move/delete folder views are still pending).
 - Overlay validation is required on the latest commit. Java/Gradle compilation, APK creation and device testing remain separate and pending.
+
+
+## Workspace folder browser (2026-12-20)
+- Added a folder browser for encrypted Workspace links.
+- Folder names are derived from the existing encrypted records; no schema migration is required.
+- Includes an Unfiled view for legacy records and links without a folder.
+- Selecting a folder filters the saved-link list; existing search and edit/delete actions remain available.
+- Folder filtering does not delete or rewrite links.
+- Acceptance checks require the folder browser, filter predicate, and both localized labels.
+- Still pending: Java/Gradle compilation and Android runtime/device testing.
