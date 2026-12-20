@@ -170,3 +170,9 @@
 - Overlay workflow validates Python syntax, restores pinned source, applies overlays and token/XML checks. It does not compile Java/Gradle or build/test an APK.
 - Still not included: automatic +18 classification, image/video/audio classification, filtering media already visible/downloaded, or filtering message contents inside other surfaces outside the covered search paths. Manual marking is the classification source.
 - No APK build, main-branch change, release, signing-key change, or notifications.
+
+## 2026-12-20 — Safe Content Guard validation result
+- Corrected overlay validation run #97 (ID 50578012005) completed successfully on code head 2059214d064951ec43af702ecd42decd8e2f8c00.
+- All workflow steps passed: Python overlay syntax, pinned-source restore/revision check, application of all current overlays, and overlay verifier including Safe Content Guard checks.
+- This is overlay application/token/XML validation only. It is not Java/Gradle compilation, APK creation, emulator testing, or physical-device testing.
+- Documentation-only follow-up commits: PROJECT_STATE 18738fb359c3637f20e635b17ba4338ac7afad18; AUDIT 9baac4e8236ed0a6cba28379475e556b5cb4434d.
