@@ -1472,7 +1472,7 @@ patch_once(
                         chatArgs.putLong("chat_id", chatIdToReopen);
                         ChatActivity destinationChat = new ChatActivity(chatArgs);
                         destinationChat.setCurrentAccount(account);
-                        if (!launchActivity.presentFragment(destinationChat)) {
+                        if (!launchActivity.presentFragment(destinationChat, false, false)) {
                             new AlertDialog.Builder(launchActivity)
                                     .setMessage(R.string.DictatorSwitchAccountUnavailable)
                                     .setPositiveButton(R.string.OK, null)
