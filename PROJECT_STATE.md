@@ -73,3 +73,12 @@
 - Added Open/Edit/Delete actions for encrypted local saved links. Edit validates and updates title, URL, and tags; Delete asks for confirmation.
 - EN/AR resource keys and overlay acceptance checks updated.
 - Awaiting latest overlay workflow result. No Java compile, APK, emulator, or device test has been completed.
+
+
+## 2026-12-20 — Workspace search
+- Implemented local search across saved link title, URL and tags; added Arabic/English labels and acceptance-verifier assertions.
+- Branch: `feature/full-approved-scope`.
+- Generator update commit: `0b45f871e20a509d73a3d70d9e5db965ede96d35`.
+- Verifier update commit: `7ecd18f7bfbe57dfe0a858e7fbce3578e3363c65`.
+- Previous Workspace edit/delete validation run #70 (ID `50568778118`) completed successfully, but it predates this search extension.
+- Required next check: run overlay validation on the latest branch head. No Java/Gradle compile or APK is claimed.
