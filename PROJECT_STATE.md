@@ -82,3 +82,13 @@
 - Verifier update commit: `7ecd18f7bfbe57dfe0a858e7fbce3578e3363c65`.
 - Previous Workspace edit/delete validation run #70 (ID `50568778118`) completed successfully, but it predates this search extension.
 - Required next check: run overlay validation on the latest branch head. No Java/Gradle compile or APK is claimed.
+
+
+## 2026-12-20 — Workspace folder labels
+- Added optional folder labels when saving/editing a Workspace link; included folder in local search and result labels.
+- Existing encrypted records remain compatible: absent folder values are treated as empty.
+- Added EN/AR string resource and acceptance-verifier checks.
+- Generator commit: `375d26b9a5c0028ad5f60b21264531c89bac4af5`.
+- Verifier commit: `d3c2fffe4996a410d22ce8befa158a82928bd206`.
+- Prior Workspace search overlay validation succeeded in run #72, but this folder extension needs its own run.
+- Full folder manager, Java/Gradle compile, APK, emulator and device tests remain pending.
