@@ -2116,3 +2116,107 @@ patch_once(
 )
 
 print("Applied encrypted Safe Content Guard filtering to ordinary dialog lists, folders and peer search.")
+
+
+# Bind the local blocklist to the signed-in Telegram user as well as the slot.
+# Account slots can be reused after logout; never apply one user's choices to another user.
+patch_once(
+    safe_class,
+    "import org.telegram.messenger.R;\n",
+    "import org.telegram.messenger.R;\nimport org.telegram.messenger.UserConfig;\n",
+)
+patch_once(
+    safe_class,
+    "private static final java.util.HashMap<Integer, java.util.HashSet<Long>> BLOCKED_CACHE = new java.util.HashMap<>();",
+    "private static final java.util.HashMap<String, java.util.HashSet<Long>> BLOCKED_CACHE = new java.util.HashMap<>();",
+)
+patch_once(
+    safe_class,
+    """    private static synchronized java.util.HashSet<Long> blockedIds(Context context, int account) {
+        java.util.HashSet<Long> cached = BLOCKED_CACHE.get(account);
+        if (cached != null) return new java.util.HashSet<>(cached);
+        java.util.HashSet<Long> result = new java.util.HashSet<>();
+        try {
+            JSONArray entries = read(context);
+            for (int i = 0; i < entries.length(); i++) {
+                JSONObject item = entries.getJSONObject(i);
+                if (item.optInt("account", -1) == account) result.add(item.optLong("chat_id"));
+            }
+            BLOCKED_CACHE.put(account, new java.util.HashSet<>(result));
+        } catch (Exception ignored) {
+            // Fail open: unreadable encrypted state must not hide chats or overwrite user data.
+        }
+        return result;
+    }""",
+    """    private static long ownerId(int account) {
+        return UserConfig.getInstance(account).getClientUserId();
+    }
+
+    private static String cacheKey(int account, long ownerId) {
+        return account + ":" + ownerId;
+    }
+
+    private static synchronized java.util.HashSet<Long> blockedIds(Context context, int account) {
+        long owner = ownerId(account);
+        if (context == null || owner == 0) return new java.util.HashSet<>();
+        String cacheKey = cacheKey(account, owner);
+        java.util.HashSet<Long> cached = BLOCKED_CACHE.get(cacheKey);
+        if (cached != null) return new java.util.HashSet<>(cached);
+        java.util.HashSet<Long> result = new java.util.HashSet<>();
+        try {
+            JSONArray entries = read(context);
+            for (int i = 0; i < entries.length(); i++) {
+                JSONObject item = entries.getJSONObject(i);
+                if (item.optInt("account", -1) == account && item.optLong("user_id", 0) == owner) {
+                    result.add(item.optLong("chat_id"));
+                }
+            }
+            BLOCKED_CACHE.put(cacheKey, new java.util.HashSet<>(result));
+        } catch (Exception ignored) {
+            // Fail open: unreadable encrypted state must not hide chats or overwrite user data.
+        }
+        return result;
+    }""",
+)
+patch_once(
+    safe_class,
+    "if (item.optInt(\"account\") == account && item.optLong(\"chat_id\") == chatId)",
+    "if (item.optInt(\"account\") == account && item.optLong(\"user_id\") == ownerId(account) && item.optLong(\"chat_id\") == chatId)",
+)
+patch_once(
+    safe_class,
+    "            item.put(\"account\", account);\n            item.put(\"chat_id\", chatId);",
+    "            item.put(\"account\", account);\n            item.put(\"user_id\", ownerId(account));\n            item.put(\"chat_id\", chatId);",
+)
+patch_once(
+    safe_class,
+    "synchronized (DictatorSafeContent.class) { BLOCKED_CACHE.remove(account); }",
+    "synchronized (DictatorSafeContent.class) { BLOCKED_CACHE.remove(cacheKey(account, ownerId(account))); }",
+)
+patch_once(
+    safe_class,
+    "            int account = entries.getJSONObject(index).optInt(\"account\", -1);\n            JSONArray next = new JSONArray();",
+    "            JSONObject removed = entries.getJSONObject(index);\n            int account = removed.optInt(\"account\", -1);\n            long owner = removed.optLong(\"user_id\", 0);\n            JSONArray next = new JSONArray();",
+)
+patch_once(
+    safe_class,
+    "synchronized (DictatorSafeContent.class) { BLOCKED_CACHE.remove(account); }",
+    "synchronized (DictatorSafeContent.class) { BLOCKED_CACHE.remove(cacheKey(account, owner)); }",
+)
+patch_once(
+    safe_class,
+    """                JSONObject item = entries.getJSONObject(i);
+                indices.add(i);
+                String title = item.optString("title", "");""",
+    """                JSONObject item = entries.getJSONObject(i);
+                int account = item.optInt("account", -1);
+                if (account < 0 || account >= UserConfig.MAX_ACCOUNT_COUNT
+                        || item.optLong("user_id", 0) == 0
+                        || item.optLong("user_id", 0) != ownerId(account)) {
+                    continue;
+                }
+                indices.add(i);
+                String title = item.optString("title", "");""",
+)
+
+print("Bound Safe Content Guard entries and cache to the signed-in Telegram user, preventing account-slot reuse leakage.")
