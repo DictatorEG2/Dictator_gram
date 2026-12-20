@@ -103,3 +103,12 @@
 - Java/Gradle compilation, APK build, and device testing remain outstanding; no release has been created.
 
 - Latest folder-browser generator/verifier commits are pushed on this feature branch; the next overlay-validation run is required because the first run was cancelled by subsequent documentation commits.
+
+
+## Workspace folder manager update
+- Workspace now has folder browsing plus folder management.
+- Named folders can be renamed across all matching links.
+- Removing a folder preserves every saved link and clears only its folder label, moving links to Unfiled.
+- Folder actions persist through the existing AES-GCM encrypted local store.
+- Acceptance verifier now checks folder-management methods and EN/AR labels.
+- Awaiting overlay-validation workflow; Java/Gradle compile, APK build, and device testing are still outstanding.
