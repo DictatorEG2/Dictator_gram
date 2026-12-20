@@ -234,3 +234,11 @@ A repository-wide code search at the pinned revision found additional arrays and
 - Added English and Arabic strings and expanded the overlay verifier to require the new actions and methods.
 - No Telegram chat access, background sync, external service, or notifications were added.
 - This is committed generator code only; the latest overlay workflow is pending, and Java/Gradle compilation, APK, emulator, and device tests have not yet been run.
+
+
+## 19. Workspace search extension — 2026-12-20
+- Added a dedicated Search saved links action to the encrypted local Workspace.
+- Search filters saved link titles, URLs and tags locally; matching is case-insensitive and uses `Locale.ROOT` for stable casing behavior.
+- Search does not issue network requests or inspect Telegram chats/messages. Results reuse the existing Open/Edit/Delete action sheet and encrypted persistence.
+- Added English and Arabic resource strings and expanded the post-overlay verifier to require the search method, matching logic and localized key.
+- This is generator/verifier code only. Overlay workflow validation, Java/Gradle compilation, APK creation, emulator testing and physical-device testing are separate checks and remain pending for this extension.
