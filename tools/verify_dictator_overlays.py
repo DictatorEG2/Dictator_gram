@@ -180,3 +180,35 @@ require(
      "DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, dialogFilter.dialogsForward)",
      "DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, dialogFilter.dialogs)"),
 )
+
+
+require(
+    "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
+    ("import org.telegram.ui.DictatorSafeContent;",
+     "DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, frozenDialogsList)",
+     "DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, messagesController.dialogsUnreadOnly)",
+     "DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, messagesController.getDialogs(folderId))",
+     "DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, dialogFilter.dialogsForward)",
+     "DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, dialogFilter.dialogs)"),
+)
+require(
+    "TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java",
+    ("DictatorSafeContent.isBlocked(mContext, currentAccount, did)",
+     "DictatorSafeContent.isBlocked(mContext, currentAccount, MessageObject.getDialogId(msg))",
+     "DictatorSafeContent.isBlocked(mContext, currentAccount, -((TLRPC.Chat) obj).id)"),
+)
+require(
+    "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+    ("DictatorSafeContent.isBlocked(", "DictatorSafeContentBlockedOpen",
+     "return false;", "finishFragment()"),
+)
+require(
+    "TMessagesProj/src/main/res/values/strings.xml",
+    ("DictatorSafeContentBlockedOpen",),
+)
+require(
+    "TMessagesProj/src/main/res/values-ar/strings.xml",
+    ("DictatorSafeContentBlockedOpen",),
+)
+
+print("Safe Content Guard checks passed: encrypted user-scoped manual list, dialogs/folders/frozen list filtering, peer/message/public-post search filtering, direct chat-open guard, and EN/AR block notice.")
