@@ -146,3 +146,10 @@
 - If encrypted state cannot be read, filtering fails open and does not overwrite the unreadable list.
 - Direct links, already-open chat contents, global message-result filtering, public-post results and downloaded media are not yet blocked/classified. This is peer-list/search filtering, not media/content recognition.
 - The source patches target the exact pinned Telegram source commit and are guarded by unique-anchor checks. Await the latest GitHub Actions overlay validation before calling this integration validated.
+
+## 2026-12-20 — Safe Content Guard identity isolation
+- Strengthened the encrypted blocklist identity from account-slot-only to (account slot + signed-in Telegram user ID). This prevents a reused slot after logout from applying one user's +18 marks to a different user.
+- The in-memory cache key also includes the signed-in user ID. Stale entries from a prior identity are not displayed in the current user's management list.
+- Current code/verification commits: dialog/search integration 41f75971b9be4c438fedaf440ccdf461d6678ebe; verifier 1005f2b0717c138380aa2f82bdf5fbb887cb08d4; identity scoping 9b12c3296a4e22d71315a127cf4bbf3653b63273; unique-anchor correction 4a8825ed0be6b8efc19c8986fca955d9975fe5dd; identity verifier 463fa7b3ee036f8af3ccdd32e5b5efd6f0ec02c0.
+- Latest overlay validation run #85 (ID 50577486328, head 4a8825ed0be6b8efc19c8986fca955d9975fe5dd) is pending; earlier runs were cancelled by newer commits. Do not count cancelled or pending runs as successful.
+- Remaining limitations are unchanged: direct-link opening, existing chat contents, message search, public posts, and media are not filtered or classified; no automatic +18 detection.
