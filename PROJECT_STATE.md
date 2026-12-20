@@ -101,3 +101,5 @@
 - Existing search, open, edit, and delete link actions remain intact.
 - Overlay acceptance workflow must pass before treating this generator change as validated.
 - Java/Gradle compilation, APK build, and device testing remain outstanding; no release has been created.
+
+- Latest folder-browser generator/verifier commits are pushed on this feature branch; the next overlay-validation run is required because the first run was cancelled by subsequent documentation commits.
