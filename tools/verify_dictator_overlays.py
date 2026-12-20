@@ -34,7 +34,10 @@ saved_messages = require(
     ("dictator_select_loaded_saved", "dictator_copy_loaded_saved",
      "selectLoadedSavedMessages()", "copyLoadedSavedMessages()",
      "isDictatorSavedMessagesChat()", "candidates.size() > 100",
-     "getMessageContent(message, previousUid, false)", "message.messageOwner.noforwards"),
+     "getMessageContent(message, previousUid, false)", "message.messageOwner.noforwards",
+     "dictator_switch_account", "DictatorSwitchAccountInChat",
+     "AlertsCreator.createAccountSelectDialog", "switchToAccount(account, true)",
+     "destinationChat.setCurrentAccount(account)", "launchActivity.presentFragment(destinationChat)"),
 )
 settings = require(
     "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
@@ -73,6 +76,7 @@ for rel in (
         "DictatorWorkspaceBrowse", "DictatorWorkspaceLinkTitle", "DictatorWorkspaceTags",
         "DictatorWorkspaceSave", "DictatorWorkspaceCancel", "DictatorWorkspaceSaved",
         "DictatorWorkspaceInvalidOrSaveFailed", "DictatorWorkspaceEmpty", "DictatorWorkspaceReadFailed",
+        "DictatorSwitchAccountInChat", "DictatorSwitchAccountUnavailable",
     ):
         if name not in names:
             raise SystemExit(f"Missing localized string {name} in {rel}")
