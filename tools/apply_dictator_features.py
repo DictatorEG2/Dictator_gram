@@ -2190,8 +2190,8 @@ patch_once(
 )
 patch_once(
     safe_class,
-    "synchronized (DictatorSafeContent.class) { BLOCKED_CACHE.remove(account); }",
-    "synchronized (DictatorSafeContent.class) { BLOCKED_CACHE.remove(cacheKey(account, ownerId(account))); }",
+    "            write(context, entries);\n            synchronized (DictatorSafeContent.class) { BLOCKED_CACHE.remove(account); }",
+    "            write(context, entries);\n            synchronized (DictatorSafeContent.class) { BLOCKED_CACHE.remove(cacheKey(account, ownerId(account))); }",
 )
 patch_once(
     safe_class,
