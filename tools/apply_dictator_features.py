@@ -2308,6 +2308,11 @@ patch_once(
 safe_chat = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
 patch_once(
     safe_chat,
+    "import android.widget.TextView;\n",
+    "import android.widget.TextView;\nimport android.widget.Toast;\n",
+)
+patch_once(
+    safe_chat,
     "import org.telegram.ui.Components.blur3.capture.IBlur3Capture;\n",
     "import org.telegram.ui.Components.blur3.capture.IBlur3Capture;\nimport org.telegram.ui.DictatorSafeContent;\n",
 )
