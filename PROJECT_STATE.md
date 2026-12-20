@@ -153,3 +153,10 @@
 - Current code/verification commits: dialog/search integration 41f75971b9be4c438fedaf440ccdf461d6678ebe; verifier 1005f2b0717c138380aa2f82bdf5fbb887cb08d4; identity scoping 9b12c3296a4e22d71315a127cf4bbf3653b63273; unique-anchor correction 4a8825ed0be6b8efc19c8986fca955d9975fe5dd; identity verifier 463fa7b3ee036f8af3ccdd32e5b5efd6f0ec02c0.
 - Latest overlay validation run #85 (ID 50577486328, head 4a8825ed0be6b8efc19c8986fca955d9975fe5dd) is pending; earlier runs were cancelled by newer commits. Do not count cancelled or pending runs as successful.
 - Remaining limitations are unchanged: direct-link opening, existing chat contents, message search, public posts, and media are not filtered or classified; no automatic +18 detection.
+
+## 2026-12-20 — Canonical Safe Content Guard integration
+- Finalized the hide hook at DialogsActivity.getDialogsArray(), the UI's canonical visible-dialog array boundary. This keeps list rows, adapter positions, frozen snapshots and drag/swipe lookups aligned instead of filtering only inside the adapter.
+- The rule applies to the default dialogs list (including unread-only list data) and custom folder tabs 7/8. DialogsSearchAdapter also filters explicitly marked chat peers in local, recent and remote peer search.
+- Removed the redundant DialogsAdapter-level filter to avoid filtering/copying the same array twice.
+- Latest validation run #90 (ID 50577569080, head 45a205349ff9bfd7c87244f7e7ad34f9576ca643) is pending. Runs #81–89 were cancelled by newer commits and are not passes.
+- Remaining gaps: direct-link opening, already-open chat contents, global message search results, public posts and media are not yet filtered/classified. No automatic +18 detector exists.
