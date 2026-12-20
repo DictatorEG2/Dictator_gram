@@ -291,3 +291,13 @@ A repository-wide code search at the pinned revision found additional arrays and
 - EN/AR strings and overlay verifier checks added. Uses existing Telegram `msg_contacts` drawable to avoid introducing an unverified resource.
 - Important scope boundary: this first stage is a manual encrypted list only. It does NOT yet hide entries from the dialogs list/search, block opening them, or automatically classify channels/media. Do not describe it as a complete +18 filter until those integrations are implemented and verified.
 - Requires overlay workflow validation; no Java/Gradle compilation or device test has been performed.
+
+## 9. Safe Content Guard — +18 filtering review (2026-12-20)
+- Current implementation is a user-curated, account-scoped local blocklist encrypted with AES-GCM using Android Keystore.
+- The Settings screen lists marked peers and supports removing an entry; ordinary chat overflow allows explicitly marking a group/channel.
+- Stored fields are limited to account slot, peer ID, bounded display title and timestamp. No messages, media, contacts, credentials, usernames or external uploads are processed.
+- This is not yet a feed/search/media filter. It does not hide marked peers from DialogsActivity, global search, chat contents, or downloaded media.
+- Automatic +18 classification is not a reliable server-provided universal property. Any future heuristic must be clearly labeled, locally evaluated, reversible, and must avoid automatically leaving, blocking, reporting or deleting chats. False positives need an explicit review/unmark path.
+- On-device media classification has not been approved or integrated; do not upload private media to external classifiers. Device performance on low-memory Android hardware must be assessed before considering an on-device model.
+- Overlay workflow run #81 / ID 50577238353 was pending and had no jobs at the last check. No passing result is claimed for this revision.
+- Next integration is blocked on retrieving and reviewing exact pinned-source DialogsActivity, dialog adapter and search result code. No speculative patching.
