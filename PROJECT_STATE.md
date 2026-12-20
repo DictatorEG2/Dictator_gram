@@ -112,3 +112,10 @@
 - Folder actions persist through the existing AES-GCM encrypted local store.
 - Acceptance verifier now checks folder-management methods and EN/AR labels.
 - Awaiting overlay-validation workflow; Java/Gradle compile, APK build, and device testing are still outstanding.
+
+
+## Mature-content protection request — 2026-12-20
+- Added the requested +18 channel/content filtering scope as Dictator Safe Content Guard.
+- Planned: Off/Balanced/Strict modes; encrypted local channel/group blocklist; block/unblock from chat menu; hide blocked peers from ordinary chat lists and search after exact pinned-source integration review; optional local keyword rules with user override.
+- No automatic leave/report/delete actions. No upload of private media to external classifiers. No promise of perfect +18 detection because Telegram has no universal reliable age-rating field for all channels and media.
+- Implementation is not yet committed; exact pinned-source adapter insertion points must be inspected before adding code. Keep this feature on the same feature branch and preserve all existing work.
