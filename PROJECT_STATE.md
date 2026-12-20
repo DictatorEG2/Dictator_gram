@@ -119,3 +119,11 @@
 - Planned: Off/Balanced/Strict modes; encrypted local channel/group blocklist; block/unblock from chat menu; hide blocked peers from ordinary chat lists and search after exact pinned-source integration review; optional local keyword rules with user override.
 - No automatic leave/report/delete actions. No upload of private media to external classifiers. No promise of perfect +18 detection because Telegram has no universal reliable age-rating field for all channels and media.
 - Implementation is not yet committed; exact pinned-source adapter insertion points must be inspected before adding code. Keep this feature on the same feature branch and preserve all existing work.
+
+
+## Safe Content Guard — implementation status 2026-12-20
+- First-stage encrypted manual blocklist implemented in overlay generator: `DictatorSafeContent.java` generated at build time.
+- Chat menu can add current ordinary group/channel to +18 list after confirmation; Settings -> Safe Content Guard lists entries and allows removal.
+- AES-GCM + Android Keystore, account-scoped peer identifiers; no private media upload.
+- Not yet a complete filter: dialog-list/search hiding, open interception, and automatic content/media detection are not implemented. Next step is inspect pinned Telegram list/search adapters and add safe filtering there; do not claim comprehensive detection.
+- Overlay verifier updated. Pending GitHub Actions run. No Java/Gradle compile or APK/device test.
