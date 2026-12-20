@@ -43,3 +43,11 @@
 - Low-resource target includes Infinix Smart 8 / Android 13: bounded memory/cache, lazy loading, pagination (20 + Load More), data saver, no N+1/SELECT *.
 - Keep GPL and third-party license notices.
 - Do not alter release signing configuration or keys.
+
+
+## Latest review checkpoint — in-chat account switching
+- Reviewed the pinned `ChatActivity` and `LaunchActivity` lifecycle at upstream commit `4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7`.
+- Confirmed the official `switchToAccount(account, removeAll)` flow clears/rebuilds the navigation stack when `removeAll=true`; a direct call from an open chat would lose the chat context.
+- Documented a safe two-phase approach in `AUDIT.md`: capture a minimal navigation snapshot, switch only through Telegram's official account lifecycle, resolve the peer under the destination account, then reopen only when access is valid. Do not carry drafts, secret-chat state, reply targets or account-specific access hashes across identities.
+- No switcher code has been added yet because the UI insertion point and tested reopen callback are not established. No Java/Gradle compile or APK/device test was run.
+- Latest documentation commit: `28008f03b11cfd6370baf36af14d021c34c358e8`.
