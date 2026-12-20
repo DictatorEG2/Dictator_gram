@@ -127,3 +127,14 @@
 - AES-GCM + Android Keystore, account-scoped peer identifiers; no private media upload.
 - Not yet a complete filter: dialog-list/search hiding, open interception, and automatic content/media detection are not implemented. Next step is inspect pinned Telegram list/search adapters and add safe filtering there; do not claim comprehensive detection.
 - Overlay verifier updated. Pending GitHub Actions run. No Java/Gradle compile or APK/device test.
+
+## 2026-12-20 — Safe Content Guard implementation checkpoint
+- Current branch head before this documentation update: 13383048db1633f489e927187b5d0654cb523962.
+- Added a first-stage encrypted, account-scoped manual list for groups/channels explicitly marked by the user as +18. It stores only account slot, peer ID, bounded display title and timestamp; AES-GCM key is held in Android Keystore.
+- Added entry points in Settings and the ordinary chat overflow menu, plus remove/unmark flow. No leave, server block, report, or deletion action is performed.
+- Not yet implemented: filtering/hiding marked peers in the dialogs list, global search or message/media views; automatic detection of adult channels or media; Off/Balanced/Strict modes; keyword scanning.
+- Do not describe this as a complete +18 detector. Telegram does not expose a universal trustworthy +18 label for every channel or item. User-marked entries are the only current source of classification.
+- Latest overlay validation run #81 (ID 50577238353, head df7ebd1731ca4e7d01bbbd7b3882d3b6ca0ac389) is still pending with zero jobs reported at the last check. It is not a passing result.
+- The overlay workflow validates Python syntax, restores the pinned source, applies overlays and runs source-token/XML checks. It does not compile Java/Gradle or build an APK.
+- Next safe step: inspect the exact pinned DialogsActivity/adapter/search data flow and integrate a filter only at verified insertion points. If exact source cannot be retrieved/reviewed, do not guess patch anchors or alter dialog behavior.
+- No APK build, main-branch change, release, signing-key change, or notification work.
