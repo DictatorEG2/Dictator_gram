@@ -2232,3 +2232,173 @@ patch_once(
 )
 
 print("Applied Safe Content Guard filtering at DialogsActivity's canonical visible-array boundary.")
+
+
+# Complete Safe Content Guard integration: imports, frozen-list consistency,
+# message/public-post search filtering, and direct ChatActivity entry protection.
+const_dialogs_activity = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java"
+patch_once(
+    const_dialogs_activity,
+    "import org.telegram.ui.Adapters.DialogsSearchAdapter;\n",
+    "import org.telegram.ui.Adapters.DialogsSearchAdapter;\nimport org.telegram.ui.DictatorSafeContent;\n",
+)
+patch_once(
+    const_dialogs_activity,
+    """        if (frozen && frozenDialogsList != null) {
+            return frozenDialogsList;
+        }""",
+    """        if (frozen && frozenDialogsList != null) {
+            return DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, frozenDialogsList);
+        }""",
+)
+
+search_adapter = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java"
+patch_once(
+    search_adapter,
+    """                        for (int a = 0; a < res.messages.size(); a++) {
+                            TLRPC.Message message = res.messages.get(a);
+                            long did = MessageObject.getDialogId(message);
+                            int maxId = MessagesController.getInstance(currentAccount).deletedHistory.get(did);""",
+    """                        for (int a = 0; a < res.messages.size(); a++) {
+                            TLRPC.Message message = res.messages.get(a);
+                            long did = MessageObject.getDialogId(message);
+                            if (DictatorSafeContent.isBlocked(mContext, currentAccount, did)) {
+                                continue;
+                            }
+                            int maxId = MessagesController.getInstance(currentAccount).deletedHistory.get(did);""",
+)
+patch_once(
+    search_adapter,
+    """                        for (int a = 0; a < res.messages.size(); a++) {
+                            TLRPC.Message message = res.messages.get(a);
+                            long did = MessageObject.getDialogId(message);
+                            int maxId = MessagesController.getInstance(currentAccount).deletedHistory.get(did);
+                            if (maxId != 0 && message.id <= maxId) {
+                                continue;
+                            }
+                            searchForumResultMessages.add(messageObjects.get(a));""",
+    """                        for (int a = 0; a < res.messages.size(); a++) {
+                            TLRPC.Message message = res.messages.get(a);
+                            long did = MessageObject.getDialogId(message);
+                            if (DictatorSafeContent.isBlocked(mContext, currentAccount, did)) {
+                                continue;
+                            }
+                            int maxId = MessagesController.getInstance(currentAccount).deletedHistory.get(did);
+                            if (maxId != 0 && message.id <= maxId) {
+                                continue;
+                            }
+                            searchForumResultMessages.add(messageObjects.get(a));""",
+)
+patch_once(
+    search_adapter,
+    """                            for (int i = 0; i < msgs.messages.size(); ++i) {
+                                TLRPC.Message msg = msgs.messages.get(i);
+                                publicPosts.add(new MessageObject(currentAccount, msg, false, true));
+                            }""",
+    """                            for (int i = 0; i < msgs.messages.size(); ++i) {
+                                TLRPC.Message msg = msgs.messages.get(i);
+                                if (DictatorSafeContent.isBlocked(mContext, currentAccount, MessageObject.getDialogId(msg))) {
+                                    continue;
+                                }
+                                publicPosts.add(new MessageObject(currentAccount, msg, false, true));
+                            }""",
+)
+
+safe_chat = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
+patch_once(
+    safe_chat,
+    "import org.telegram.ui.Components.blur3.capture.IBlur3Capture;\n",
+    "import org.telegram.ui.Components.blur3.capture.IBlur3Capture;\nimport org.telegram.ui.DictatorSafeContent;\n",
+)
+patch_once(
+    safe_chat,
+    """        final long chatId = arguments.getLong("chat_id", 0);
+        final long userId = arguments.getLong("user_id", 0);""",
+    """        final long chatId = arguments.getLong("chat_id", 0);
+        final long userId = arguments.getLong("user_id", 0);
+        if (chatId != 0 && DictatorSafeContent.isBlocked(
+                ApplicationLoader.applicationContext, currentAccount, -chatId)) {
+            Toast.makeText(ApplicationLoader.applicationContext,
+                    R.string.DictatorSafeContentBlockedOpen, Toast.LENGTH_SHORT).show();
+            return false;
+        }""",
+)
+patch_once(
+    safe_chat,
+    """                    DictatorSafeContent.confirmBlockChat(
+                            getParentActivity(), currentAccount, currentChat.id, currentChat.title
+                    );""",
+    """                    DictatorSafeContent.confirmBlockChat(
+                            getParentActivity(), currentAccount, currentChat.id, currentChat.title,
+                            () -> finishFragment()
+                    );""",
+)
+
+# Marking a chat closes its current view after the encrypted write succeeds.
+patch_once(
+    safe_class,
+    """    public static void confirmBlockChat(Context context, int account, long chatId, String title) {
+        if (context == null || chatId == 0) return;
+        new AlertDialog.Builder(context)
+                .setTitle(s(R.string.DictatorSafeContentTitle))
+                .setMessage(s(R.string.DictatorSafeContentConfirm) + "\\n\\n" + (title == null ? "" : title))
+                .setPositiveButton(s(R.string.DictatorSafeContentMark), (dialog, which) -> add(context, account, chatId, title))
+                .setNegativeButton(s(R.string.DictatorSafeContentCancel), null)
+                .show();
+    }
+
+    private static void add(Context context, int account, long chatId, String title) {""",
+    """    public static void confirmBlockChat(Context context, int account, long chatId, String title, Runnable onBlocked) {
+        if (context == null || chatId == 0) return;
+        new AlertDialog.Builder(context)
+                .setTitle(s(R.string.DictatorSafeContentTitle))
+                .setMessage(s(R.string.DictatorSafeContentConfirm) + "\\n\\n" + (title == null ? "" : title))
+                .setPositiveButton(s(R.string.DictatorSafeContentMark), (dialog, which) -> {
+                    if (add(context, account, chatId, title) && onBlocked != null) onBlocked.run();
+                })
+                .setNegativeButton(s(R.string.DictatorSafeContentCancel), null)
+                .show();
+    }
+
+    private static boolean add(Context context, int account, long chatId, String title) {""",
+)
+patch_once(
+    safe_class,
+    """                    Toast.makeText(context, R.string.DictatorSafeContentExists, Toast.LENGTH_SHORT).show();
+                    return;
+                }""",
+    """                    Toast.makeText(context, R.string.DictatorSafeContentExists, Toast.LENGTH_SHORT).show();
+                    return false;
+                }""",
+)
+patch_once(
+    safe_class,
+    """            Toast.makeText(context, R.string.DictatorSafeContentAdded, Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(context, R.string.DictatorSafeContentFailed, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    public static void show(Context context) {""",
+    """            Toast.makeText(context, R.string.DictatorSafeContentAdded, Toast.LENGTH_SHORT).show();
+            return true;
+        } catch (Exception e) {
+            Toast.makeText(context, R.string.DictatorSafeContentFailed, Toast.LENGTH_LONG).show();
+            return false;
+        }
+    }
+
+    public static void show(Context context) {""",
+)
+
+for rel, blocked_open in [
+    ("TMessagesProj/src/main/res/values/strings.xml", "This chat is marked as mature and hidden by Safe Content Guard"),
+    ("TMessagesProj/src/main/res/values-ar/strings.xml", "هذه المحادثة مصنفة +18 ومخفية بواسطة فلتر المحتوى"),
+]:
+    patch_once(
+        ROOT / rel,
+        "</resources>",
+        f'    <string name="DictatorSafeContentBlockedOpen">{blocked_open}</string>\n</resources>',
+    )
+
+print("Completed Safe Content Guard hooks for frozen lists, message/public-post search, direct chat opens and close-after-mark.")
