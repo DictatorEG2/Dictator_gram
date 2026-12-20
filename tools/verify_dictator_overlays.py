@@ -157,3 +157,21 @@ require(
 )
 
 print("Safe Content Guard acceptance checks passed: encrypted account-scoped manual mature-content list and EN/AR strings; no automatic classification or dialog-feed hiding is claimed.")
+
+
+require(
+    "TMessagesProj/src/main/java/org/telegram/ui/DictatorSafeContent.java",
+    ("BLOCKED_CACHE", "blockedIds(Context context, int account)", "isBlocked(Context context",
+     "filterDialogs(Context context", "AES/GCM/NoPadding", "AndroidKeyStore"),
+)
+require(
+    "TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java",
+    ("DictatorSafeContent.filterDialogs(mContext, currentAccount, array)",
+     "dialogsType == DialogsActivity.DIALOGS_TYPE_DEFAULT"),
+)
+require(
+    "TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java",
+    ("DictatorSafeContent.isBlocked", "mContext, currentAccount"),
+)
+
+print("Safe Content Guard filtering checks passed: explicitly marked peers are hidden from ordinary dialog lists/folders and peer search; unreadable encrypted state fails open.")
