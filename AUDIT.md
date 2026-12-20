@@ -225,3 +225,12 @@ A repository-wide code search at the pinned revision found additional arrays and
 - Found and corrected a compile-time Java error in the overlay: `LaunchActivity.presentFragment(BaseFragment)` returns `void`, so it cannot be negated in an `if`. The overlay now uses the verified boolean overload `presentFragment(destinationChat, false, false)`, and the acceptance verifier requires that exact overload.
 - The source check also confirmed `ChatActivity` imports `org.telegram.ui.Components.*` and `org.telegram.ui.ActionBar.AlertDialog`, covering the added symbols.
 - This is source-signature verification only. The generator has not yet been applied against a fresh checkout in a completed GitHub Actions run; no Java/Gradle compilation, APK, emulator, or device test has been performed. The account-switcher remains unaccepted/unshipped until those checks pass.
+
+
+## 18. Workspace link management extension
+- Extended the generated encrypted local Workspace so selecting a saved link opens a small action sheet with Open, Edit, and Delete.
+- Edit revalidates the URL (HTTP/HTTPS only, host required, no embedded user-info, 2048-character cap), updates title/tags, and persists the complete list through the existing AES-GCM encrypted store.
+- Delete requires a confirmation dialog before removing the selected record and persisting the encrypted list.
+- Added English and Arabic strings and expanded the overlay verifier to require the new actions and methods.
+- No Telegram chat access, background sync, external service, or notifications were added.
+- This is committed generator code only; the latest overlay workflow is pending, and Java/Gradle compilation, APK, emulator, and device tests have not yet been run.
