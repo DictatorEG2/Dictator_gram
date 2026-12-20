@@ -271,3 +271,14 @@ A repository-wide code search at the pinned revision found additional arrays and
 - Empty folder names are rejected during rename. Existing links without a folder remain compatible.
 - Added EN/AR strings and acceptance checks for rename/remove behavior.
 - Java/Gradle compilation and Android runtime/device testing remain pending.
+
+
+## Mature-content protection / +18 channel filtering — scope added 2026-12-20
+- User requested filtering +18 channels and similar content.
+- Planned feature name: Dictator Safe Content Guard, with Off / Balanced / Strict modes and an optional PIN-protected settings lock as a later security enhancement.
+- First implementation should be local-first and privacy-preserving: manually block a channel/group from its chat menu; maintain an encrypted local blocklist of peer IDs; allow explicit unblock/manage actions; hide blocked peers from normal chat lists and search where source integration is verified; preserve the ability to reach the block manager.
+- Add local text/name keyword rules for obvious mature-content signals, with a review/override action to reduce false positives. Do not automatically classify all channels as +18 based only on their names or descriptions.
+- Provide a report/review state for uncertain matches; do not silently delete, leave, report, or alter Telegram subscriptions.
+- Important limitation: Telegram does not expose a universal trustworthy +18 label for every channel. No local keyword system can guarantee detection of every adult channel or image/video. Do not claim complete detection. Image/video classification must not upload private media to third-party AI services; any future on-device classifier requires separate feasibility/performance/privacy review.
+- Respect Telegram server/API permissions. No scraping, external OSINT, or third-party channel database harvesting.
+- This entry records approved scope only. No filtering code has been added yet. The pinned-source insertion points for the dialog list/search adapters must be inspected and verified before implementation; no unsafe guessed patch.
