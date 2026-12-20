@@ -72,7 +72,7 @@ for rel in (
         "DictatorStatsTopPacks", "DictatorStatsTopReactions", "DictatorStatsStickerId",
         "DictatorStatsNoData", "DictatorStatsReset", "DictatorStatsResetConfirm",
         "DictatorStatsResetDone", "DictatorStatsResetFailed", "DictatorStatsClose",
-        "DictatorWorkspaceTitle", "DictatorWorkspaceSummary", "DictatorWorkspaceAddLink",
+        "DictatorWorkspaceTitle", "DictatorWorkspaceSummary", "DictatorWorkspaceAddLink", "DictatorWorkspaceDeleteConfirm", "DictatorWorkspaceDelete", "DictatorWorkspaceEdit", "DictatorWorkspaceOpen",
         "DictatorWorkspaceBrowse", "DictatorWorkspaceLinkTitle", "DictatorWorkspaceTags",
         "DictatorWorkspaceSave", "DictatorWorkspaceCancel", "DictatorWorkspaceSaved",
         "DictatorWorkspaceInvalidOrSaveFailed", "DictatorWorkspaceEmpty", "DictatorWorkspaceReadFailed",
@@ -105,7 +105,9 @@ require(
 require(
     "TMessagesProj/src/main/java/org/telegram/ui/DictatorWorkspace.java",
     ("AES/GCM/NoPadding", "AndroidKeyStore", "encrypted_links_v1",
-     "DictatorWorkspaceAddLink", "DictatorWorkspaceBrowse", "getUserInfo()",
+     "DictatorWorkspaceAddLink", "DictatorWorkspaceBrowse", "showLinkActions",
+     "editLink(Context context", "deleteLink(Context context", "links.remove(index)",
+     "DictatorWorkspaceDeleteConfirm", "getUserInfo()",
      '"https".equalsIgnoreCase(scheme)', '"http".equalsIgnoreCase(scheme)',
      "parsed.getHost() == null", "links.put(item)", "Intent.ACTION_VIEW"),
 )
