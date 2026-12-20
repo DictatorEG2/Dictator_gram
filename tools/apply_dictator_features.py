@@ -2072,31 +2072,6 @@ patch_once(
     "            int account = entries.getJSONObject(index).optInt(\"account\", -1);\n            JSONArray next = new JSONArray();\n            for (int i = 0; i < entries.length(); i++) if (i != index) next.put(entries.get(i));\n            write(context, next);\n            synchronized (DictatorSafeContent.class) { BLOCKED_CACHE.remove(account); }",
 )
 
-dialogs_adapter = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java"
-patch_once(
-    dialogs_adapter,
-    "import org.telegram.ui.DialogsActivity;\n",
-    "import org.telegram.ui.DialogsActivity;\nimport org.telegram.ui.DictatorSafeContent;\n",
-)
-patch_once(
-    dialogs_adapter,
-    """            if (array == null) {
-                array = new ArrayList<>();
-            }
-        }
-
-        dialogsCount = array.size();""",
-    """            if (array == null) {
-                array = new ArrayList<>();
-            }
-            if (dialogsType == DialogsActivity.DIALOGS_TYPE_DEFAULT || dialogsType == 7 || dialogsType == 8) {
-                array = DictatorSafeContent.filterDialogs(mContext, currentAccount, array);
-            }
-        }
-
-        dialogsCount = array.size();""",
-)
-
 search_adapter = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java"
 patch_once(
     search_adapter,
