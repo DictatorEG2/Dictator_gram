@@ -80,6 +80,10 @@ for rel in (
         "DictatorWorkspaceSave", "DictatorWorkspaceCancel", "DictatorWorkspaceSaved",
         "DictatorWorkspaceInvalidOrSaveFailed", "DictatorWorkspaceEmpty", "DictatorWorkspaceReadFailed",
         "DictatorSwitchAccountInChat", "DictatorSwitchAccountUnavailable",
+    "DictatorSafeContentTitle", "DictatorSafeContentSummary", "DictatorSafeContentMark",
+    "DictatorSafeContentConfirm", "DictatorSafeContentAdded", "DictatorSafeContentExists",
+    "DictatorSafeContentEmpty", "DictatorSafeContentRemove", "DictatorSafeContentRemoveConfirm",
+    "DictatorSafeContentRemoved", "DictatorSafeContentFailed", "DictatorSafeContentCancel",
     ):
         if name not in names:
             raise SystemExit(f"Missing localized string {name} in {rel}")
@@ -135,3 +139,21 @@ require(
 )
 
 print("Overlay acceptance checks passed: encrypted local vault and Workspace links, isolated AI, Saved Messages loaded-page actions, private-chat reaction filter, local usage statistics, settings hooks, and EN/AR XML.")
+
+require(
+    "TMessagesProj/src/main/java/org/telegram/ui/DictatorSafeContent.java",
+    ("AES/GCM/NoPadding", "AndroidKeyStore", "encrypted_blocklist_v1",
+     "confirmBlockChat", "add(Context context", "chat_id", "added_at",
+     "remove(Context context", "DictatorSafeContentRemoveConfirm"),
+)
+require(
+    "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+    ("dictator_mark_mature", "DictatorSafeContent.confirmBlockChat",
+     "DictatorSafeContentMark", "currentChat.title"),
+)
+require(
+    "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
+    ("9010", "DictatorSafeContent.show"),
+)
+
+print("Safe Content Guard acceptance checks passed: encrypted account-scoped manual mature-content list and EN/AR strings; no automatic classification or dialog-feed hiding is claimed.")
