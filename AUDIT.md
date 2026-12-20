@@ -321,3 +321,13 @@ A repository-wide code search at the pinned revision found additional arrays and
 - DialogsSearchAdapter filters chat peers through its shared peer predicate; local search results, recent peers and SearchAdapterHelper peer results that use that predicate are excluded.
 - Redundant filtering in DialogsAdapter was removed. The acceptance verifier now checks the canonical DialogsActivity hook and search adapter hook.
 - Run #90 / ID 50577569080 is pending; prior runs cancelled by newer commits are not validation passes.
+
+## 13. Safe Content Guard — search and direct-open coverage
+- Added filtering for frozen dialogs snapshots, preserving the same hidden-peer rule during UI transitions.
+- Added filtering of message-search results, in-forum message-search results and public-post results based on the source dialog ID.
+- Added a guard in ChatActivity.onFragmentCreate so direct links cannot open a peer that the current Telegram account has manually marked +18. A localized notice is shown instead.
+- The mark action closes the current chat after the encrypted write succeeds, preventing continued viewing in the already-open screen.
+- English/Arabic strings added for the blocked-open notice; the overlay generator imports Toast and TLRPC explicitly.
+- Run #96 failed only at the verifier's overly strict one-line substring check; the actual search filter call was line-wrapped. The verifier was corrected in commit 2059214d064951ec43af702ecd42decd8e2f8c00. Run #97 was in progress at the source-restore stage; do not claim it passed until completion.
+- No Java/Gradle compilation, APK build, or physical-device test has been run.
+- Remaining scope boundary: no automatic detection of adult content; no media/image/video/audio classifier; no blanket moderation or server-side leave/block/report; direct opening and the listed search surfaces are the protected areas.
