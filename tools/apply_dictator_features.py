@@ -1341,12 +1341,16 @@ public final class DictatorWorkspace {
         EditText tags = new EditText(context);
         tags.setSingleLine(true);
         tags.setHint(R.string.DictatorWorkspaceTags);
+        EditText folder = new EditText(context);
+        folder.setSingleLine(true);
+        folder.setHint(R.string.DictatorWorkspaceFolder);
         LinearLayout form = new LinearLayout(context);
         form.setOrientation(LinearLayout.VERTICAL);
         form.setPadding(pad, pad, pad, 0);
         form.addView(title, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         form.addView(url, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         form.addView(tags, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        form.addView(folder, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(context).setTitle(R.string.DictatorWorkspaceAddLink).setView(form)
             .setPositiveButton(R.string.DictatorWorkspaceSave, (d, w) -> {
                 String raw = url.getText().toString().trim();
@@ -1361,6 +1365,7 @@ public final class DictatorWorkspace {
                     item.put("title", title.getText().toString().trim().isEmpty() ? parsed.getHost() : title.getText().toString().trim());
                     item.put("url", parsed.toString());
                     item.put("tags", tags.getText().toString().trim());
+                    item.put("folder", folder.getText().toString().trim());
                     item.put("saved_at", System.currentTimeMillis());
                     links.put(item);
                     write(context, links);
@@ -1393,11 +1398,15 @@ public final class DictatorWorkspace {
                 String title = item.optString("title", "Link");
                 String url = item.optString("url", "");
                 String tags = item.optString("tags", "");
+                String folder = item.optString("folder", "");
                 if (!needle.isEmpty() && !title.toLowerCase(java.util.Locale.ROOT).contains(needle)
                     && !url.toLowerCase(java.util.Locale.ROOT).contains(needle)
-                    && !tags.toLowerCase(java.util.Locale.ROOT).contains(needle)) continue;
+                    && !tags.toLowerCase(java.util.Locale.ROOT).contains(needle)
+                    && !folder.toLowerCase(java.util.Locale.ROOT).contains(needle)) continue;
                 indices.add(i);
-                labels.add(tags.isEmpty() ? title : title + "  ·  " + tags);
+                String details = (folder.isEmpty() ? "" : folder + "  /  ")
+                    + (tags.isEmpty() ? "" : tags);
+                labels.add(details.isEmpty() ? title : title + "  ·  " + details);
             }
             if (indices.isEmpty()) {
                 Toast.makeText(context, R.string.DictatorWorkspaceEmpty, Toast.LENGTH_SHORT).show();
@@ -1442,12 +1451,17 @@ public final class DictatorWorkspace {
             tags.setSingleLine(true);
             tags.setText(item.optString("tags", ""));
             tags.setHint(R.string.DictatorWorkspaceTags);
+            EditText folder = new EditText(context);
+            folder.setSingleLine(true);
+            folder.setText(item.optString("folder", ""));
+            folder.setHint(R.string.DictatorWorkspaceFolder);
             LinearLayout form = new LinearLayout(context);
             form.setOrientation(LinearLayout.VERTICAL);
             form.setPadding(pad, pad, pad, 0);
             form.addView(title);
             form.addView(url);
             form.addView(tags);
+            form.addView(folder);
             new AlertDialog.Builder(context).setTitle(R.string.DictatorWorkspaceEdit).setView(form)
                 .setPositiveButton(R.string.DictatorWorkspaceSave, (d, w) -> {
                     try {
@@ -1460,6 +1474,7 @@ public final class DictatorWorkspace {
                         item.put("title", nextTitle.isEmpty() ? parsed.getHost() : nextTitle);
                         item.put("url", parsed.toString());
                         item.put("tags", tags.getText().toString().trim());
+                        item.put("folder", folder.getText().toString().trim());
                         write(context, links);
                         Toast.makeText(context, R.string.DictatorWorkspaceSaved, Toast.LENGTH_SHORT).show();
                     } catch (Exception e) {
@@ -1522,6 +1537,7 @@ for rel, title, summary, add, browse, link_title, tags, save, cancel, saved, inv
     <string name="DictatorWorkspaceBrowse">{browse}</string>
     <string name="DictatorWorkspaceLinkTitle">{link_title}</string>
     <string name="DictatorWorkspaceTags">{tags}</string>
+    <string name="DictatorWorkspaceFolder">{"Folder (optional)" if rel.endswith("values/strings.xml") else "المجلد (اختياري)"}</string>
     <string name="DictatorWorkspaceSave">{save}</string>
     <string name="DictatorWorkspaceCancel">{cancel}</string>
     <string name="DictatorWorkspaceSaved">{saved}</string>
