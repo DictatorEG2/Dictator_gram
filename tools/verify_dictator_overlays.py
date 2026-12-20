@@ -166,11 +166,6 @@ require(
      "AES/GCM/NoPadding", "AndroidKeyStore"),
 )
 require(
-    "TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java",
-    ("DictatorSafeContent.filterDialogs(mContext, currentAccount, array)",
-     "dialogsType == DialogsActivity.DIALOGS_TYPE_DEFAULT"),
-)
-require(
     "TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java",
     ("DictatorSafeContent.isBlocked", "mContext, currentAccount"),
 )
