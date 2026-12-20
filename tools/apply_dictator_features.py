@@ -2220,3 +2220,40 @@ patch_once(
 )
 
 print("Bound Safe Content Guard entries and cache to the signed-in Telegram user, preventing account-slot reuse leakage.")
+
+
+# Apply the hide rule at DialogsActivity's canonical UI-array boundary as well,
+# so adapter positions, drag/swipe actions, frozen snapshots and row lookup stay aligned.
+const_dialogs_activity = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java"
+patch_once(
+    const_dialogs_activity,
+    """            if (folderId == 0 && isAllChatsUnreadOnlyList()) {
+                return messagesController.dialogsUnreadOnly;
+            }
+            return messagesController.getDialogs(folderId);""",
+    """            if (folderId == 0 && isAllChatsUnreadOnlyList()) {
+                return DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, messagesController.dialogsUnreadOnly);
+            }
+            return DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, messagesController.getDialogs(folderId));""",
+)
+patch_once(
+    const_dialogs_activity,
+    """            if (dialogFilter == null) {
+                return messagesController.getDialogs(folderId);
+            } else {
+                if (initialDialogsType == DIALOGS_TYPE_FORWARD) {
+                    return dialogFilter.dialogsForward;
+                }
+                return dialogFilter.dialogs;
+            }""",
+    """            if (dialogFilter == null) {
+                return DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, messagesController.getDialogs(folderId));
+            } else {
+                if (initialDialogsType == DIALOGS_TYPE_FORWARD) {
+                    return DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, dialogFilter.dialogsForward);
+                }
+                return DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, dialogFilter.dialogs);
+            }""",
+)
+
+print("Applied Safe Content Guard filtering at DialogsActivity's canonical visible-array boundary.")
