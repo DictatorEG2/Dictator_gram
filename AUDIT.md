@@ -314,3 +314,10 @@ A repository-wide code search at the pinned revision found additional arrays and
 - Cache keys include both slot and user ID; settings omit stale entries whose stored user ID no longer matches the identity currently occupying that slot.
 - The implementation remains local-only and reversible. No Telegram server action is performed.
 - Latest workflow run #85 / ID 50577486328 is pending at the time of this audit update. Earlier runs cancelled by newer commits are not validation passes.
+
+## 12. Safe Content Guard — canonical visible-list boundary
+- Filtering is applied in DialogsActivity.getDialogsArray(), not by mutating MessagesController's canonical dialog collections. The default list (including unread-only data) and custom folder tabs 7/8 receive a filtered copy.
+- This boundary is shared by the adapter and UI operations that resolve row positions, reducing the risk of hiding one row while a swipe/drag action still targets another unfiltered index.
+- DialogsSearchAdapter filters chat peers through its shared peer predicate; local search results, recent peers and SearchAdapterHelper peer results that use that predicate are excluded.
+- Redundant filtering in DialogsAdapter was removed. The acceptance verifier now checks the canonical DialogsActivity hook and search adapter hook.
+- Run #90 / ID 50577569080 is pending; prior runs cancelled by newer commits are not validation passes.
