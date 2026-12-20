@@ -67,3 +67,9 @@
 - Updated the overlay acceptance verifier to enforce this exact signature.
 - Upstream source signatures checked for the account picker, active-account count, fragment account setter, lazy menu item, and account-switch lifecycle.
 - Status remains: source-reviewed and overlay-generator code committed; no successful latest overlay workflow, Java/Gradle compile, APK build, emulator run, or physical-device test yet.
+
+
+## Latest Workspace extension
+- Added Open/Edit/Delete actions for encrypted local saved links. Edit validates and updates title, URL, and tags; Delete asks for confirmation.
+- EN/AR resource keys and overlay acceptance checks updated.
+- Awaiting latest overlay workflow result. No Java compile, APK, emulator, or device test has been completed.
