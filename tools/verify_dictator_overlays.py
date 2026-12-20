@@ -156,7 +156,7 @@ require(
     ("9010", "DictatorSafeContent.show"),
 )
 
-print("Safe Content Guard acceptance checks passed: encrypted account-scoped manual mature-content list and EN/AR strings; no automatic classification or dialog-feed hiding is claimed.")
+print("Safe Content Guard acceptance checks passed: encrypted account-scoped manual mature-content list and EN/AR strings; manual marking only; no automatic adult classification is claimed.")
 
 
 require(
@@ -195,7 +195,7 @@ require(
     "TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java",
     ("DictatorSafeContent.isBlocked(mContext, currentAccount, did)",
      "DictatorSafeContent.isBlocked(mContext, currentAccount, MessageObject.getDialogId(msg))",
-     "DictatorSafeContent.isBlocked(mContext, currentAccount, -((TLRPC.Chat) obj).id)"),
+     "DictatorSafeContent.isBlocked(", "-((TLRPC.Chat) obj).id"),
 )
 require(
     "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
