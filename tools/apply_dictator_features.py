@@ -1320,12 +1320,14 @@ public final class DictatorWorkspace {
         if (context == null) return;
         String[] items = { context.getString(R.string.DictatorWorkspaceAddLink),
             context.getString(R.string.DictatorWorkspaceSearch),
-            context.getString(R.string.DictatorWorkspaceBrowse) };
+            context.getString(R.string.DictatorWorkspaceBrowse),
+            context.getString(R.string.DictatorWorkspaceFolders) };
         new AlertDialog.Builder(context).setTitle(R.string.DictatorWorkspaceTitle)
             .setItems(items, (dialog, which) -> {
                 if (which == 0) addLink(context);
                 else if (which == 1) searchLinks(context);
-                else browse(context, null);
+                else if (which == 2) browse(context, null);
+                else browseFolders(context);
             }).setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
     }
 
@@ -1387,7 +1389,38 @@ public final class DictatorWorkspace {
             .setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
     }
 
+    private static void browseFolders(Context context) {
+        try {
+            JSONArray links = read(context);
+            ArrayList<String> folders = new ArrayList<>();
+            folders.add("");
+            for (int i = 0; i < links.length(); i++) {
+                String folder = links.getJSONObject(i).optString("folder", "").trim();
+                if (!folder.isEmpty() && !folders.contains(folder)) folders.add(folder);
+            }
+            if (folders.size() == 1 && links.length() == 0) {
+                Toast.makeText(context, R.string.DictatorWorkspaceEmpty, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            String[] labels = new String[folders.size()];
+            for (int i = 0; i < folders.size(); i++) {
+                labels[i] = folders.get(i).isEmpty()
+                    ? context.getString(R.string.DictatorWorkspaceUnfiled)
+                    : folders.get(i);
+            }
+            new AlertDialog.Builder(context).setTitle(R.string.DictatorWorkspaceFolders)
+                .setItems(labels, (d, which) -> browse(context, null, folders.get(which)))
+                .setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
+        } catch (Exception e) {
+            Toast.makeText(context, R.string.DictatorWorkspaceReadFailed, Toast.LENGTH_LONG).show();
+        }
+    }
+
     private static void browse(Context context, String query) {
+        browse(context, query, null);
+    }
+
+    private static void browse(Context context, String query, String folderFilter) {
         try {
             JSONArray links = read(context);
             ArrayList<Integer> indices = new ArrayList<>();
@@ -1399,6 +1432,7 @@ public final class DictatorWorkspace {
                 String url = item.optString("url", "");
                 String tags = item.optString("tags", "");
                 String folder = item.optString("folder", "");
+                if (folderFilter != null && !folderFilter.equals(folder.trim())) continue;
                 if (!needle.isEmpty() && !title.toLowerCase(java.util.Locale.ROOT).contains(needle)
                     && !url.toLowerCase(java.util.Locale.ROOT).contains(needle)
                     && !tags.toLowerCase(java.util.Locale.ROOT).contains(needle)
@@ -1538,6 +1572,8 @@ for rel, title, summary, add, browse, link_title, tags, save, cancel, saved, inv
     <string name="DictatorWorkspaceLinkTitle">{link_title}</string>
     <string name="DictatorWorkspaceTags">{tags}</string>
     <string name="DictatorWorkspaceFolder">{"Folder (optional)" if rel.endswith("values/strings.xml") else "المجلد (اختياري)"}</string>
+    <string name="DictatorWorkspaceFolders">{"Browse folders" if rel.endswith("values/strings.xml") else "تصفح المجلدات"}</string>
+    <string name="DictatorWorkspaceUnfiled">{"Unfiled" if rel.endswith("values/strings.xml") else "بدون مجلد"}</string>
     <string name="DictatorWorkspaceSave">{save}</string>
     <string name="DictatorWorkspaceCancel">{cancel}</string>
     <string name="DictatorWorkspaceSaved">{saved}</string>
