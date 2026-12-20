@@ -37,7 +37,7 @@ saved_messages = require(
      "getMessageContent(message, previousUid, false)", "message.messageOwner.noforwards",
      "dictator_switch_account", "DictatorSwitchAccountInChat",
      "AlertsCreator.createAccountSelectDialog", "switchToAccount(account, true)",
-     "destinationChat.setCurrentAccount(account)", "launchActivity.presentFragment(destinationChat)"),
+     "destinationChat.setCurrentAccount(account)", "launchActivity.presentFragment(destinationChat, false, false)"),
 )
 settings = require(
     "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
