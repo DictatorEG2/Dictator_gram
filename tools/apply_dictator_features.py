@@ -1386,11 +1386,84 @@ public final class DictatorWorkspace {
                 return;
             }
             new AlertDialog.Builder(context).setTitle(R.string.DictatorWorkspaceBrowse)
-                .setItems(labels.toArray(new String[0]), (d, which) -> openLink(context, links, indices.get(which)))
+                .setItems(labels.toArray(new String[0]), (d, which) -> showLinkActions(context, links, indices.get(which)))
                 .setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
         } catch (Exception e) {
             Toast.makeText(context, R.string.DictatorWorkspaceReadFailed, Toast.LENGTH_LONG).show();
         }
+    }
+
+    private static void showLinkActions(Context context, JSONArray links, int index) {
+        String[] actions = {
+            context.getString(R.string.DictatorWorkspaceOpen),
+            context.getString(R.string.DictatorWorkspaceEdit),
+            context.getString(R.string.DictatorWorkspaceDelete)
+        };
+        new AlertDialog.Builder(context).setTitle(R.string.DictatorWorkspaceBrowse)
+            .setItems(actions, (dialog, which) -> {
+                if (which == 0) openLink(context, links, index);
+                else if (which == 1) editLink(context, links, index);
+                else deleteLink(context, links, index);
+            }).setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
+    }
+
+    private static void editLink(Context context, JSONArray links, int index) {
+        try {
+            JSONObject item = links.getJSONObject(index);
+            int pad = (int) (18 * context.getResources().getDisplayMetrics().density);
+            EditText title = new EditText(context);
+            title.setSingleLine(true);
+            title.setText(item.optString("title", ""));
+            title.setHint(R.string.DictatorWorkspaceLinkTitle);
+            EditText url = new EditText(context);
+            url.setSingleLine(true);
+            url.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+            url.setText(item.optString("url", ""));
+            EditText tags = new EditText(context);
+            tags.setSingleLine(true);
+            tags.setText(item.optString("tags", ""));
+            tags.setHint(R.string.DictatorWorkspaceTags);
+            LinearLayout form = new LinearLayout(context);
+            form.setOrientation(LinearLayout.VERTICAL);
+            form.setPadding(pad, pad, pad, 0);
+            form.addView(title);
+            form.addView(url);
+            form.addView(tags);
+            new AlertDialog.Builder(context).setTitle(R.string.DictatorWorkspaceEdit).setView(form)
+                .setPositiveButton(R.string.DictatorWorkspaceSave, (d, w) -> {
+                    try {
+                        Uri parsed = Uri.parse(url.getText().toString().trim());
+                        String scheme = parsed.getScheme();
+                        if (url.length() > 2048 || parsed.getHost() == null
+                            || !("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme))
+                            || parsed.getUserInfo() != null) throw new IllegalArgumentException("Invalid URL");
+                        String nextTitle = title.getText().toString().trim();
+                        item.put("title", nextTitle.isEmpty() ? parsed.getHost() : nextTitle);
+                        item.put("url", parsed.toString());
+                        item.put("tags", tags.getText().toString().trim());
+                        write(context, links);
+                        Toast.makeText(context, R.string.DictatorWorkspaceSaved, Toast.LENGTH_SHORT).show();
+                    } catch (Exception e) {
+                        Toast.makeText(context, R.string.DictatorWorkspaceInvalidOrSaveFailed, Toast.LENGTH_LONG).show();
+                    }
+                }).setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
+        } catch (Exception e) {
+            Toast.makeText(context, R.string.DictatorWorkspaceReadFailed, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private static void deleteLink(Context context, JSONArray links, int index) {
+        new AlertDialog.Builder(context).setTitle(R.string.DictatorWorkspaceDelete)
+            .setMessage(R.string.DictatorWorkspaceDeleteConfirm)
+            .setPositiveButton(R.string.DictatorWorkspaceDelete, (d, w) -> {
+                try {
+                    links.remove(index);
+                    write(context, links);
+                    Toast.makeText(context, R.string.DictatorWorkspaceSaved, Toast.LENGTH_SHORT).show();
+                } catch (Exception e) {
+                    Toast.makeText(context, R.string.DictatorWorkspaceInvalidOrSaveFailed, Toast.LENGTH_LONG).show();
+                }
+            }).setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
     }
 
     private static void openLink(Context context, JSONArray links, int index) {
@@ -1408,15 +1481,17 @@ public final class DictatorWorkspace {
 }
 ''', encoding="utf-8")
 
-for rel, title, summary, add, browse, link_title, tags, save, cancel, saved, invalid, empty, read_failed in [
+for rel, title, summary, add, browse, link_title, tags, save, cancel, saved, invalid, empty, read_failed, open_label, edit_label, delete_label, delete_confirm in [
     ("TMessagesProj/src/main/res/values/strings.xml",
      "Dictator Workspace", "Encrypted local links and research references",
      "Save a link", "Browse saved links", "Title (optional)", "Tags (optional)", "Save", "Cancel",
-     "Link saved locally", "Invalid link or could not save", "No saved links yet", "Could not open local workspace"),
+     "Link saved locally", "Invalid link or could not save", "No saved links yet", "Could not open local workspace",
+     "Open", "Edit", "Delete", "Delete this saved link?"),
     ("TMessagesProj/src/main/res/values-ar/strings.xml",
      "مساحة عمل Dictator", "روابط ومراجع محفوظة محليًا بتشفير",
      "حفظ رابط", "تصفح الروابط المحفوظة", "العنوان (اختياري)", "الوسوم (اختياري)", "حفظ", "إلغاء",
-     "تم حفظ الرابط محليًا", "الرابط غير صالح أو تعذر الحفظ", "لا توجد روابط محفوظة بعد", "تعذر فتح مساحة العمل المحلية"),
+     "تم حفظ الرابط محليًا", "الرابط غير صالح أو تعذر الحفظ", "لا توجد روابط محفوظة بعد", "تعذر فتح مساحة العمل المحلية",
+     "فتح", "تعديل", "حذف", "هل تريد حذف الرابط المحفوظ؟"),
 ]:
     patch_once(
         ROOT / rel,
@@ -1433,6 +1508,10 @@ for rel, title, summary, add, browse, link_title, tags, save, cancel, saved, inv
     <string name="DictatorWorkspaceInvalidOrSaveFailed">{invalid}</string>
     <string name="DictatorWorkspaceEmpty">{empty}</string>
     <string name="DictatorWorkspaceReadFailed">{read_failed}</string>
+    <string name="DictatorWorkspaceOpen">{open_label}</string>
+    <string name="DictatorWorkspaceEdit">{edit_label}</string>
+    <string name="DictatorWorkspaceDelete">{delete_label}</string>
+    <string name="DictatorWorkspaceDeleteConfirm">{delete_confirm}</string>
 </resources>""",
     )
 
