@@ -60,3 +60,10 @@
 - Overlay generator and acceptance verifier include the feature and EN/AR strings. Patch anchors were checked against the exact pinned source and each occurred once.
 - Status: overlay code added, but not Java/Gradle compiled, APK-built, emulator-tested or device-tested. No Actions run was returned for the latest commits, so automated overlay application is still pending.
 - Latest implementation commit before this state update: `bdafc04bb688fa5a0dd66ed072b3d9739ed2bd42`.
+
+
+## Latest account-switcher correction
+- Corrected the in-chat switcher's fragment-navigation call after checking pinned upstream method signatures: use the boolean `presentFragment(destinationChat, false, false)` overload, not the void one-argument overload.
+- Updated the overlay acceptance verifier to enforce this exact signature.
+- Upstream source signatures checked for the account picker, active-account count, fragment account setter, lazy menu item, and account-switch lifecycle.
+- Status remains: source-reviewed and overlay-generator code committed; no successful latest overlay workflow, Java/Gradle compile, APK build, emulator run, or physical-device test yet.
