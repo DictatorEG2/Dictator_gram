@@ -331,3 +331,8 @@ A repository-wide code search at the pinned revision found additional arrays and
 - Run #96 failed only at the verifier's overly strict one-line substring check; the actual search filter call was line-wrapped. The verifier was corrected in commit 2059214d064951ec43af702ecd42decd8e2f8c00. Run #97 was in progress at the source-restore stage; do not claim it passed until completion.
 - No Java/Gradle compilation, APK build, or physical-device test has been run.
 - Remaining scope boundary: no automatic detection of adult content; no media/image/video/audio classifier; no blanket moderation or server-side leave/block/report; direct opening and the listed search surfaces are the protected areas.
+
+## 14. Safe Content Guard — overlay validation outcome
+- GitHub Actions run #97 / ID 50578012005 passed on code head 2059214d064951ec43af702ecd42decd8e2f8c00. Python syntax, pinned source restoration and revision check, overlay application, and all overlay verifier checks succeeded.
+- The prior run #96 failed on a verifier substring-format mismatch, not on patch application; the verifier was corrected and #97 passed.
+- Passing this workflow does not imply Java compilation, Gradle build, APK generation, emulator/device tests, or release readiness.
