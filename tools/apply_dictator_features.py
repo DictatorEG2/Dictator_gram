@@ -2258,37 +2258,38 @@ patch_once(
     """                        for (int a = 0; a < res.messages.size(); a++) {
                             TLRPC.Message message = res.messages.get(a);
                             long did = MessageObject.getDialogId(message);
-                            int maxId = MessagesController.getInstance(currentAccount).deletedHistory.get(did);""",
+                            int maxId = MessagesController.getInstance(currentAccount).deletedHistory.get(did);
+                            if (maxId != 0 && message.id <= maxId) {
+                                continue;
+                            }
+                            searchForumResultMessages.add(messageObjects.get(a));""",
     """                        for (int a = 0; a < res.messages.size(); a++) {
                             TLRPC.Message message = res.messages.get(a);
                             long did = MessageObject.getDialogId(message);
                             if (DictatorSafeContent.isBlocked(mContext, currentAccount, did)) {
                                 continue;
                             }
-                            int maxId = MessagesController.getInstance(currentAccount).deletedHistory.get(did);""",
+                            int maxId = MessagesController.getInstance(currentAccount).deletedHistory.get(did);
+                            if (maxId != 0 && message.id <= maxId) {
+                                continue;
+                            }
+                            searchForumResultMessages.add(messageObjects.get(a));""",
 )
 patch_once(
     search_adapter,
-    """                        for (int a = 0; a < res.messages.size(); a++) {
-                            TLRPC.Message message = res.messages.get(a);
-                            long did = MessageObject.getDialogId(message);
-                            int maxId = MessagesController.getInstance(currentAccount).deletedHistory.get(did);
+    """                            if (maxId != 0 && message.id <= maxId) {
+                                continue;
+                            }
+                            MessageObject msg = messageObjects.get(a);""",
+    """                            if (DictatorSafeContent.isBlocked(mContext, currentAccount, did)) {
+                                continue;
+                            }
                             if (maxId != 0 && message.id <= maxId) {
                                 continue;
                             }
-                            searchForumResultMessages.add(messageObjects.get(a));""",
-    """                        for (int a = 0; a < res.messages.size(); a++) {
-                            TLRPC.Message message = res.messages.get(a);
-                            long did = MessageObject.getDialogId(message);
-                            if (DictatorSafeContent.isBlocked(mContext, currentAccount, did)) {
-                                continue;
-                            }
-                            int maxId = MessagesController.getInstance(currentAccount).deletedHistory.get(did);
-                            if (maxId != 0 && message.id <= maxId) {
-                                continue;
-                            }
-                            searchForumResultMessages.add(messageObjects.get(a));""",
+                            MessageObject msg = messageObjects.get(a);""",
 )
+
 patch_once(
     search_adapter,
     """                            for (int i = 0; i < msgs.messages.size(); ++i) {
