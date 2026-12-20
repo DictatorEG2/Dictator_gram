@@ -29,7 +29,7 @@
 
 ## Still open / partial
 - Full approved scope remains incomplete. In particular: safe multi-account enhancements and in-group account switcher; story composer/Vault and permitted analytics; complete Saved Vault (folders/tags/multi-select/import/media/backup/restore); full reaction and sticker filtering (custom emoji, packs, per-chat overrides, contextual actions, undo/restore and picker integration); advanced cross-account search; Workspace folders/search/edit/delete/files/reminders/export; Theme Studio; Control Center/dashboard; download/storage controls; privacy/security tools; encrypted backup and manual encrypted email export; first-launch channel membership verification gate; accessibility/RTL/performance profiling; and remaining Telegram pain-point fixes.
-- Account-count audit is still open. Do not raise fixed account limits until every account-indexed array, selector, login flow and session store is mapped against the pinned source and server constraints.
+- Account-count audit found a concrete mismatch: Java account arrays and selectors are fixed at 4 slots, while getMaxAccountCount() advertises 5 when Premium is present; native JNI defines 5. The full source-wide inventory remains open. Do not raise fixed account limits until every account-indexed array, selector, login flow and session store is mapped against the pinned source and server constraints.
 - Server-controlled Telegram behavior must use official APIs and respect account permissions. No privacy bypass, scraping, fake engagement, or impersonation.
 - AI/ML processing of Telegram-originated content remains disabled while policy/API permission is unresolved.
 - No notification feature work.
