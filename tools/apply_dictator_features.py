@@ -1773,7 +1773,7 @@ patch_once(
     """        items.add(SettingCell.Factory.of(9006, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.msg_link, getString(R.string.DictatorWorkspaceTitle), getString(R.string.DictatorWorkspaceSummary)));
         items.add(SettingCell.Factory.of(9001,""",
     """        items.add(SettingCell.Factory.of(9006, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.msg_link, getString(R.string.DictatorWorkspaceTitle), getString(R.string.DictatorWorkspaceSummary)));
-        items.add(SettingCell.Factory.of(9010, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_block, getString(R.string.DictatorSafeContentTitle), getString(R.string.DictatorSafeContentSummary)));
+        items.add(SettingCell.Factory.of(9010, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_contacts, getString(R.string.DictatorSafeContentTitle), getString(R.string.DictatorSafeContentSummary)));
         items.add(SettingCell.Factory.of(9001,""",
 )
 patch_once(
@@ -1816,7 +1816,7 @@ patch_once(
     """            if (currentChat != null && chatMode == 0 && threadMessageId == 0) {
                 headerItem.lazilyAddSubItem(
                         dictator_mark_mature,
-                        R.drawable.msg_block,
+                        R.drawable.msg_contacts,
                         LocaleController.getString(R.string.DictatorSafeContentMark)
                 );
             }
