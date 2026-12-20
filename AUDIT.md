@@ -1,7 +1,7 @@
 # Dictator_gram — Phase 0 Source & Feasibility Audit
 
 **Audit date:** 2026-12-19  
-**Status:** Preliminary findings remain open. The current guarded overlays passed pinned-source integration validation in run #60; Java/Gradle compilation, APK build/install, runtime verification, untouched-upstream baseline and reproducibility review remain open.  
+**Status:** Preliminary findings remain open. The current guarded overlays passed pinned-source integration validation in run #62; Java/Gradle compilation, APK build/install, runtime verification, untouched-upstream baseline and reproducibility review remain open.  
 **Target:** Android client using Telegram's official network  
 **Working branch:** feature/full-approved-scope  
 **Source layout:** Telegram source is checked out by GitHub Actions at build time from a pinned upstream commit; the repository contains guarded overlay scripts and workflow configuration, not a vendored Telegram source tree.**
@@ -163,3 +163,14 @@ The owner explicitly requested no notification work. This overrides older draft 
 - This specifically validates source-overlay integration for the encrypted local reaction-rule store, legacy plaintext migration safeguards, and existing overlay features. It does **not** prove Java/Gradle compilation, APK generation, installation, runtime behavior, or device acceptance.
 - No APK workflow was triggered. `main`, release signing configuration and publishing remain untouched.
 - Next implementation priority: complete the local Workspace/Saved Vault foundation, then audit account switching against the pinned upstream source before making any account-limit changes. Preserve the owner's no-notifications decision.
+
+
+## 12. Workspace and latest overlay checkpoint — 2026-12-20
+- Added `DictatorWorkspace.java` as an encrypted, local-first link/reference store.
+- Storage uses Android Keystore-backed AES-GCM. The saved record currently contains title, HTTP(S) URL, tags and save timestamp.
+- URL validation rejects unsupported schemes, missing hosts, embedded user-info and URLs longer than 2,048 characters. Opening uses Android's standard `ACTION_VIEW` intent.
+- The Workspace does not read Telegram messages, perform background synchronization, or create notifications.
+- Current implementation is deliberately a foundation, not the complete approved Workspace: folder management, search, editing/deletion, file references, reminders, export, and conversation associations remain unimplemented.
+- GitHub Actions overlay validation run #62 (ID `50540779461`), job `155947931212`, commit `9d655757acf8cd9f9f735b2213df1394b02b17da`, completed with **success**. It verified Python overlay syntax, restored and checked the exact pinned Telegram source, applied all overlays, and passed the post-application verifier.
+- Run #62 did not execute Java/Gradle compilation or create an APK. Device installation, runtime behavior, Keystore behavior across backup/restore/reinstall, and feature acceptance remain unverified.
+- No release, merge to `main`, signing-key changes, notification work, or paid-service additions were performed.
