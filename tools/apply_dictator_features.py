@@ -1794,9 +1794,9 @@ patch_once(
 safe_chat = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
 patch_once(
     safe_chat,
-    "    private final static int dictator_switch_account = 9011;\\n",
-    "    private final static int dictator_switch_account = 9011;\\n"
-    "    private final static int dictator_mark_mature = 9012;\\n",
+    "    private final static int dictator_switch_account = 9011;\n",
+    "    private final static int dictator_switch_account = 9011;\n"
+    "    private final static int dictator_mark_mature = 9012;\n",
 )
 patch_once(
     safe_chat,
