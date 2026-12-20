@@ -1447,9 +1447,9 @@ print("Applied encrypted local Workspace links (no notifications or Telegram cha
 chat_activity = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
 patch_once(
     chat_activity,
-    "    private final static int chat_menu_options = -2;\\n",
-    "    private final static int chat_menu_options = -2;\\n"
-    "    private final static int dictator_switch_account = 9011;\\n",
+    "    private final static int chat_menu_options = -2;\n",
+    "    private final static int chat_menu_options = -2;\n"
+    "    private final static int dictator_switch_account = 9011;\n",
 )
 patch_once(
     chat_activity,
@@ -1510,8 +1510,8 @@ for rel, label, unavailable in [
     patch_once(
         ROOT / rel,
         "</resources>",
-        f'    <string name="DictatorSwitchAccountInChat">{label}</string>\\n'
-        f'    <string name="DictatorSwitchAccountUnavailable">{unavailable}</string>\\n'
+        f'    <string name="DictatorSwitchAccountInChat">{label}</string>\n'
+        f'    <string name="DictatorSwitchAccountUnavailable">{unavailable}</string>\n'
         "</resources>",
     )
 
