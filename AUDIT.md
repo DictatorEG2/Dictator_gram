@@ -261,3 +261,13 @@ A repository-wide code search at the pinned revision found additional arrays and
 - Folder filtering does not delete or rewrite links.
 - Acceptance checks require the folder browser, filter predicate, and both localized labels.
 - Still pending: Java/Gradle compilation and Android runtime/device testing.
+
+
+## Workspace folder manager (2026-12-20)
+- Added a folder-management screen for named folders in the encrypted local Workspace.
+- Renaming a folder updates the folder label on every matching saved link and persists the full encrypted dataset.
+- Removing a folder clears only the matching folder labels; saved links and their URLs/titles/tags are preserved and become Unfiled.
+- Both operations read-modify-write the existing encrypted JSON document; no schema migration or external service is used.
+- Empty folder names are rejected during rename. Existing links without a folder remain compatible.
+- Added EN/AR strings and acceptance checks for rename/remove behavior.
+- Java/Gradle compilation and Android runtime/device testing remain pending.
