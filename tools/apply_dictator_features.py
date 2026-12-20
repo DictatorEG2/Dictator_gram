@@ -2102,6 +2102,11 @@ patch_once(
 )
 patch_once(
     safe_class,
+    "import org.telegram.messenger.UserConfig;\n",
+    "import org.telegram.messenger.UserConfig;\nimport org.telegram.tgnet.TLRPC;\n",
+)
+patch_once(
+    safe_class,
     "private static final java.util.HashMap<Integer, java.util.HashSet<Long>> BLOCKED_CACHE = new java.util.HashMap<>();",
     "private static final java.util.HashMap<String, java.util.HashSet<Long>> BLOCKED_CACHE = new java.util.HashMap<>();",
 )
