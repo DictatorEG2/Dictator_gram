@@ -1439,3 +1439,80 @@ for rel, title, summary, add, browse, link_title, tags, save, cancel, saved, inv
 print("Applied encrypted local Workspace links (no notifications or Telegram chat access).")
 
 
+
+
+# In-chat account switching for ordinary groups/channels. Reuse Telegram's own
+# account lifecycle and reopen only the peer identity under the destination account.
+# Do not carry drafts, reply targets, access hashes, secret chats, or topic state.
+chat_activity = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
+patch_once(
+    chat_activity,
+    "    private final static int chat_menu_options = -2;\\n",
+    "    private final static int chat_menu_options = -2;\\n"
+    "    private final static int dictator_switch_account = 9011;\\n",
+)
+patch_once(
+    chat_activity,
+    """                } else if (id == copy) {""",
+    """                } else if (id == dictator_switch_account) {
+                    if (currentChat == null || currentEncryptedChat != null || chatMode != 0
+                            || threadMessageId != 0 || !(getParentActivity() instanceof org.telegram.ui.LaunchActivity)) {
+                        return;
+                    }
+                    final int sourceAccount = currentAccount;
+                    final long chatIdToReopen = currentChat.id;
+                    AlertDialog accountDialog = AlertsCreator.createAccountSelectDialog(getParentActivity(), account -> {
+                        if (account == sourceAccount) {
+                            return;
+                        }
+                        org.telegram.ui.LaunchActivity launchActivity =
+                                (org.telegram.ui.LaunchActivity) getParentActivity();
+                        launchActivity.switchToAccount(account, true);
+                        Bundle chatArgs = new Bundle();
+                        chatArgs.putLong("chat_id", chatIdToReopen);
+                        ChatActivity destinationChat = new ChatActivity(chatArgs);
+                        destinationChat.setCurrentAccount(account);
+                        if (!launchActivity.presentFragment(destinationChat)) {
+                            new AlertDialog.Builder(launchActivity)
+                                    .setMessage(R.string.DictatorSwitchAccountUnavailable)
+                                    .setPositiveButton(R.string.OK, null)
+                                    .show();
+                        }
+                    });
+                    if (accountDialog != null) {
+                        accountDialog.show();
+                    }
+                } else if (id == copy) {""",
+)
+patch_once(
+    chat_activity,
+    """            headerItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
+
+            if (currentUser != null && currentUser.self && chatMode != MODE_SAVED) {""",
+    """            headerItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
+            if (currentChat != null && chatMode == 0 && threadMessageId == 0
+                    && UserConfig.getActivatedAccountsCount() > 1) {
+                headerItem.lazilyAddSubItem(
+                        dictator_switch_account,
+                        R.drawable.msg_contacts,
+                        LocaleController.getString(R.string.DictatorSwitchAccountInChat)
+                );
+            }
+
+            if (currentUser != null && currentUser.self && chatMode != MODE_SAVED) {""",
+)
+for rel, label, unavailable in [
+    ("TMessagesProj/src/main/res/values/strings.xml",
+     "Switch account in this chat", "This chat is not available in the selected account."),
+    ("TMessagesProj/src/main/res/values-ar/strings.xml",
+     "التبديل لحساب آخر داخل هذه المجموعة", "المحادثة دي مش متاحة في الحساب اللي اخترته."),
+]:
+    patch_once(
+        ROOT / rel,
+        "</resources>",
+        f'    <string name="DictatorSwitchAccountInChat">{label}</string>\\n'
+        f'    <string name="DictatorSwitchAccountUnavailable">{unavailable}</string>\\n'
+        "</resources>",
+    )
+
+print("Applied guarded in-chat account switching for cached ordinary groups/channels.")
