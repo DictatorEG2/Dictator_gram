@@ -242,3 +242,12 @@ A repository-wide code search at the pinned revision found additional arrays and
 - Search does not issue network requests or inspect Telegram chats/messages. Results reuse the existing Open/Edit/Delete action sheet and encrypted persistence.
 - Added English and Arabic resource strings and expanded the post-overlay verifier to require the search method, matching logic and localized key.
 - This is generator/verifier code only. Overlay workflow validation, Java/Gradle compilation, APK creation, emulator testing and physical-device testing are separate checks and remain pending for this extension.
+
+
+## 20. Workspace folders — 2026-12-20
+- Added an optional folder field to saved Workspace links; older records without a folder remain compatible through an empty default.
+- Folder is persisted inside the existing AES-GCM encrypted JSON payload and can be changed when editing a link.
+- Browse labels show folder and tags; local search now includes folder names.
+- Added the folder label in English and Arabic and extended the acceptance verifier to require folder persistence and localization.
+- Folders are currently user-entered labels, not yet a full folder manager (rename/move/delete folder views are still pending).
+- Overlay validation is required on the latest commit. Java/Gradle compilation, APK creation and device testing remain separate and pending.
