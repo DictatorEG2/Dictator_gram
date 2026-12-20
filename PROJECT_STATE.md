@@ -51,3 +51,12 @@
 - Documented a safe two-phase approach in `AUDIT.md`: capture a minimal navigation snapshot, switch only through Telegram's official account lifecycle, resolve the peer under the destination account, then reopen only when access is valid. Do not carry drafts, secret-chat state, reply targets or account-specific access hashes across identities.
 - No switcher code has been added yet because the UI insertion point and tested reopen callback are not established. No Java/Gradle compile or APK/device test was run.
 - Latest documentation commit: `28008f03b11cfd6370baf36af14d021c34c358e8`.
+
+
+## In-chat account switching — first overlay implementation
+- Added an account-switch action to eligible ordinary group/channel chat menus, reusing Telegram's official account picker and `LaunchActivity.switchToAccount` lifecycle.
+- Reopens the same chat ID under the selected account using a new `ChatActivity` whose account is set before fragment creation. Limited to non-topic, non-secret ordinary chats and already-activated accounts.
+- No account-limit changes, parallel sessions, draft/reply/message-selection transfer, access-hash copying, or permission bypass. Destination account must have the peer available in its own Telegram data; otherwise an unavailable message is shown.
+- Overlay generator and acceptance verifier include the feature and EN/AR strings. Patch anchors were checked against the exact pinned source and each occurred once.
+- Status: overlay code added, but not Java/Gradle compiled, APK-built, emulator-tested or device-tested. No Actions run was returned for the latest commits, so automated overlay application is still pending.
+- Latest implementation commit before this state update: `bdafc04bb688fa5a0dd66ed072b3d9739ed2bd42`.
