@@ -176,3 +176,12 @@ require(
 )
 
 print("Safe Content Guard filtering checks passed: explicitly marked peers are hidden from ordinary dialog lists/folders and peer search; unreadable encrypted state fails open.")
+
+
+require(
+    "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
+    ("DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, messagesController.dialogsUnreadOnly)",
+     "DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, messagesController.getDialogs(folderId))",
+     "DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, dialogFilter.dialogsForward)",
+     "DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, dialogFilter.dialogs)"),
+)
