@@ -1762,3 +1762,254 @@ for rel, label, unavailable in [
     )
 
 print("Applied guarded in-chat account switching for cached ordinary groups/channels.")
+
+
+# First-stage Safe Content Guard: encrypted, account-scoped manual channel/group blocklist.
+# This stage records explicit user decisions only; automatic media classification and
+# hiding blocked peers in DialogsActivity are separate integrations and are not claimed here.
+safe_settings = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java"
+patch_once(
+    safe_settings,
+    """        items.add(SettingCell.Factory.of(9006, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.msg_link, getString(R.string.DictatorWorkspaceTitle), getString(R.string.DictatorWorkspaceSummary)));
+        items.add(SettingCell.Factory.of(9001,""",
+    """        items.add(SettingCell.Factory.of(9006, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.msg_link, getString(R.string.DictatorWorkspaceTitle), getString(R.string.DictatorWorkspaceSummary)));
+        items.add(SettingCell.Factory.of(9010, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_block, getString(R.string.DictatorSafeContentTitle), getString(R.string.DictatorSafeContentSummary)));
+        items.add(SettingCell.Factory.of(9001,""",
+)
+patch_once(
+    safe_settings,
+    """            case 9006:
+                DictatorWorkspace.show(getParentActivity());
+                break;
+            case 9001:""",
+    """            case 9006:
+                DictatorWorkspace.show(getParentActivity());
+                break;
+            case 9010:
+                DictatorSafeContent.show(getParentActivity());
+                break;
+            case 9001:""",
+)
+
+safe_chat = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
+patch_once(
+    safe_chat,
+    "    private final static int dictator_switch_account = 9011;\\n",
+    "    private final static int dictator_switch_account = 9011;\\n"
+    "    private final static int dictator_mark_mature = 9012;\\n",
+)
+patch_once(
+    safe_chat,
+    """                } else if (id == dictator_switch_account) {""",
+    """                } else if (id == dictator_mark_mature) {
+                    if (currentChat == null || currentEncryptedChat != null || chatMode != 0
+                            || threadMessageId != 0) return;
+                    DictatorSafeContent.confirmBlockChat(
+                            getParentActivity(), currentAccount, currentChat.id, currentChat.title
+                    );
+                } else if (id == dictator_switch_account) {""",
+)
+patch_once(
+    safe_chat,
+    """            if (currentChat != null && chatMode == 0 && threadMessageId == 0
+                    && UserConfig.getActivatedAccountsCount() > 1) {""",
+    """            if (currentChat != null && chatMode == 0 && threadMessageId == 0) {
+                headerItem.lazilyAddSubItem(
+                        dictator_mark_mature,
+                        R.drawable.msg_block,
+                        LocaleController.getString(R.string.DictatorSafeContentMark)
+                );
+            }
+            if (currentChat != null && chatMode == 0 && threadMessageId == 0
+                    && UserConfig.getActivatedAccountsCount() > 1) {""",
+)
+
+for rel, title, summary, mark, confirm, added, exists, empty, remove, remove_confirm, removed, failed, cancel in [
+    ("TMessagesProj/src/main/res/values/strings.xml",
+     "Safe Content Guard", "Encrypted local list of channels and groups you marked as mature",
+     "Mark this channel/group as +18", "Hide this chat from your Safe Content list?", "Added to the mature-content list",
+     "This chat is already listed", "No channels or groups marked", "Remove", "Remove this chat from the mature-content list?",
+     "Removed from the list", "Could not update the encrypted list", "Cancel"),
+    ("TMessagesProj/src/main/res/values-ar/strings.xml",
+     "فلتر المحتوى غير المناسب", "قائمة محلية مشفرة للقنوات والمجموعات التي تحددها كمحتوى +18",
+     "وضع علامة +18 على القناة/المجموعة", "إضافة هذه المحادثة إلى قائمة محتوى +18؟", "تمت الإضافة إلى قائمة المحتوى +18",
+     "المحادثة موجودة بالفعل في القائمة", "لا توجد قنوات أو مجموعات محددة", "إزالة", "إزالة هذه المحادثة من قائمة المحتوى +18؟",
+     "تمت الإزالة من القائمة", "تعذر تحديث القائمة المشفرة", "إلغاء"),
+]:
+    patch_once(
+        ROOT / rel,
+        "</resources>",
+        f"""    <string name="DictatorSafeContentTitle">{title}</string>
+    <string name="DictatorSafeContentSummary">{summary}</string>
+    <string name="DictatorSafeContentMark">{mark}</string>
+    <string name="DictatorSafeContentConfirm">{confirm}</string>
+    <string name="DictatorSafeContentAdded">{added}</string>
+    <string name="DictatorSafeContentExists">{exists}</string>
+    <string name="DictatorSafeContentEmpty">{empty}</string>
+    <string name="DictatorSafeContentRemove">{remove}</string>
+    <string name="DictatorSafeContentRemoveConfirm">{remove_confirm}</string>
+    <string name="DictatorSafeContentRemoved">{removed}</string>
+    <string name="DictatorSafeContentFailed">{failed}</string>
+    <string name="DictatorSafeContentCancel">{cancel}</string>
+</resources>""",
+    )
+
+safe_class = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DictatorSafeContent.java"
+safe_class.write_text(r"""/*
+ * Dictator Safe Content Guard — explicit local channel/group blocklist.
+ * Entries are account-scoped and encrypted at rest with Android Keystore AES-GCM.
+ * No chat history, media, contacts, usernames, or credentials are read or uploaded.
+ * This first stage is a manually curated list; it does not claim automatic +18 detection.
+ */
+package org.telegram.ui;
+
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
+import android.widget.Toast;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.R;
+
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import java.util.ArrayList;
+
+public final class DictatorSafeContent {
+    private static final String PREFS = "dictator_safe_content";
+    private static final String DATA = "encrypted_blocklist_v1";
+    private static final String ALIAS = "dictator_safe_content_v1";
+    private static final int TAG_BITS = 128;
+
+    private DictatorSafeContent() {}
+
+    private static String s(int id) { return LocaleController.getString(id); }
+
+    private static SecretKey key() throws Exception {
+        KeyStore store = KeyStore.getInstance("AndroidKeyStore");
+        store.load(null);
+        if (!store.containsAlias(ALIAS)) {
+            KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+            generator.init(new KeyGenParameterSpec.Builder(ALIAS,
+                    KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setRandomizedEncryptionRequired(true).build());
+            generator.generateKey();
+        }
+        return (SecretKey) store.getKey(ALIAS, null);
+    }
+
+    private static JSONArray read(Context context) throws Exception {
+        String value = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(DATA, null);
+        if (value == null || value.isEmpty()) return new JSONArray();
+        String[] parts = value.split(":", 2);
+        if (parts.length != 2) throw new IllegalStateException("Invalid encrypted list");
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.DECRYPT_MODE, key(),
+                new GCMParameterSpec(TAG_BITS, Base64.decode(parts[0], Base64.NO_WRAP)));
+        return new JSONArray(new String(cipher.doFinal(Base64.decode(parts[1], Base64.NO_WRAP)),
+                StandardCharsets.UTF_8));
+    }
+
+    private static void write(Context context, JSONArray entries) throws Exception {
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.ENCRYPT_MODE, key());
+        String value = Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP) + ":"
+                + Base64.encodeToString(cipher.doFinal(entries.toString().getBytes(StandardCharsets.UTF_8)), Base64.NO_WRAP);
+        if (!context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(DATA, value).commit()) {
+            throw new IllegalStateException("Encrypted list write failed");
+        }
+    }
+
+    public static void confirmBlockChat(Context context, int account, long chatId, String title) {
+        if (context == null || chatId == 0) return;
+        new AlertDialog.Builder(context)
+                .setTitle(s(R.string.DictatorSafeContentTitle))
+                .setMessage(s(R.string.DictatorSafeContentConfirm) + "\n\n" + (title == null ? "" : title))
+                .setPositiveButton(s(R.string.DictatorSafeContentMark), (dialog, which) -> add(context, account, chatId, title))
+                .setNegativeButton(s(R.string.DictatorSafeContentCancel), null)
+                .show();
+    }
+
+    private static void add(Context context, int account, long chatId, String title) {
+        try {
+            JSONArray entries = read(context);
+            for (int i = 0; i < entries.length(); i++) {
+                JSONObject item = entries.getJSONObject(i);
+                if (item.optInt("account") == account && item.optLong("chat_id") == chatId) {
+                    Toast.makeText(context, R.string.DictatorSafeContentExists, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+            }
+            JSONObject item = new JSONObject();
+            item.put("account", account);
+            item.put("chat_id", chatId);
+            item.put("title", title == null ? "" : title.substring(0, Math.min(120, title.length())));
+            item.put("added_at", System.currentTimeMillis());
+            entries.put(item);
+            write(context, entries);
+            Toast.makeText(context, R.string.DictatorSafeContentAdded, Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(context, R.string.DictatorSafeContentFailed, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    public static void show(Context context) {
+        if (context == null) return;
+        try {
+            JSONArray entries = read(context);
+            ArrayList<Integer> indices = new ArrayList<>();
+            ArrayList<String> labels = new ArrayList<>();
+            for (int i = 0; i < entries.length(); i++) {
+                JSONObject item = entries.getJSONObject(i);
+                indices.add(i);
+                String title = item.optString("title", "");
+                labels.add((title.isEmpty() ? "Channel / Group" : title)
+                        + "  ·  Account " + (item.optInt("account") + 1));
+            }
+            if (indices.isEmpty()) {
+                new AlertDialog.Builder(context).setTitle(s(R.string.DictatorSafeContentTitle))
+                        .setMessage(s(R.string.DictatorSafeContentEmpty))
+                        .setPositiveButton(R.string.OK, null).show();
+                return;
+            }
+            new AlertDialog.Builder(context).setTitle(s(R.string.DictatorSafeContentTitle))
+                    .setItems(labels.toArray(new String[0]), (dialog, which) -> {
+                        int index = indices.get(which);
+                        new AlertDialog.Builder(context)
+                                .setMessage(s(R.string.DictatorSafeContentRemoveConfirm))
+                                .setPositiveButton(s(R.string.DictatorSafeContentRemove), (d, w) -> remove(context, index))
+                                .setNegativeButton(s(R.string.DictatorSafeContentCancel), null).show();
+                    }).setNegativeButton(s(R.string.DictatorSafeContentCancel), null).show();
+        } catch (Exception e) {
+            Toast.makeText(context, R.string.DictatorSafeContentFailed, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private static void remove(Context context, int index) {
+        try {
+            JSONArray entries = read(context);
+            if (index < 0 || index >= entries.length()) return;
+            JSONArray next = new JSONArray();
+            for (int i = 0; i < entries.length(); i++) if (i != index) next.put(entries.get(i));
+            write(context, next);
+            Toast.makeText(context, R.string.DictatorSafeContentRemoved, Toast.LENGTH_SHORT).show();
+            show(context);
+        } catch (Exception e) {
+            Toast.makeText(context, R.string.DictatorSafeContentFailed, Toast.LENGTH_LONG).show();
+        }
+    }
+}
+""", encoding="utf-8")
+
+print("Applied first-stage encrypted manual Safe Content Guard list (automatic detection and feed hiding not included).")
