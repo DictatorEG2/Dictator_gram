@@ -8,27 +8,28 @@
 - **Pinned Telegram source:** 4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7
 - **Current phase:** Incremental feature implementation and validation
 - **Release status:** Not released. main, signing keys, and publishing remain untouched.
-- **Latest implementation commit:** `93f6f16284314421e60f13c39ca6f2451576eb25` (encrypted local reaction rules, legacy migration safeguards, and verifier updates).
-- **Validation:** latest overlay validation succeeded in run #60 (ID `50539848822`, job `155944970964`) for commit `93f6f16284314421e60f13c39ca6f2451576eb25`.
+- **Latest feature commit:** `9d655757acf8cd9f9f735b2213df1394b02b17da` (encrypted local Workspace links).
+- **Latest overlay validation:** run #62 (ID `50540779461`), job `155947931212`, commit `9d655757acf8cd9f9f735b2213df1394b02b17da` — **success**.
 
-## Current verified checkpoint — 2026-12-19
-- Latest Overlay Validation run #60: run ID `50539848822`, commit `93f6f16284314421e60f13c39ca6f2451576eb25`, job ID `155944970964`.
-- **Conclusion: success.** Python overlay syntax, pinned Telegram source restoration, pristine-source reset, exact upstream revision check, application of all current overlays, and the post-overlay acceptance verifier all completed successfully. This includes the encrypted local reaction-rule store and legacy migration safeguards.
-- Earlier checkpoint: run #49 (ID `50370014509`, commit `4a6b2df6654d21c9e253ec9fa1c720aae7e980d7`) also succeeded.
-- This validates Python/source overlay integration only. It does **not** establish Java/Gradle compilation, APK creation, installation, runtime stability, encryption behavior on-device, or feature acceptance.
-- APK workflow remains manual-dispatch only. No APK build was started as part of run #49.
-- Next work remains on `feature/full-approved-scope`; do not merge to `main`, change signing keys, or publish without explicit approval.
+## Current verified checkpoint — 2026-12-20
+- Run #62 completed successfully. Python overlay syntax, pinned Telegram source restoration, pristine-source reset, exact upstream revision check, application of all current overlays, and post-overlay acceptance checks all passed.
+- The run includes the encrypted local reaction-rule store, its legacy migration safeguards, and the encrypted Workspace links implementation.
+- This validates overlay integration only. It does **not** establish Java/Gradle compilation, APK creation, installation, runtime stability, encryption behavior on-device, or feature acceptance.
+- APK workflow remains manual-dispatch only. No APK build was started in run #62.
+- Continue on `feature/full-approved-scope`; do not merge to `main`, change signing keys, or publish without explicit approval.
 
 ## Implemented incrementally (not yet device-accepted)
-- Dictator Hub encrypted local notes with folder/tags, search, and Copy all notes. Notes are user-authored local data; no Telegram chat scraping.
-- Dictator AI settings for a user-configured HTTPS-compatible endpoint, Android Keystore AES-GCM protected provider configuration, explicit user-entered prompt submission, endpoint disclosure, and copy response. It does not access Telegram messages, chats, media, contacts, or sessions; no mandatory paid provider.
+- Dictator Hub encrypted local notes with folder/tags, search, edit/delete, and Copy all notes. Notes are user-authored local data; no Telegram chat scraping.
+- Dictator AI settings for a user-configured HTTPS-compatible endpoint, Android Keystore AES-GCM protected provider configuration, explicit user-entered prompt submission, endpoint disclosure, and copy response. It does not access Telegram messages, chats, media, contacts, or sessions; no mandatory paid provider. This is not an autonomous Telegram-chat assistant.
 - Saved Messages actions operate only on currently loaded eligible messages: select loaded (max 100) and copy loaded text. Forward-protected messages are excluded. This is not full-history Select All/Copy All.
-- Initial local private-chat standard-emoji reaction filter, now with separate Blocked emoji and Always show (allowlist) editors. Allowlist entries take precedence. Rules are AES-GCM encrypted at rest with Android Keystore, cached in memory, and legacy plaintext preferences are removed only after successful migration; decryption failure fails open and blocks edits to avoid overwriting unreadable rules. This remains limited to standard emoji reactions in private chats; custom-emoji reactions, stickers, per-chat overrides, contextual controls, undo/restore, and picker integration remain open. Latest overlay validation is pending.
+- Initial local private-chat standard-emoji reaction filter, with separate Blocked emoji and Always show (allowlist) editors. Allowlist entries take precedence. Rules are AES-GCM encrypted at rest with Android Keystore, cached in memory, and legacy plaintext preferences are removed only after successful migration; decryption failure fails open and blocks edits to avoid overwriting unreadable rules. Limited to standard emoji reactions in private chats; custom-emoji reactions, stickers, per-chat overrides, contextual controls, undo/restore, and picker integration remain open.
 - Local sticker/reaction usage statistics: records successful outgoing sticker sends and accepted reaction additions only; bounded 5,000-event local log; Today/7/30/All time and All/Private/Groups scopes; top 10 pack/reaction summaries; confirmed reset. Pack-detail integration into block/allow controls remains open.
-- Settings overlay IDs currently allocated: Hub 9001/9002, AI 9003, reaction filter 9004, usage statistics 9005.
+- Encrypted local Workspace link library: add title/URL/tags, browse and open saved HTTP(S) links; AES-GCM encryption with Android Keystore; rejects unsafe schemes, missing hosts and URL user-info. Does not scrape Telegram chats, sync in background, or create notifications. Folders, search, edit/delete, file references, reminders, export and full workspace integration remain open.
+- Settings overlay IDs currently allocated: Hub 9001/9002, AI 9003, reaction filter 9004, usage statistics 9005, Workspace 9006.
 
 ## Still open / partial
-- Full approved scope remains incomplete. In particular: multi-account enhancements and in-group account switcher; story composer/Vault and analytics; complete Saved Vault (folders/tags/multi-select/import/media/backup/restore); full reaction and sticker filtering (custom emoji, packs, per-chat overrides, allowlists, contextual actions, undo/restore and picker integration); advanced search; Workspace; Theme Studio; Control Center/dashboard; download/storage controls; privacy/security tools; encrypted backup and manual encrypted email export; first-launch channel membership verification gate; accessibility/RTL/performance profiling; and remaining Telegram pain-point fixes.
+- Full approved scope remains incomplete. In particular: safe multi-account enhancements and in-group account switcher; story composer/Vault and permitted analytics; complete Saved Vault (folders/tags/multi-select/import/media/backup/restore); full reaction and sticker filtering (custom emoji, packs, per-chat overrides, contextual actions, undo/restore and picker integration); advanced cross-account search; Workspace folders/search/edit/delete/files/reminders/export; Theme Studio; Control Center/dashboard; download/storage controls; privacy/security tools; encrypted backup and manual encrypted email export; first-launch channel membership verification gate; accessibility/RTL/performance profiling; and remaining Telegram pain-point fixes.
+- Account-count audit is still open. Do not raise fixed account limits until every account-indexed array, selector, login flow and session store is mapped against the pinned source and server constraints.
 - Server-controlled Telegram behavior must use official APIs and respect account permissions. No privacy bypass, scraping, fake engagement, or impersonation.
 - AI/ML processing of Telegram-originated content remains disabled while policy/API permission is unresolved.
 - No notification feature work.
