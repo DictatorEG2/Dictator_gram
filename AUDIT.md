@@ -282,3 +282,12 @@ A repository-wide code search at the pinned revision found additional arrays and
 - Important limitation: Telegram does not expose a universal trustworthy +18 label for every channel. No local keyword system can guarantee detection of every adult channel or image/video. Do not claim complete detection. Image/video classification must not upload private media to third-party AI services; any future on-device classifier requires separate feasibility/performance/privacy review.
 - Respect Telegram server/API permissions. No scraping, external OSINT, or third-party channel database harvesting.
 - This entry records approved scope only. No filtering code has been added yet. The pinned-source insertion points for the dialog list/search adapters must be inspected and verified before implementation; no unsafe guessed patch.
+
+
+## Safe Content Guard implementation — first stage 2026-12-20
+- Added `DictatorSafeContent.java`: explicit, account-scoped channel/group list encrypted at rest with Android Keystore AES-GCM.
+- Added chat overflow-menu action to mark the current ordinary chat/channel as mature (+18), with confirmation; added Settings manager to inspect and remove entries.
+- Stored fields are account slot, chat ID, bounded display title, and local timestamp only. No chat messages, media, usernames, credentials, or external classifier calls.
+- EN/AR strings and overlay verifier checks added. Uses existing Telegram `msg_contacts` drawable to avoid introducing an unverified resource.
+- Important scope boundary: this first stage is a manual encrypted list only. It does NOT yet hide entries from the dialogs list/search, block opening them, or automatically classify channels/media. Do not describe it as a complete +18 filter until those integrations are implemented and verified.
+- Requires overlay workflow validation; no Java/Gradle compilation or device test has been performed.
