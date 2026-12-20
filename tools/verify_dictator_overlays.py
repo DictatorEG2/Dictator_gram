@@ -162,7 +162,8 @@ print("Safe Content Guard acceptance checks passed: encrypted account-scoped man
 require(
     "TMessagesProj/src/main/java/org/telegram/ui/DictatorSafeContent.java",
     ("BLOCKED_CACHE", "blockedIds(Context context, int account)", "isBlocked(Context context",
-     "filterDialogs(Context context", "AES/GCM/NoPadding", "AndroidKeyStore"),
+     "filterDialogs(Context context", "user_id", "ownerId(account)", "MAX_ACCOUNT_COUNT",
+     "AES/GCM/NoPadding", "AndroidKeyStore"),
 )
 require(
     "TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java",
