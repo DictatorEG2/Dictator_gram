@@ -138,3 +138,11 @@
 - The overlay workflow validates Python syntax, restores the pinned source, applies overlays and runs source-token/XML checks. It does not compile Java/Gradle or build an APK.
 - Next safe step: inspect the exact pinned DialogsActivity/adapter/search data flow and integrate a filter only at verified insertion points. If exact source cannot be retrieved/reviewed, do not guess patch anchors or alter dialog behavior.
 - No APK build, main-branch change, release, signing-key change, or notification work.
+
+## 2026-12-20 — Safe Content Guard list/search integration
+- Added filtering of explicitly marked +18 groups/channels from ordinary dialogs lists and folder tabs in DialogsAdapter.
+- Added the same account-scoped check to DialogsSearchAdapter peer filtering, covering local peer results, recent peers and SearchAdapterHelper peer results that pass through its filter callback.
+- The encrypted list remains the source of truth. A per-account in-memory cache avoids decrypting once per row; add/remove invalidates the relevant account cache.
+- If encrypted state cannot be read, filtering fails open and does not overwrite the unreadable list.
+- Direct links, already-open chat contents, global message-result filtering, public-post results and downloaded media are not yet blocked/classified. This is peer-list/search filtering, not media/content recognition.
+- The source patches target the exact pinned Telegram source commit and are guarded by unique-anchor checks. Await the latest GitHub Actions overlay validation before calling this integration validated.
