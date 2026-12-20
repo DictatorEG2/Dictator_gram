@@ -1319,11 +1319,13 @@ public final class DictatorWorkspace {
     public static void show(Context context) {
         if (context == null) return;
         String[] items = { context.getString(R.string.DictatorWorkspaceAddLink),
+            context.getString(R.string.DictatorWorkspaceSearch),
             context.getString(R.string.DictatorWorkspaceBrowse) };
         new AlertDialog.Builder(context).setTitle(R.string.DictatorWorkspaceTitle)
             .setItems(items, (dialog, which) -> {
                 if (which == 0) addLink(context);
-                else browse(context);
+                else if (which == 1) searchLinks(context);
+                else browse(context, null);
             }).setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
     }
 
@@ -1369,24 +1371,41 @@ public final class DictatorWorkspace {
             }).setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
     }
 
-    private static void browse(Context context) {
+    private static void searchLinks(Context context) {
+        EditText query = new EditText(context);
+        query.setSingleLine(true);
+        query.setHint(R.string.DictatorWorkspaceSearch);
+        new AlertDialog.Builder(context).setTitle(R.string.DictatorWorkspaceSearch)
+            .setView(query)
+            .setPositiveButton(R.string.DictatorWorkspaceSearch, (d, w) ->
+                browse(context, query.getText().toString()))
+            .setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
+    }
+
+    private static void browse(Context context, String query) {
         try {
             JSONArray links = read(context);
             ArrayList<Integer> indices = new ArrayList<>();
             ArrayList<String> labels = new ArrayList<>();
+            String needle = query == null ? "" : query.trim().toLowerCase(java.util.Locale.ROOT);
             for (int i = 0; i < links.length(); i++) {
                 JSONObject item = links.getJSONObject(i);
-                indices.add(i);
-                String label = item.optString("title", item.optString("url", "Link"));
+                String title = item.optString("title", "Link");
+                String url = item.optString("url", "");
                 String tags = item.optString("tags", "");
-                labels.add(tags.isEmpty() ? label : label + "  ·  " + tags);
+                if (!needle.isEmpty() && !title.toLowerCase(java.util.Locale.ROOT).contains(needle)
+                    && !url.toLowerCase(java.util.Locale.ROOT).contains(needle)
+                    && !tags.toLowerCase(java.util.Locale.ROOT).contains(needle)) continue;
+                indices.add(i);
+                labels.add(tags.isEmpty() ? title : title + "  ·  " + tags);
             }
             if (indices.isEmpty()) {
                 Toast.makeText(context, R.string.DictatorWorkspaceEmpty, Toast.LENGTH_SHORT).show();
                 return;
             }
             new AlertDialog.Builder(context).setTitle(R.string.DictatorWorkspaceBrowse)
-                .setItems(labels.toArray(new String[0]), (d, which) -> showLinkActions(context, links, indices.get(which)))
+                .setItems(labels.toArray(new String[0]), (d, which) ->
+                    showLinkActions(context, links, indices.get(which)))
                 .setNegativeButton(R.string.DictatorWorkspaceCancel, null).show();
         } catch (Exception e) {
             Toast.makeText(context, R.string.DictatorWorkspaceReadFailed, Toast.LENGTH_LONG).show();
@@ -1497,6 +1516,7 @@ for rel, title, summary, add, browse, link_title, tags, save, cancel, saved, inv
         ROOT / rel,
         "</resources>",
         f"""    <string name="DictatorWorkspaceTitle">{title}</string>
+    <string name="DictatorWorkspaceSearch">{"Search saved links" if rel.endswith("values/strings.xml") else "البحث في الروابط المحفوظة"}</string>
     <string name="DictatorWorkspaceSummary">{summary}</string>
     <string name="DictatorWorkspaceAddLink">{add}</string>
     <string name="DictatorWorkspaceBrowse">{browse}</string>
