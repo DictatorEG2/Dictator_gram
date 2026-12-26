@@ -361,3 +361,10 @@ A repository-wide code search at the pinned revision found additional arrays and
 - When Telegram's normal expiry gate is active for a non-channel story, the model attempts to restore cached rows, populates the local user cache, and displays the locally saved subset without querying Telegram after expiry.
 - Limitations remain: only viewer pages already fetched are retained; partial pagination stays partial; cache is local to this installation and is lost if app data/Keystore key is lost. Channel reaction/repost lists are not included. No Telethon runtime or second login/session store is added.
 - This is a source overlay implementation, not a verified build. Overlay application, Java/Gradle compilation, APK, emulator and physical-device tests are still required.
+
+
+## 2026-12-26 — Story Viewer Vault validation rerun
+- First run #103 failed closed because the import anchor used a literal escaped newline instead of the actual newline in the pinned upstream source. No unsafe source edit was applied.
+- Corrected the anchor in commit `75627527fc0673f13c1e37dae8eef1d1deb8ca5e`.
+- Run #104 (`52001566999`) completed with success. All steps passed: Python syntax, pinned source restore and SHA verification, overlay application, and verifier checks for encrypted account/story-scoped viewer caching and expiry restore path.
+- Remaining test gap: no Java/Gradle compilation, APK artifact, emulator, or physical-device validation has been completed.
