@@ -218,7 +218,7 @@ require(
     "TMessagesProj/src/main/java/org/telegram/ui/DictatorWelcome.java",
     ("showOnce(Activity activity)", "welcome_preview_seen", "https://t.me/Dictator_channel2",
      "Intent.ACTION_VIEW", "DictatorWelcomeJoin", "DictatorWelcomeContinue",
-     "Membership verification is not configured yet", "setCancelable(false)"),
+     "Preview mode is deliberately non-enforcing", "setCancelable(false)"),
 )
 require(
     "TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java",
@@ -237,3 +237,8 @@ for rel in (
             raise SystemExit(f"Expected exactly one localized string {name} in {rel}")
 
 print("First-launch welcome checks passed: official channel link, honest non-enforcing preview disclosure, one-time continue state, and EN/AR strings.")
+
+require(
+    "TMessagesProj/src/main/res/values/strings.xml",
+    ("Membership verification is not configured yet",),
+)

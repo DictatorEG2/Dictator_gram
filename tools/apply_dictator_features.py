@@ -2420,8 +2420,8 @@ print("Completed Safe Content Guard hooks for frozen lists, message/public-post 
 launch_activity = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java"
 patch_once(
     launch_activity,
-    "        setContentView(frameLayout);\\n",
-    "        setContentView(frameLayout);\\n"
+    "        setContentView(frameLayout);\n",
+    "        setContentView(frameLayout);\n"
     "        AndroidUtilities.runOnUIThread(() -> DictatorWelcome.showOnce(this), 1200);\\n",
 )
 
