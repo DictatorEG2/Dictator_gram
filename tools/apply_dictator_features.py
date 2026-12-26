@@ -2422,7 +2422,7 @@ patch_once(
     launch_activity,
     "        setContentView(frameLayout);\n",
     "        setContentView(frameLayout);\n"
-    "        AndroidUtilities.runOnUIThread(() -> DictatorWelcome.showOnce(this), 1200);\\n",
+    "        AndroidUtilities.runOnUIThread(() -> DictatorWelcome.showOnce(this), 1200);\n",
 )
 
 welcome = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DictatorWelcome.java"
