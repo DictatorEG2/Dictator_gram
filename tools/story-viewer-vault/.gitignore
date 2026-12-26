@@ -1,5 +1,0 @@
-*.session
-*.session-journal
-*.vault
-*.vault.tmp
-__pycache__/

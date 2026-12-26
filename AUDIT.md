@@ -344,3 +344,12 @@ A repository-wide code search at the pinned revision found additional arrays and
 - Feasible local-only design: save fetched viewer IDs and view timestamps in an AES-GCM encrypted Android Keystore-backed local cache, keyed to the logged-in Telegram user, account slot, story peer and story ID. On expiry, show only the cached list and restore user profiles from the existing local MessagesStorage database. No custom server or expired-view API request is needed.
 - Important limits: users not fetched before expiry cannot be recovered; partial pagination stays partial; local data is installation-specific and is lost if app data/Keystore is lost; no cross-device sync; do not bypass Telegram's Premium/server rules.
 - Code implementation and tests are still pending; this entry is an evidence-based design decision, not a claim of completion.
+
+
+## 2026-12-26 — Telethon capabilities belong inside Dictator Gram
+- Clarification: the user wants Telethon-style user-account capabilities integrated into the native Dictator Gram Android app, not a separate Termux companion script.
+- Dictator Gram remains based on the pinned official Telegram Android/MTProto client. Do not embed a Python runtime or Telethon as a parallel login/session stack.
+- Port only the needed, officially supported MTProto behavior into the existing Java client, reusing its authenticated account sessions, network layer, rate-limit handling, local user cache and lifecycle.
+- Immediate target: native Story Viewer Vault. Hook the existing SelfStoryViewsPage paginated viewer responses, save only ordinary viewer rows returned by Telegram to an account/story-scoped AES-GCM Android Keystore cache, and render cached rows after Telegram's normal expiry gate. Do not make expired-view requests, fabricate entries, or promise recovery of viewers never fetched.
+- The standalone tools/story-viewer-vault helper was a misunderstanding and is removed. No Termux/Python setup is part of the app feature.
+- Next work: implement the native Java overlay against exact pinned-source anchors, extend the overlay verifier, run overlay validation, then separately attempt Java/Gradle compilation and APK/device tests. Do not claim those tests passed until confirmed.

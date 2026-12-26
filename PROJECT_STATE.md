@@ -193,3 +193,12 @@
 - Pinned-source review of SelfStoryViewsPage.ViewsModel confirms that Telegram stops returning non-Premium viewer lists after the expiry window. A local encrypted snapshot can preserve only viewer rows actually fetched before expiry; it cannot recover viewers that were never loaded, discover new viewers after expiry, or sync to another installation.
 - Proposed local Story Viewer Vault acceptance criteria: AES-GCM encrypted on-device cache; scope by signed-in Telegram user ID, account slot, story owner peer and story ID; bounded storage; restore cached rows only after Telegram expiry; never issue an expired-view request or fabricate viewers; restore locally stored user profiles; disclose that partially loaded lists remain partial. No separate server required.
 - This is a source-reviewed implementation plan only. The Story Viewer Vault code has not yet been committed or tested. Continue with guarded overlay implementation, then validate overlay, Java/Gradle build, APK, emulator and physical device separately.
+
+
+## 2026-12-26 — Telethon capabilities belong inside Dictator Gram
+- Clarification: the user wants Telethon-style user-account capabilities integrated into the native Dictator Gram Android app, not a separate Termux companion script.
+- Dictator Gram remains based on the pinned official Telegram Android/MTProto client. Do not embed a Python runtime or Telethon as a parallel login/session stack.
+- Port only the needed, officially supported MTProto behavior into the existing Java client, reusing its authenticated account sessions, network layer, rate-limit handling, local user cache and lifecycle.
+- Immediate target: native Story Viewer Vault. Hook the existing SelfStoryViewsPage paginated viewer responses, save only ordinary viewer rows returned by Telegram to an account/story-scoped AES-GCM Android Keystore cache, and render cached rows after Telegram's normal expiry gate. Do not make expired-view requests, fabricate entries, or promise recovery of viewers never fetched.
+- The standalone tools/story-viewer-vault helper was a misunderstanding and is removed. No Termux/Python setup is part of the app feature.
+- Next work: implement the native Java overlay against exact pinned-source anchors, extend the overlay verifier, run overlay validation, then separately attempt Java/Gradle compilation and APK/device tests. Do not claim those tests passed until confirmed.
