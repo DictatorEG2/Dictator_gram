@@ -2531,9 +2531,13 @@ patch_once(
 )
 patch_once(
     story_page,
-    """                        MessagesController.getInstance(currentAccount).putUsers(res.users, false);
+    """                        TL_stories.StoryViewsList res = (TL_stories.StoryViewsList) response;
+                        MessagesController.getInstance(currentAccount).getStoriesController().applyStoryViewsBlocked(res);
+                        MessagesController.getInstance(currentAccount).putUsers(res.users, false);
                         MessagesController.getInstance(currentAccount).putChats(res.chats, false);""",
-    """                        MessagesController.getInstance(currentAccount).putUsers(res.users, false);
+    """                        TL_stories.StoryViewsList res = (TL_stories.StoryViewsList) response;
+                        MessagesController.getInstance(currentAccount).getStoriesController().applyStoryViewsBlocked(res);
+                        MessagesController.getInstance(currentAccount).putUsers(res.users, false);
                         DictatorStoryViewVault.save(currentAccount, dialogId, storyItem.id, res.views, res.users);
                         MessagesController.getInstance(currentAccount).putChats(res.chats, false);""",
 )

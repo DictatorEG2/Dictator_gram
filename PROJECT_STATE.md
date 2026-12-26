@@ -202,3 +202,11 @@
 - Immediate target: native Story Viewer Vault. Hook the existing SelfStoryViewsPage paginated viewer responses, save only ordinary viewer rows returned by Telegram to an account/story-scoped AES-GCM Android Keystore cache, and render cached rows after Telegram's normal expiry gate. Do not make expired-view requests, fabricate entries, or promise recovery of viewers never fetched.
 - The standalone tools/story-viewer-vault helper was a misunderstanding and is removed. No Termux/Python setup is part of the app feature.
 - Next work: implement the native Java overlay against exact pinned-source anchors, extend the overlay verifier, run overlay validation, then separately attempt Java/Gradle compilation and APK/device tests. Do not claim those tests passed until confirmed.
+
+
+## Native Story Viewer Vault implementation — 2026-12-26
+- Added `DictatorStoryViewVault.java` to the overlay generator. It captures only ordinary `TL_storyView` rows from the existing `SelfStoryViewsPage` MTProto response; it issues no extra Telegram requests and uses the already authenticated account.
+- Records are encrypted with AES-GCM using an Android Keystore key and scoped by Telegram owner ID, local account slot, story peer ID and story ID. Each story is bounded to 5,000 viewer records. Names/usernames and returned view timestamps are cached for display.
+- When Telegram's normal expiry gate is active for a non-channel story, the model attempts to restore cached rows, populates the local user cache, and displays the locally saved subset without querying Telegram after expiry.
+- Limitations remain: only viewer pages already fetched are retained; partial pagination stays partial; cache is local to this installation and is lost if app data/Keystore key is lost. Channel reaction/repost lists are not included. No Telethon runtime or second login/session store is added.
+- This is a source overlay implementation, not a verified build. Overlay application, Java/Gradle compilation, APK, emulator and physical-device tests are still required.
