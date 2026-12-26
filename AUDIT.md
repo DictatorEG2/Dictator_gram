@@ -336,3 +336,11 @@ A repository-wide code search at the pinned revision found additional arrays and
 - GitHub Actions run #97 / ID 50578012005 passed on code head 2059214d064951ec43af702ecd42decd8e2f8c00. Python syntax, pinned source restoration and revision check, overlay application, and all overlay verifier checks succeeded.
 - The prior run #96 failed on a verifier substring-format mismatch, not on patch application; the verifier was corrected and #97 passed.
 - Passing this workflow does not imply Java compilation, Gradle build, APK generation, emulator/device tests, or release readiness.
+
+
+## 2026-12-26 — Story viewer persistence without a private server
+- Inspected the exact pinned Telegram Android source at 4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7, specifically Stories/SelfStoryViewsPage.java.
+- ViewsModel uses StoriesUtilities.hasExpiredViews and blocks loadNext() when the viewer list expires for a non-Premium account. Before expiry, viewers arrive in paginated TL_stories_getStoryViewsList responses; the normal Telegram storage path persists returned user/chat records.
+- Feasible local-only design: save fetched viewer IDs and view timestamps in an AES-GCM encrypted Android Keystore-backed local cache, keyed to the logged-in Telegram user, account slot, story peer and story ID. On expiry, show only the cached list and restore user profiles from the existing local MessagesStorage database. No custom server or expired-view API request is needed.
+- Important limits: users not fetched before expiry cannot be recovered; partial pagination stays partial; local data is installation-specific and is lost if app data/Keystore is lost; no cross-device sync; do not bypass Telegram's Premium/server rules.
+- Code implementation and tests are still pending; this entry is an evidence-based design decision, not a claim of completion.

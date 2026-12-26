@@ -185,3 +185,11 @@
 - Overlay validation run #100 (ID `51963758779`) on commit `7cbaeff90b4b93ed0b6e13c918d7e46f55afd8a9` completed successfully. Python syntax, pinned source restore/revision check, overlay application and verifier all passed.
 - This is overlay integration validation only. Java/Gradle compilation, APK creation, emulator testing and physical-device testing remain unverified. The mandatory server-side channel membership gate remains OPEN until a secure server-side bot/admin verification service is configured; do not represent the preview as enforcement.
 - Continue preserving every item in `APPROVED_FEATURES.md`. No notification work, paid infrastructure, main-branch change, signing-key change or release was performed.
+
+
+## 2026-12-26 — Remaining approved scope resumed
+- User instructed to resume implementation of the remaining approved Dictator Gram features; no scope is dropped. Continue on feature/full-approved-scope only. Do not touch main, signing configuration, or paid infrastructure. Firebase and notification work remain excluded.
+- User requested story viewers to remain visible after their normal Telegram viewer-list expiry without adding a private server.
+- Pinned-source review of SelfStoryViewsPage.ViewsModel confirms that Telegram stops returning non-Premium viewer lists after the expiry window. A local encrypted snapshot can preserve only viewer rows actually fetched before expiry; it cannot recover viewers that were never loaded, discover new viewers after expiry, or sync to another installation.
+- Proposed local Story Viewer Vault acceptance criteria: AES-GCM encrypted on-device cache; scope by signed-in Telegram user ID, account slot, story owner peer and story ID; bounded storage; restore cached rows only after Telegram expiry; never issue an expired-view request or fabricate viewers; restore locally stored user profiles; disclose that partially loaded lists remain partial. No separate server required.
+- This is a source-reviewed implementation plan only. The Story Viewer Vault code has not yet been committed or tested. Continue with guarded overlay implementation, then validate overlay, Java/Gradle build, APK, emulator and physical device separately.
