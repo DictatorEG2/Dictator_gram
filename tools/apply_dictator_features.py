@@ -2626,8 +2626,9 @@ public final class DictatorStoryViewVault {
     public static synchronized void save(int account, long peerId, long storyId,
             ArrayList<TL_stories.StoryView> views, ArrayList<TLRPC.User> responseUsers) {
         Context context = context();
+        long ownerId = UserConfig.getInstance(account).getClientUserId();
         if (context == null || views == null || views.isEmpty()
-                || UserConfig.getInstance(account).getClientUserId() == 0) return;
+                || ownerId == 0 || peerId != ownerId) return;
         try {
             String key = storageKey(account, peerId, storyId);
             SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -2666,7 +2667,7 @@ public final class DictatorStoryViewVault {
                 ArrayList<JSONObject> rows = new ArrayList<>();
                 Iterator<String> keys = viewers.keys();
                 while (keys.hasNext()) rows.add(viewers.getJSONObject(keys.next()));
-                rows.sort((a, b) -> Integer.compare(a.optInt("date"), b.optInt("date")));
+                java.util.Collections.sort(rows, (a, b) -> Integer.compare(a.optInt("date"), b.optInt("date")));
                 JSONObject bounded = new JSONObject();
                 for (int i = Math.max(0, rows.size() - MAX_VIEWERS_PER_STORY); i < rows.size(); i++) {
                     JSONObject row = rows.get(i);
@@ -2686,7 +2687,8 @@ public final class DictatorStoryViewVault {
             int account, long peerId, long storyId) {
         ArrayList<TL_stories.TL_storyView> result = new ArrayList<>();
         Context context = context();
-        if (context == null || UserConfig.getInstance(account).getClientUserId() == 0) return result;
+        long ownerId = UserConfig.getInstance(account).getClientUserId();
+        if (context == null || ownerId == 0 || peerId != ownerId) return result;
         try {
             String encoded = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .getString(storageKey(account, peerId, storyId), null);
@@ -2721,3 +2723,13 @@ public final class DictatorStoryViewVault {
     }
 }
 """, encoding="utf-8")
+
+patch_once(
+    story_page,
+    """            if (!isExpiredViews) {
+                initial = true;
+                if (storyItem.views != null && isDefault) {""",
+    """            if (!isExpiredViews) {
+                initial = views.isEmpty();
+                if (views.isEmpty() && storyItem.views != null && isDefault) {""",
+)
