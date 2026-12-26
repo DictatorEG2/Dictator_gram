@@ -2503,8 +2503,8 @@ print("Applied first-launch official-channel welcome in explicitly non-enforcing
 story_page = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/Stories/SelfStoryViewsPage.java"
 patch_once(
     story_page,
-    "import org.telegram.ui.ProfileActivity;\\n",
-    "import org.telegram.ui.ProfileActivity;\\nimport org.telegram.ui.DictatorStoryViewVault;\\n",
+    "import org.telegram.ui.ProfileActivity;\n",
+    "import org.telegram.ui.ProfileActivity;\nimport org.telegram.ui.DictatorStoryViewVault;\n",
 )
 patch_once(
     story_page,
