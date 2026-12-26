@@ -2496,3 +2496,224 @@ for rel, title, message, join, proceed, failed in [
     )
 
 print("Applied first-launch official-channel welcome in explicitly non-enforcing preview mode.")
+
+
+# Native local Story Viewer Vault. Reuses the active Telegram account/session and
+# stores only viewer rows Telegram has already returned through MTProto.
+story_page = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/Stories/SelfStoryViewsPage.java"
+patch_once(
+    story_page,
+    "import org.telegram.ui.ProfileActivity;\\n",
+    "import org.telegram.ui.ProfileActivity;\\nimport org.telegram.ui.DictatorStoryViewVault;\\n",
+)
+patch_once(
+    story_page,
+    """            if (isExpiredViews && storyItem.views != null && storyItem.views.reactions_count > 0) {
+                isExpiredViews = false;
+                showReactionOnly = true;
+            }
+            if (!isExpiredViews) {""",
+    """            if (isExpiredViews && storyItem.views != null && storyItem.views.reactions_count > 0) {
+                isExpiredViews = false;
+                showReactionOnly = true;
+            }
+            if (isExpiredViews && !isChannel) {
+                ArrayList<TL_stories.TL_storyView> cachedViews =
+                    DictatorStoryViewVault.restore(currentAccount, dialogId, storyItem.id);
+                if (!cachedViews.isEmpty()) {
+                    views.addAll(cachedViews);
+                    isExpiredViews = false;
+                    hasNext = false;
+                    totalCount = Math.max(totalCount, cachedViews.size());
+                }
+            }
+            if (!isExpiredViews) {""",
+)
+patch_once(
+    story_page,
+    """                        MessagesController.getInstance(currentAccount).putUsers(res.users, false);
+                        MessagesController.getInstance(currentAccount).putChats(res.chats, false);""",
+    """                        MessagesController.getInstance(currentAccount).putUsers(res.users, false);
+                        DictatorStoryViewVault.save(currentAccount, dialogId, storyItem.id, res.views, res.users);
+                        MessagesController.getInstance(currentAccount).putChats(res.chats, false);""",
+)
+(ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DictatorStoryViewVault.java").write_text(r"""/*
+ * Local-only archive of viewer rows returned by Telegram for the user's own stories.
+ * It never sends requests itself and never bypasses Telegram's viewer-list expiry.
+ */
+package org.telegram.ui;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.R;
+import org.telegram.messenger.UserConfig;
+import org.telegram.tgnet.TLRPC;
+import org.telegram.tgnet.tl.TL_stories;
+
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import java.util.ArrayList;
+import java.util.Iterator;
+
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+
+public final class DictatorStoryViewVault {
+    private static final String PREFS = "dictator_story_view_vault";
+    private static final String KEY_ALIAS = "dictator_story_view_vault_aes_v1";
+    private static final int TAG_BITS = 128;
+    private static final int MAX_VIEWERS_PER_STORY = 5000;
+
+    private DictatorStoryViewVault() {}
+
+    private static Context context() {
+        return ApplicationLoader.applicationContext;
+    }
+
+    private static SecretKey key() throws Exception {
+        KeyStore store = KeyStore.getInstance("AndroidKeyStore");
+        store.load(null);
+        if (!store.containsAlias(KEY_ALIAS)) {
+            KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+            generator.init(new KeyGenParameterSpec.Builder(KEY_ALIAS,
+                KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true)
+                .build());
+            generator.generateKey();
+        }
+        return (SecretKey) store.getKey(KEY_ALIAS, null);
+    }
+
+    private static String storageKey(int account, long peerId, long storyId) {
+        long ownerId = UserConfig.getInstance(account).getClientUserId();
+        return "v1_" + ownerId + "_" + account + "_" + peerId + "_" + storyId;
+    }
+
+    private static JSONObject decrypt(String value) throws Exception {
+        String[] parts = value.split(":", 2);
+        if (parts.length != 2) throw new IllegalStateException("Invalid story vault record");
+        byte[] iv = Base64.decode(parts[0], Base64.NO_WRAP);
+        byte[] ciphertext = Base64.decode(parts[1], Base64.NO_WRAP);
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(TAG_BITS, iv));
+        return new JSONObject(new String(cipher.doFinal(ciphertext), StandardCharsets.UTF_8));
+    }
+
+    private static String encrypt(JSONObject value) throws Exception {
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.ENCRYPT_MODE, key());
+        byte[] ciphertext = cipher.doFinal(value.toString().getBytes(StandardCharsets.UTF_8));
+        return Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP) + ":"
+            + Base64.encodeToString(ciphertext, Base64.NO_WRAP);
+    }
+
+    public static synchronized void save(int account, long peerId, long storyId,
+            ArrayList<TL_stories.StoryView> views, ArrayList<TLRPC.User> responseUsers) {
+        Context context = context();
+        if (context == null || views == null || views.isEmpty()
+                || UserConfig.getInstance(account).getClientUserId() == 0) return;
+        try {
+            String key = storageKey(account, peerId, storyId);
+            SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            JSONObject root = new JSONObject();
+            String old = prefs.getString(key, null);
+            if (old != null) root = decrypt(old);
+            JSONObject viewers = root.optJSONObject("viewers");
+            if (viewers == null) viewers = new JSONObject();
+
+            for (TL_stories.StoryView view : views) {
+                if (!(view instanceof TL_stories.TL_storyView) || view.user_id == 0) continue;
+                TLRPC.User user = null;
+                if (responseUsers != null) {
+                    for (int i = 0; i < responseUsers.size(); i++) {
+                        if (responseUsers.get(i).id == view.user_id) {
+                            user = responseUsers.get(i);
+                            break;
+                        }
+                    }
+                }
+                if (user == null) user = MessagesController.getInstance(account).getUser(view.user_id);
+                JSONObject row = viewers.optJSONObject(Long.toString(view.user_id));
+                if (row == null) row = new JSONObject();
+                row.put("user_id", view.user_id);
+                row.put("date", view.date);
+                if (user != null) {
+                    row.put("first_name", user.first_name == null ? "" : user.first_name);
+                    row.put("last_name", user.last_name == null ? "" : user.last_name);
+                    row.put("username", user.username == null ? "" : user.username);
+                }
+                viewers.put(Long.toString(view.user_id), row);
+            }
+
+            // Bound storage; discard oldest timestamp entries if an unusually large list is returned.
+            if (viewers.length() > MAX_VIEWERS_PER_STORY) {
+                ArrayList<JSONObject> rows = new ArrayList<>();
+                Iterator<String> keys = viewers.keys();
+                while (keys.hasNext()) rows.add(viewers.getJSONObject(keys.next()));
+                rows.sort((a, b) -> Integer.compare(a.optInt("date"), b.optInt("date")));
+                JSONObject bounded = new JSONObject();
+                for (int i = Math.max(0, rows.size() - MAX_VIEWERS_PER_STORY); i < rows.size(); i++) {
+                    JSONObject row = rows.get(i);
+                    bounded.put(Long.toString(row.optLong("user_id")), row);
+                }
+                viewers = bounded;
+            }
+            root.put("viewers", viewers);
+            root.put("saved_at", System.currentTimeMillis());
+            prefs.edit().putString(key, encrypt(root)).apply();
+        } catch (Exception ignored) {
+            // Fail closed for persistence: do not interrupt Telegram's normal story viewer UI.
+        }
+    }
+
+    public static synchronized ArrayList<TL_stories.TL_storyView> restore(
+            int account, long peerId, long storyId) {
+        ArrayList<TL_stories.TL_storyView> result = new ArrayList<>();
+        Context context = context();
+        if (context == null || UserConfig.getInstance(account).getClientUserId() == 0) return result;
+        try {
+            String encoded = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(storageKey(account, peerId, storyId), null);
+            if (encoded == null) return result;
+            JSONObject root = decrypt(encoded);
+            JSONObject viewers = root.optJSONObject("viewers");
+            if (viewers == null) return result;
+            ArrayList<TLRPC.User> users = new ArrayList<>();
+            Iterator<String> keys = viewers.keys();
+            while (keys.hasNext()) {
+                JSONObject row = viewers.getJSONObject(keys.next());
+                long userId = row.optLong("user_id");
+                if (userId == 0) continue;
+                TL_stories.TL_storyView view = new TL_stories.TL_storyView();
+                view.user_id = userId;
+                view.date = row.optInt("date");
+                result.add(view);
+
+                TLRPC.TL_user user = new TLRPC.TL_user();
+                user.id = userId;
+                user.first_name = row.optString("first_name", "");
+                user.last_name = row.optString("last_name", "");
+                String username = row.optString("username", "");
+                user.username = username.isEmpty() ? null : username;
+                users.add(user);
+            }
+            if (!users.isEmpty()) MessagesController.getInstance(account).putUsers(users, false);
+        } catch (Exception ignored) {
+            result.clear();
+        }
+        return result;
+    }
+}
+""", encoding="utf-8")

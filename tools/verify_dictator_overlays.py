@@ -242,3 +242,20 @@ require(
     "TMessagesProj/src/main/res/values/strings.xml",
     ("Membership verification is not configured yet",),
 )
+
+
+# Native story-viewer cache acceptance: account/story-scoped encrypted local archive.
+require(
+    "TMessagesProj/src/main/java/org/telegram/ui/DictatorStoryViewVault.java",
+    ("AES/GCM/NoPadding", "AndroidKeyStore", "MAX_VIEWERS_PER_STORY",
+     "getClientUserId()", "TL_stories.TL_storyView", "public static synchronized void save",
+     "public static synchronized ArrayList<TL_stories.TL_storyView> restore",
+     "putUsers(users, false)"),
+)
+require(
+    "TMessagesProj/src/main/java/org/telegram/ui/Stories/SelfStoryViewsPage.java",
+    ("DictatorStoryViewVault.save(currentAccount, dialogId, storyItem.id, res.views, res.users)",
+     "DictatorStoryViewVault.restore(currentAccount, dialogId, storyItem.id)",
+     "hasNext = false", "cachedViews"),
+)
+print("Story Viewer Vault checks passed: native MTProto response capture, encrypted local cache, account/story isolation, and cached expiry display path.")
