@@ -176,3 +176,12 @@
 - All workflow steps passed: Python overlay syntax, pinned-source restore/revision check, application of all current overlays, and overlay verifier including Safe Content Guard checks.
 - This is overlay application/token/XML validation only. It is not Java/Gradle compilation, APK creation, emulator testing, or physical-device testing.
 - Documentation-only follow-up commits: PROJECT_STATE 18738fb359c3637f20e635b17ba4338ac7afad18; AUDIT 9baac4e8236ed0a6cba28379475e556b5cb4434d.
+
+
+## 2026-12-26 — First-launch welcome preview and validation
+- Added a branded first-launch welcome dialog in `DictatorWelcome.java`, linked to the official channel `https://t.me/Dictator_channel2`, with English and Arabic strings.
+- Choosing Continue in preview records a local one-time preference. The screen explicitly states that membership verification is not configured and preview mode is non-enforcing; tapping Join does not falsely mark membership as verified.
+- Updated the overlay generator and acceptance verifier so the welcome class, LaunchActivity integration and localized resources are regenerated and checked from the pinned Telegram source.
+- Overlay validation run #100 (ID `51963758779`) on commit `7cbaeff90b4b93ed0b6e13c918d7e46f55afd8a9` completed successfully. Python syntax, pinned source restore/revision check, overlay application and verifier all passed.
+- This is overlay integration validation only. Java/Gradle compilation, APK creation, emulator testing and physical-device testing remain unverified. The mandatory server-side channel membership gate remains OPEN until a secure server-side bot/admin verification service is configured; do not represent the preview as enforcement.
+- Continue preserving every item in `APPROVED_FEATURES.md`. No notification work, paid infrastructure, main-branch change, signing-key change or release was performed.
