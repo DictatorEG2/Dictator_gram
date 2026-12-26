@@ -2413,3 +2413,86 @@ for rel, blocked_open in [
     )
 
 print("Completed Safe Content Guard hooks for frozen lists, message/public-post search, direct chat opens and close-after-mark.")
+
+
+# First-launch official-channel welcome. Membership enforcement intentionally remains
+# non-enforcing until a real server-side verifier is configured; never trust a local tap.
+launch_activity = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java"
+patch_once(
+    launch_activity,
+    "        setContentView(frameLayout);\\n",
+    "        setContentView(frameLayout);\\n"
+    "        AndroidUtilities.runOnUIThread(() -> DictatorWelcome.showOnce(this), 1200);\\n",
+)
+
+welcome = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DictatorWelcome.java"
+welcome.write_text(r"""/*
+ * Dictator_gram first-launch welcome.
+ * Preview mode is deliberately non-enforcing until secure server-side membership
+ * verification is configured. A local button press is never treated as proof.
+ */
+package org.telegram.ui;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.widget.Toast;
+
+import org.telegram.messenger.R;
+
+public final class DictatorWelcome {
+    private static final String PREFS = "dictator_first_launch";
+    private static final String SEEN = "welcome_preview_seen";
+    private static final String OFFICIAL_CHANNEL = "https://t.me/Dictator_channel2";
+
+    private DictatorWelcome() {}
+
+    public static void showOnce(Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        SharedPreferences preferences = activity.getSharedPreferences(PREFS, Activity.MODE_PRIVATE);
+        if (preferences.getBoolean(SEEN, false)) return;
+
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+            .setTitle(R.string.DictatorWelcomeTitle)
+            .setMessage(R.string.DictatorWelcomeMessage)
+            .setPositiveButton(R.string.DictatorWelcomeJoin, (d, which) -> {
+                try {
+                    activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(OFFICIAL_CHANNEL)));
+                } catch (Exception e) {
+                    Toast.makeText(activity, R.string.DictatorWelcomeOpenFailed, Toast.LENGTH_LONG).show();
+                }
+            })
+            .setNegativeButton(R.string.DictatorWelcomeContinue, (d, which) ->
+                preferences.edit().putBoolean(SEEN, true).apply())
+            .create();
+        dialog.setCancelable(false);
+        dialog.setCanceledOnTouchOutside(false);
+        dialog.show();
+    }
+}
+""", encoding="utf-8")
+
+for rel, title, message, join, proceed, failed in [
+    ("TMessagesProj/src/main/res/values/strings.xml",
+     "Welcome to Dictator Gram",
+     "Join the official channel. Membership verification is not configured yet, so this is a non-enforcing preview. Continuing does not verify membership.",
+     "Join official channel", "Continue in preview", "Could not open the official channel"),
+    ("TMessagesProj/src/main/res/values-ar/strings.xml",
+     "مرحبًا بك في Dictator Gram",
+     "انضم إلى القناة الرسمية. التحقق من العضوية غير مُعدّ بعد، لذلك هذه معاينة غير مُلزمة. المتابعة لا تعني التحقق من عضويتك.",
+     "الانضمام إلى القناة الرسمية", "المتابعة في وضع المعاينة", "تعذر فتح القناة الرسمية"),
+]:
+    patch_once(
+        ROOT / rel,
+        "</resources>",
+        f"""    <string name="DictatorWelcomeTitle">{title}</string>
+    <string name="DictatorWelcomeMessage">{message}</string>
+    <string name="DictatorWelcomeJoin">{join}</string>
+    <string name="DictatorWelcomeContinue">{proceed}</string>
+    <string name="DictatorWelcomeOpenFailed">{failed}</string>
+</resources>""",
+    )
+
+print("Applied first-launch official-channel welcome in explicitly non-enforcing preview mode.")

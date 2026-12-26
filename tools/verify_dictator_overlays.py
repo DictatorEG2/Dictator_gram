@@ -212,3 +212,28 @@ require(
 )
 
 print("Safe Content Guard checks passed: encrypted user-scoped manual list, dialogs/folders/frozen list filtering, peer/message/public-post search filtering, direct chat-open guard, and EN/AR block notice.")
+
+
+require(
+    "TMessagesProj/src/main/java/org/telegram/ui/DictatorWelcome.java",
+    ("showOnce(Activity activity)", "welcome_preview_seen", "https://t.me/Dictator_channel2",
+     "Intent.ACTION_VIEW", "DictatorWelcomeJoin", "DictatorWelcomeContinue",
+     "Membership verification is not configured yet", "setCancelable(false)"),
+)
+require(
+    "TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java",
+    ("DictatorWelcome.showOnce(this)", "AndroidUtilities.runOnUIThread"),
+)
+for rel in (
+    "TMessagesProj/src/main/res/values/strings.xml",
+    "TMessagesProj/src/main/res/values-ar/strings.xml",
+):
+    path = root / rel
+    tree = ET.parse(path)
+    names = [node.attrib.get("name") for node in tree.getroot().findall("string")]
+    for name in ("DictatorWelcomeTitle", "DictatorWelcomeMessage", "DictatorWelcomeJoin",
+                 "DictatorWelcomeContinue", "DictatorWelcomeOpenFailed"):
+        if names.count(name) != 1:
+            raise SystemExit(f"Expected exactly one localized string {name} in {rel}")
+
+print("First-launch welcome checks passed: official channel link, honest non-enforcing preview disclosure, one-time continue state, and EN/AR strings.")
