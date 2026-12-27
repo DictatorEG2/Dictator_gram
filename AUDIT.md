@@ -368,3 +368,10 @@ A repository-wide code search at the pinned revision found additional arrays and
 - Corrected the anchor in commit `75627527fc0673f13c1e37dae8eef1d1deb8ca5e`.
 - Run #104 (`52001566999`) completed with success. All steps passed: Python syntax, pinned source restore and SHA verification, overlay application, and verifier checks for encrypted account/story-scoped viewer caching and expiry restore path.
 - Remaining test gap: no Java/Gradle compilation, APK artifact, emulator, or physical-device validation has been completed.
+
+
+## 2026-12-27 — Multi-account capacity source review
+- Reviewed the exact pinned Telegram Android source at `4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7`, specifically `UserConfig.java`.
+- Upstream defines `MAX_ACCOUNT_DEFAULT_COUNT = 3` and `MAX_ACCOUNT_COUNT = 4`; account instance arrays and account-validity checks use the maximum. Therefore the pinned client has a fourth account slot beyond the default three, but it is **not unlimited**.
+- Dictator Gram's in-chat switch action is guarded by Telegram's active-account selector and rejects unsupported contexts (secret chats, topics/thread mode, and non-group/user chat modes). It reopens the same ordinary group/channel under the selected account; it does not migrate drafts, reply targets, access hashes, or topic state.
+- Source inspection is not end-to-end proof that a fourth account can be added and switched on a device. The fourth-slot login/add flow, isolation, and in-chat switching still require Java/Gradle compilation and runtime testing. No global account-limit change was made because increasing the upstream constant requires auditing every account-indexed array and lifecycle path.
