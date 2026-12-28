@@ -225,3 +225,11 @@
 - The overlay now targets Java account arrays/loops, native JNI arrays/loops, account-add screens, and stale Premium-only account-limit messaging. Existing account data remains stored in separate Telegram account slots; no migration or deletion is intended.
 - Dictator_Tools- has been reintroduced into this repository as project instructions and focused skills (workflow, DUCS routing, architecture/performance, code review, and test engineering). The central toolkit remains separate; no runtime dependency or external package is added.
 - Overlay application and verifier checks are required before treating this change as accepted. Java/Gradle compilation, APK, seven-account login/switch runtime, emulator, and physical-device tests remain outstanding until independently confirmed.
+
+
+## 2026-12-28 — Seven-account gate review follow-up
+- Static review found that the first seven-slot overlay still left Premium-only account reservation/limit branches in the three account-add entry points. The overlay now removes those branches and the free-slot subtraction from UserInfoActivity, LogoutActivity, and MainTabsActivity.
+- Premium checks used by unrelated features (for example animated emoji and app icons) remain unchanged; the change is limited to account capacity.
+- The acceptance verifier now checks all three entry points for residual Premium account gates and limit-sheet calls.
+- Follow-up validation run #110 (ID 52382639300, head 897c9d7ef70db25bc19d8988868862e788ea8378) is in progress. Python syntax validation has passed; pinned-source restoration and overlay acceptance checks have not yet completed.
+- No Java/Gradle compile, native build, APK, emulator, or device test has been performed for this follow-up.
