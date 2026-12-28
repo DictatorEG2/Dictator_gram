@@ -299,3 +299,34 @@ require(
      "ConnectedAccountsLimitSubtitle, UserConfig.MAX_ACCOUNT_COUNT"),
 )
 print("Seven-account capacity checks passed: Java/native slot parity, seven-slot account UI, and no old Premium account gate.")
+
+
+# Local inbox category acceptance: only the ordinary main inbox is filtered.
+require(
+    "TMessagesProj/src/main/java/org/telegram/ui/DictatorInboxCategories.java",
+    ("public static final int PEOPLE", "public static final int GROUPS",
+     "public static final int BOTS", "public static final int CHANNELS",
+     "user.bot", "UserObject.isDeleted", "UserObject.isService",
+     "ChatObject.isMegagroup", "ChatObject.isChannel",
+     "SharedPreferences", "owner + \"_\" + account"),
+)
+require(
+    "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
+    ("import org.telegram.ui.DictatorInboxCategories;",
+     "DictatorInboxCategories.filter(currentAccount, sourceDialogs)",
+     "DictatorInboxCategories.showPicker(getParentActivity(), currentAccount",
+     "menu.addItem(9007"),
+)
+for rel in (
+    "TMessagesProj/src/main/res/values/strings.xml",
+    "TMessagesProj/src/main/res/values-ar/strings.xml",
+):
+    path = root / rel
+    tree = ET.parse(path)
+    names = [node.attrib.get("name") for node in tree.getroot().findall("string")]
+    for name in ("DictatorInboxCategoriesTitle", "DictatorInboxAll",
+                 "DictatorInboxPeople", "DictatorInboxGroups",
+                 "DictatorInboxBots", "DictatorInboxChannels"):
+        if names.count(name) != 1:
+            raise SystemExit(f"Expected exactly one {name} in {rel}")
+print("Inbox taxonomy checks passed: local account-scoped selection, Telegram peer flags, isolated main-inbox hook, and EN/AR strings.")
