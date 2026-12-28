@@ -2817,3 +2817,175 @@ patch_once(
     "LocaleController.formatString(R.string.ConnectedAccountsLimitSubtitle, UserConfig.MAX_ACCOUNT_COUNT)",
 )
 print("Applied seven-account capacity across Java slots, native JNI slots, and account-management UI.")
+
+
+# Dictator local inbox taxonomy. This is deliberately separate from Telegram's
+# server-backed FilterTabsView and only applies to the ordinary main inbox.
+dialogs_activity = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java"
+patch_once(
+    dialogs_activity,
+    "import org.telegram.ui.DictatorSafeContent;\\n",
+    "import org.telegram.ui.DictatorSafeContent;\\nimport org.telegram.ui.DictatorInboxCategories;\\n",
+)
+patch_once(
+    dialogs_activity,
+    """            return messagesController.dialogsUnreadOnly;
+            }
+            return messagesController.getDialogs(folderId);
+        } else if (dialogsType == DIALOGS_TYPE_WIDGET""",
+    """            return DictatorInboxCategories.filter(
+                currentAccount,
+                messagesController.dialogsUnreadOnly
+            );
+            }
+            ArrayList<TLRPC.Dialog> sourceDialogs = messagesController.getDialogs(folderId);
+            if (initialDialogsType == DIALOGS_TYPE_DEFAULT && folderId == 0
+                    && communityId == 0 && !onlySelect && !searching) {
+                return DictatorInboxCategories.filter(currentAccount, sourceDialogs);
+            }
+            return sourceDialogs;
+        } else if (dialogsType == DIALOGS_TYPE_WIDGET""",
+)
+patch_once(
+    dialogs_activity,
+    """        searchItem.setVisibility(View.GONE);
+
+        if (!onlySelect && searchString == null && folderId == 0 && communityId == 0) {""",
+    """        searchItem.setVisibility(View.GONE);
+        if (initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect
+                && folderId == 0 && communityId == 0) {
+            ActionBarMenuItem dictatorCategoryItem = menu.addItem(9007, R.drawable.outline_header_search);
+            dictatorCategoryItem.setContentDescription(getString(R.string.DictatorInboxCategoriesTitle));
+            dictatorCategoryItem.setOnClickListener(v ->
+                DictatorInboxCategories.showPicker(getParentActivity(), currentAccount,
+                    () -> {
+                        if (viewPages != null && viewPages[0] != null) {
+                            viewPages[0].updateList(true);
+                        }
+                    })
+            );
+        }
+
+        if (!onlySelect && searchString == null && folderId == 0 && communityId == 0) {""",
+)
+
+inbox_categories = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DictatorInboxCategories.java"
+inbox_categories.write_text(r"""/*
+ * Local-only inbox categories for Dictator_gram.
+ * Does not create, edit, reorder, or delete Telegram server-side folders.
+ */
+package org.telegram.ui;
+
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.R;
+import org.telegram.messenger.UserConfig;
+import org.telegram.tgnet.TLRPC;
+import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.messenger.ChatObject;
+import org.telegram.messenger.UserObject;
+
+import java.util.ArrayList;
+
+public final class DictatorInboxCategories {
+    private static final String PREFS = "dictator_inbox_categories_v1";
+    private static final String KEY_PREFIX = "category_";
+    public static final int ALL = 0;
+    public static final int PEOPLE = 1;
+    public static final int GROUPS = 2;
+    public static final int BOTS = 3;
+    public static final int CHANNELS = 4;
+
+    private DictatorInboxCategories() {}
+
+    private static String key(int account) {
+        long owner = UserConfig.getInstance(account).getClientUserId();
+        return KEY_PREFIX + owner + "_" + account;
+    }
+
+    public static int selectedCategory(Context context, int account) {
+        if (context == null) return ALL;
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getInt(key(account), ALL);
+    }
+
+    public static void showPicker(Context context, int account, Runnable changed) {
+        if (context == null) return;
+        final String[] labels = {
+            context.getString(R.string.DictatorInboxAll),
+            context.getString(R.string.DictatorInboxPeople),
+            context.getString(R.string.DictatorInboxGroups),
+            context.getString(R.string.DictatorInboxBots),
+            context.getString(R.string.DictatorInboxChannels)
+        };
+        final int current = selectedCategory(context, account);
+        new AlertDialog.Builder(context)
+            .setTitle(R.string.DictatorInboxCategoriesTitle)
+            .setSingleChoiceItems(labels, current, (dialog, which) -> {
+                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                    .putInt(key(account), which).apply();
+                dialog.dismiss();
+                if (changed != null) changed.run();
+            })
+            .setNegativeButton(android.R.string.cancel, null)
+            .show();
+    }
+
+    public static ArrayList<TLRPC.Dialog> filter(int account, ArrayList<TLRPC.Dialog> source) {
+        if (source == null) return new ArrayList<>();
+        Context context = org.telegram.messenger.ApplicationLoader.applicationContext;
+        int category = selectedCategory(context, account);
+        if (category == ALL) return source;
+        MessagesController controller = MessagesController.getInstance(account);
+        ArrayList<TLRPC.Dialog> result = new ArrayList<>();
+        for (int i = 0; i < source.size(); i++) {
+            TLRPC.Dialog dialog = source.get(i);
+            if (dialog == null || dialog.id == 0) continue;
+            if (dialog.id > 0) {
+                TLRPC.User user = controller.getUser(dialog.id);
+                if (user == null || UserObject.isDeleted(user) || UserObject.isService(user.id)
+                        || UserObject.isUserSelf(user)) continue;
+                if (category == BOTS && user.bot) result.add(dialog);
+                else if (category == PEOPLE && !user.bot) result.add(dialog);
+            } else {
+                TLRPC.Chat chat = controller.getChat(-dialog.id);
+                if (chat == null) continue;
+                boolean megagroup = ChatObject.isMegagroup(chat);
+                boolean channel = ChatObject.isChannel(chat) && !megagroup;
+                if (category == CHANNELS && channel) result.add(dialog);
+                else if (category == GROUPS && !channel) result.add(dialog);
+            }
+        }
+        return result;
+    }
+}
+""", encoding="utf-8")
+
+for rel, values in [
+    ("TMessagesProj/src/main/res/values/strings.xml", {
+        "DictatorInboxCategoriesTitle":"Inbox categories",
+        "DictatorInboxAll":"All chats",
+        "DictatorInboxPeople":"People",
+        "DictatorInboxGroups":"Groups",
+        "DictatorInboxBots":"Bots",
+        "DictatorInboxChannels":"Channels",
+    }),
+    ("TMessagesProj/src/main/res/values-ar/strings.xml", {
+        "DictatorInboxCategoriesTitle":"تصنيفات المحادثات",
+        "DictatorInboxAll":"كل المحادثات",
+        "DictatorInboxPeople":"الأشخاص",
+        "DictatorInboxGroups":"المجموعات",
+        "DictatorInboxBots":"البوتات",
+        "DictatorInboxChannels":"القنوات",
+    }),
+]:
+    patch_once(
+        ROOT / rel,
+        "</resources>",
+        "".join(f'    <string name="{name}">{value}</string>\\n' for name, value in values.items()) + "</resources>",
+    )
+
+print("Applied Dictator local inbox categories: All, People, Groups, Bots, Channels; native Telegram folders remain untouched.")
