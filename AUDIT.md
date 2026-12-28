@@ -398,3 +398,16 @@ A repository-wide code search at the pinned revision found additional arrays and
 - Build pipeline pins Telegram Android to `4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7`, applies all three project overlays, verifies the resulting source, disables Firebase Google Services, and runs `:TMessagesProj_App:assembleAfatDebug`. Telegram API credentials are consumed from Actions secrets only.
 - Run #52 / ID 52384266953 is queued. Compilation and artifact creation remain pending; do not describe an APK as built until the workflow succeeds and an artifact is present.
 - Development branch only; `main` and release signing configuration are untouched.
+
+
+## 2026-12-28 — Inbox taxonomy source review
+- Reviewed the exact pinned `DialogsActivity.java` at Telegram Android commit `4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7`.
+- The native inbox currently obtains the default list from `MessagesController.getDialogs(folderId)` (or Telegram's unread-only list); Telegram's built-in `dialogsUsersOnly` includes bot users, so it cannot be reused unchanged for a People-only tab.
+- The source exposes separate native collections for users, channels and groups. User-vs-bot separation must additionally inspect the resolved `TLRPC.User.bot` flag; People must exclude service/deleted/self identities. Group-vs-channel separation must use Telegram chat/channel flags and distinguish megagroups from broadcast channels.
+- The built-in `FilterTabsView` is coupled to Telegram server-side dialog filters, premium reordering, archive/folder state, and multiple selection/forwarding contexts. Reusing it as if it were a local category strip would risk mutating or confusing native folders. The new local taxonomy must be isolated to the ordinary main inbox, preserve folderId/unread/pinned ordering, and leave selection/forward/share screens unchanged.
+- The block list currently comes from Telegram's single `dialogsForBlock` collection. Splitting presentation into Blocked People and Blocked Bots must be a local view over resolved peer types; it must not call unblock or alter Telegram's blocked state. Unknown/unresolved peer records must remain visible in an explicit Unknown bucket rather than being discarded.
+- No inbox-category or blocked-list UI code was added in this source-review step. Implementation remains open until a separate local tab controller and guarded adapter integration can be added and verified against this pinned revision.
+
+## 2026-12-28 — Current debug build status
+- The latest push-triggered debug build is run #55 (ID `52388711545`) for commit `7ced12b6131081a4ea542b2e4b63c8cf05f01b2a`; the run is pending and has not produced an APK artifact at the time of this audit.
+- The previous run #54 (ID `52384338666`) was cancelled. This is not a Gradle build failure and is not evidence of a successful APK build.
