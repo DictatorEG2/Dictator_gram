@@ -2829,12 +2829,9 @@ patch_once(
 )
 patch_once(
     dialogs_activity,
-    """                return DictatorInboxCategories.filter(
-                    currentAccount,
-                    messagesController.dialogsUnreadOnly
-                );
+    """                return messagesController.dialogsUnreadOnly;
             }
-            ArrayList<TLRPC.Dialog> sourceDialogs = messagesController.getDialogs(folderId);
+            return messagesController.getDialogs(folderId);
             if (initialDialogsType == DIALOGS_TYPE_DEFAULT && folderId == 0
                     && communityId == 0 && !onlySelect && !searching) {
                 return DictatorInboxCategories.filter(currentAccount, sourceDialogs);
