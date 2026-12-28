@@ -92,12 +92,11 @@ These requirements are mandatory parts of the same existing Dictator_gram app. T
 - Encrypt local Vault metadata and copied content; provide encrypted export/restore, integrity checks, conflict preview/merge, and clear recovery-key behavior.
 - Local Vault/backup access must remain distinct from Telegram cloud access. It must not bypass Telegram account bans, account restrictions, or server-side deletion.
 
-### 9.3 First-launch Dictator channel membership gate
-- First launch shows a branded welcome/onboarding screen with a clear Join action for the official channel https://t.me/Dictator_channel2.
-- The approved product requirement is a mandatory membership gate, but verification must be real: a server-side bot/admin check with the required channel access/permissions. Never trust a local button tap as proof.
-- Never embed the bot token in the APK and never ask for Telegram login codes or passwords.
-- Provide explicit checking, not-joined, verified, offline/retry, and service-unavailable states. Do not falsely verify membership or unexpectedly lock an already verified user during a temporary service outage.
-- If secure server-side verification is not configured, show a clearly labeled non-enforcing preview; do not fake enforcement.
+### 9.3 First-launch welcome — membership is optional
+- First launch may show a branded welcome/onboarding screen with an optional Join action for https://t.me/Dictator_channel2.
+- Channel membership is **not required** to use Dictator_gram. Never block app access or features based on channel membership.
+- Do not add membership verification, bot-token infrastructure, or server-side membership checks for this requirement.
+- The Join action opens the official channel; dismissing or skipping onboarding continues normally.
 
 ### 9.4 Manual encrypted email backup — no server
 - Provide an optional user-initiated “Back up to email” action for explicitly selected Dictator Saved Vault/local workspace data only.
@@ -181,3 +180,25 @@ The original v1.1 draft included notification-center, notification-history, quie
 - Provide a clear reset action with confirmation. Define date boundaries consistently using the device's local timezone and preserve correct historical timestamps across timezone changes.
 - Bound storage and query cost; aggregate efficiently, avoid N+1/SELECT *, and paginate or cap detail lists on low-resource devices.
 - Acceptance tests: successful vs failed sends; sticker vs reaction separation; private vs group classification; custom emoji reactions; unknown pack metadata; all date ranges; top-10 ordering; per-pack details; reset; persistence after restart; and proof that received content is never counted.
+
+
+## 9.8 Owner-confirmed inbox taxonomy, bot separation, and Vault categories — 2026-12-28
+
+### Inbox tabs and automatic chat classification
+- Add first-class top-level tabs: **People**, **Groups**, **Bots**, and **Channels**.
+- People contains one-to-one human conversations only; exclude bots, groups, supergroups, and channels.
+- Groups contains basic groups and supergroups; Channels contains broadcast channels; Bots contains conversations with Telegram bot accounts only.
+- Classification must use Telegram's actual peer/user/chat metadata and flags, never display-name heuristics. Unknown or not-yet-loaded peers stay in the neutral/default view and must not be misclassified.
+- Preserve Telegram folders, archive, unread counts, pinned order, filters, and account isolation. Add custom user lists without silently moving or changing server-side chats.
+
+### Blocked users and bots
+- The default **Blocked People** list shows human users only.
+- Blocked bot accounts remain blocked, but appear in a separate **Blocked Bots** management view when Telegram metadata reliably identifies them as bots.
+- Unknown peer types are not silently hidden or reclassified. Unblock actions use Telegram's official APIs and current account permissions.
+
+### Dictator Saved Vault — actual categorized collections
+- Organize saved items inside the Vault itself, not merely notes or Workspace links: user-created folders/collections with names, icons/emojis, tags, favorites/pins, archive, search, reorder, and multi-collection assignment.
+- Provide sensible built-in categories such as **Photos**, **Videos**, **Files**, **Links**, **Music/Audio**, **Text/Notes**, and **Other**, derived from the actual saved message/media type; allow user-created categories too.
+- Include multi-select, Select All, Copy All for eligible loaded content, bulk move/assign, and clear selection scope. Never mutate original Telegram messages.
+- Distinguish saved Telegram references from actual locally copied media/files. Copying media requires explicit user action and storage-use warning.
+- Keep Vault metadata and local copies encrypted, with export/restore and integrity/conflict checks; never include account sessions, API hashes, or bot tokens in ordinary backups.
