@@ -284,13 +284,14 @@ if ("AddAccountInfo1" in account_settings or "AddAccountInfo2" in account_settin
         or 'PremiumPreviewFragment("add_account")' in account_settings):
     raise SystemExit("Old Premium account-limit upsell remains in UserInfoActivity.java")
 for path in (
+    "TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java",
 ):
     source = require(path, ("UserConfig.MAX_ACCOUNT_COUNT", "new LoginActivity(availableAccount)"))
     if "hasPremiumOnAccounts()" in source or "freeAccounts -=" in source:
         raise SystemExit("Premium-only account reservation remains in " + path)
-    if "LimitReachedBottomSheet" in source:
+    if "new LimitReachedBottomSheet(" in source:
         raise SystemExit("Premium account-limit dialog remains in " + path)
 require(
     "TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/DoubledLimitsBottomSheet.java",
