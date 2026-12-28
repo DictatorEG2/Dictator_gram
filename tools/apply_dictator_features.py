@@ -822,7 +822,7 @@ public final class DictatorReactionFilter {
                 .setView(editor)
                 .setPositiveButton(R.string.DictatorReactionFilterSave, (dialog, which) -> {
                     Set<String> next = new HashSet<>();
-                    for (String line : editor.getText().toString().split("\\n")) {
+                    for (String line : editor.getText().toString().split("\n")) {
                         String value = line.trim();
                         if (!value.isEmpty() && value.length() <= 16) next.add(value);
                     }
@@ -844,11 +844,11 @@ for rel, title, summary, info, hint, save, cancel, saved, failed, blocked, allow
     ("TMessagesProj/src/main/res/values/strings.xml",
      "Private-chat reaction filter", "Hide selected standard emoji reactions locally",
      "Enter one emoji per line. This only hides matching reactions in your private chats on this device; it does not change Telegram or other clients.",
-     "🔥\\n😂\\n❤️", "Save filter", "Cancel", "Filter saved", "Could not save filter", "Blocked emoji", "Always show (allowlist)"),
+     "🔥\n😂\n❤️", "Save filter", "Cancel", "Filter saved", "Could not save filter", "Blocked emoji", "Always show (allowlist)"),
     ("TMessagesProj/src/main/res/values-ar/strings.xml",
      "فلتر تفاعلات المحادثات الخاصة", "إخفاء تفاعلات إيموجي محددة محليًا",
      "اكتب إيموجي واحدًا في كل سطر. سيُخفي هذا التفاعلات المطابقة في محادثاتك الخاصة على هذا الجهاز فقط، ولن يغيّر تيليجرام أو الأجهزة الأخرى.",
-     "🔥\\n😂\\n❤️", "حفظ الفلتر", "إلغاء", "تم حفظ الفلتر", "تعذر حفظ الفلتر", "إيموجي محظور", "السماح دائمًا (قائمة الاستثناء)"),
+     "🔥\n😂\n❤️", "حفظ الفلتر", "إلغاء", "تم حفظ الفلتر", "تعذر حفظ الفلتر", "إيموجي محظور", "السماح دائمًا (قائمة الاستثناء)"),
 ]:
     patch_once(
         ROOT / rel,
@@ -2352,7 +2352,7 @@ patch_once(
         if (context == null || chatId == 0) return;
         new AlertDialog.Builder(context)
                 .setTitle(s(R.string.DictatorSafeContentTitle))
-                .setMessage(s(R.string.DictatorSafeContentConfirm) + "\\n\\n" + (title == null ? "" : title))
+                .setMessage(s(R.string.DictatorSafeContentConfirm) + "\n\n" + (title == null ? "" : title))
                 .setPositiveButton(s(R.string.DictatorSafeContentMark), (dialog, which) -> add(context, account, chatId, title))
                 .setNegativeButton(s(R.string.DictatorSafeContentCancel), null)
                 .show();
@@ -2363,7 +2363,7 @@ patch_once(
         if (context == null || chatId == 0) return;
         new AlertDialog.Builder(context)
                 .setTitle(s(R.string.DictatorSafeContentTitle))
-                .setMessage(s(R.string.DictatorSafeContentConfirm) + "\\n\\n" + (title == null ? "" : title))
+                .setMessage(s(R.string.DictatorSafeContentConfirm) + "\n\n" + (title == null ? "" : title))
                 .setPositiveButton(s(R.string.DictatorSafeContentMark), (dialog, which) -> {
                     if (add(context, account, chatId, title) && onBlocked != null) onBlocked.run();
                 })
@@ -2824,14 +2824,22 @@ print("Applied seven-account capacity across Java slots, native JNI slots, and a
 dialogs_activity = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java"
 patch_once(
     dialogs_activity,
-    "import org.telegram.ui.DictatorSafeContent;\\n",
-    "import org.telegram.ui.DictatorSafeContent;\\nimport org.telegram.ui.DictatorInboxCategories;\\n",
+    "import org.telegram.ui.DictatorSafeContent;\n",
+    "import org.telegram.ui.DictatorSafeContent;\nimport org.telegram.ui.DictatorInboxCategories;\n",
 )
 patch_once(
     dialogs_activity,
-    """            return messagesController.dialogsUnreadOnly;
+    """                return DictatorInboxCategories.filter(
+                    currentAccount,
+                    messagesController.dialogsUnreadOnly
+                );
             }
-            return messagesController.getDialogs(folderId);
+            ArrayList<TLRPC.Dialog> sourceDialogs = messagesController.getDialogs(folderId);
+            if (initialDialogsType == DIALOGS_TYPE_DEFAULT && folderId == 0
+                    && communityId == 0 && !onlySelect && !searching) {
+                return DictatorInboxCategories.filter(currentAccount, sourceDialogs);
+            }
+            return sourceDialogs;
         } else if (dialogsType == DIALOGS_TYPE_WIDGET""",
     """            return DictatorInboxCategories.filter(
                 currentAccount,
@@ -2985,7 +2993,7 @@ for rel, values in [
     patch_once(
         ROOT / rel,
         "</resources>",
-        "".join(f'    <string name="{name}">{value}</string>\\n' for name, value in values.items()) + "</resources>",
+        "".join(f'    <string name="{name}">{value}</string>\n' for name, value in values.items()) + "</resources>",
     )
 
 print("Applied Dictator local inbox categories: All, People, Groups, Bots, Channels; native Telegram folders remain untouched.")
