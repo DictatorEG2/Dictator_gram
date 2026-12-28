@@ -233,3 +233,10 @@
 - The acceptance verifier now checks all three entry points for residual Premium account gates and limit-sheet calls.
 - Follow-up validation run #110 (ID 52382639300, head 897c9d7ef70db25bc19d8988868862e788ea8378) completed successfully. Python syntax, pristine pinned-source restoration, pinned revision verification, overlay application, and the full acceptance verifier all passed.
 - No Java/Gradle compile, native build, APK, emulator, or device test has been performed for this follow-up.
+
+
+## 2026-12-28 — Debug APK pipeline enabled on development branch
+- Updated `.github/workflows/android-apk.yml` so pushes affecting the build workflow, overlay scripts, or project validation documents on `feature/full-approved-scope` queue a debug APK build; manual workflow_dispatch remains available.
+- The build uses the pinned Telegram source SHA `4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7`, applies branding, feature and AI overlays, runs `verify_dictator_overlays.py`, disables Firebase Google Services integration, then compiles `assembleAfatDebug`. API credentials are read only from GitHub Actions secrets and are never logged.
+- Build run #52 (ID 52384266953; commit `fb4653efcec2f8986e38ecd8a14c8967e003bbf5`) has been queued. No APK exists until that run completes and uploads its artifact.
+- `main` remains unchanged. No signing keys or release-signing settings were changed.
