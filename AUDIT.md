@@ -384,3 +384,10 @@ A repository-wide code search at the pinned revision found additional arrays and
 - Java account arrays, native JNI arrays, connection startup, and account loops that reference the shared constants expand with the new capacity. The code search found 89 pinned-source references to MAX_ACCOUNT_COUNT; these are predominantly shared-constant-driven arrays/loops. No direct server-side limit is changed.
 - Reintroduced Dictator_Tools- project workflow instructions and focused DUCS skills into Dictator Gram as documentation-only files; no app runtime dependency is added.
 - **Not yet verified:** overlay CI, Java compilation, native C++ compilation, Gradle APK build, seven separate account logins, switching, session isolation, emulator/device runtime. Do not describe seven accounts as device-proven until these pass.
+
+
+## 2026-12-28 — Account-limit gate review follow-up
+- Review of the first seven-account patch found remaining Premium-only account gating in UserInfoActivity, LogoutActivity, and MainTabsActivity. Updated the overlay to remove the account-slot reservation subtraction and the remaining account-limit dialog branch from all three add-account entry points.
+- Added verifier assertions for all three entry points. Other Premium feature checks remain intact; `hasPremiumOnAccounts()` was not changed globally.
+- Validation run #110 (ID 52382639300; commit 897c9d7ef70db25bc19d8988868862e788ea8378) is currently in progress. Python syntax step passed; source restore and post-application verification are pending.
+- Build/runtime status remains unverified: no Java/Gradle or native compilation, no APK, and no seven-account device test.
