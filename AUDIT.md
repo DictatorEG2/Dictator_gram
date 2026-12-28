@@ -375,3 +375,12 @@ A repository-wide code search at the pinned revision found additional arrays and
 - Upstream defines `MAX_ACCOUNT_DEFAULT_COUNT = 3` and `MAX_ACCOUNT_COUNT = 4`; account instance arrays and account-validity checks use the maximum. Therefore the pinned client has a fourth account slot beyond the default three, but it is **not unlimited**.
 - Dictator Gram's in-chat switch action is guarded by Telegram's active-account selector and rejects unsupported contexts (secret chats, topics/thread mode, and non-group/user chat modes). It reopens the same ordinary group/channel under the selected account; it does not migrate drafts, reply targets, access hashes, or topic state.
 - Source inspection is not end-to-end proof that a fourth account can be added and switched on a device. The fourth-slot login/add flow, isolation, and in-chat switching still require Java/Gradle compilation and runtime testing. No global account-limit change was made because increasing the upstream constant requires auditing every account-indexed array and lifecycle path.
+
+
+## 2026-12-28 — Seven-account capacity change
+- User requested six or seven account slots; implementation target is **seven**.
+- Pinned Java source has MAX_ACCOUNT_COUNT = 4, MAX_ACCOUNT_DEFAULT_COUNT = 3, and getMaxAccountCount() returns 3 or 5 based on Premium. Pinned native TMessagesProj/jni/tgnet/Defines.h independently defines MAX_ACCOUNT_COUNT = 5. A Java-only increase would risk out-of-bounds JNI account access.
+- The overlay aligns Java and JNI capacity at 7, sets the default/free count to 7, makes getMaxAccountCount() return 7, removes obsolete Premium-only account upsell/limit dialogs from account management, and makes the account-limit comparison use the shared constant.
+- Java account arrays, native JNI arrays, connection startup, and account loops that reference the shared constants expand with the new capacity. The code search found 89 pinned-source references to MAX_ACCOUNT_COUNT; these are predominantly shared-constant-driven arrays/loops. No direct server-side limit is changed.
+- Reintroduced Dictator_Tools- project workflow instructions and focused DUCS skills into Dictator Gram as documentation-only files; no app runtime dependency is added.
+- **Not yet verified:** overlay CI, Java compilation, native C++ compilation, Gradle APK build, seven separate account logins, switching, session isolation, emulator/device runtime. Do not describe seven accounts as device-proven until these pass.

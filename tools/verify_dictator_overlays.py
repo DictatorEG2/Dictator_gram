@@ -259,3 +259,45 @@ require(
      "hasNext = false", "cachedViews"),
 )
 print("Story Viewer Vault checks passed: native MTProto response capture, encrypted local cache, account/story isolation, and cached expiry display path.")
+
+
+# Seven-account capacity acceptance: Java and JNI must agree and UI must not
+# retain Telegram's old three/five-account Premium gate.
+const accountConfig = require(
+    "TMessagesProj/src/main/java/org/telegram/messenger/UserConfig.java",
+    ("MAX_ACCOUNT_DEFAULT_COUNT = 7", "MAX_ACCOUNT_COUNT = 7",
+     "public static int getMaxAccountCount()", "return MAX_ACCOUNT_COUNT;"),
+)
+const nativeDefines = require(
+    "TMessagesProj/jni/tgnet/Defines.h",
+    ("#define MAX_ACCOUNT_COUNT 7",),
+)
+const accountSettings = require(
+    "TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java",
+    ("UserConfig.MAX_ACCOUNT_COUNT", "new LoginActivity(availableAccount)"),
+)
+if (accountConfig.includes("MAX_ACCOUNT_COUNT = 4") ||
+        accountConfig.includes("hasPremiumOnAccounts() ? 5 : 3")) {
+    raise SystemExit("Old Telegram account limit remains in UserConfig.java")
+}
+if (nativeDefines.includes("#define MAX_ACCOUNT_COUNT 5")) {
+    raise SystemExit("Native JNI account capacity does not match Java capacity")
+}
+if (accountSettings.includes("AddAccountInfo1") ||
+        accountSettings.includes("AddAccountInfo2") ||
+        accountSettings.includes('PremiumPreviewFragment("add_account")')) {
+    raise SystemExit("Old Premium account-limit upsell remains in UserInfoActivity.java")
+}
+for path in (
+    "TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java",
+    "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java",
+):
+    source = require(path, ("UserConfig.MAX_ACCOUNT_COUNT", "new LoginActivity(availableAccount)"))
+    if "else if (!UserConfig.hasPremiumOnAccounts())" in source:
+        raise SystemExit("Old account-limit paywall remains in " + path)
+require(
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/DoubledLimitsBottomSheet.java",
+    ("UserConfig.MAX_ACCOUNT_DEFAULT_COUNT, UserConfig.MAX_ACCOUNT_COUNT",
+     "ConnectedAccountsLimitSubtitle, UserConfig.MAX_ACCOUNT_COUNT"),
+)
+print("Seven-account capacity checks passed: Java/native slot parity, seven-slot account UI, and no old Premium account gate.")

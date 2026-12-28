@@ -217,3 +217,11 @@
 - Overlay validation run #104 (ID `52001566999`) on commit `75627527fc0673f13c1e37dae8eef1d1deb8ca5e` completed successfully. Python syntax, pristine pinned-source restore, revision verification, all overlay application and the full overlay verifier passed.
 - This confirms the generated Java source and its hooks are inserted by the overlay pipeline; it does **not** prove Java compilation, Gradle APK build, emulator behavior, or physical-device behavior. Those remain outstanding.
 - Story Viewer Vault limitations remain: only fetched rows, local installation only, no post-expiry network request, no recovery of never-loaded viewers, and no channel reaction/repost rows.
+
+
+## 2026-12-28 — Seven-account capacity implementation queued in overlay
+- Approved capacity: **7 simultaneous Telegram account slots** for all users; this is a client-side capacity change, not a Telegram server-side account entitlement.
+- The pinned upstream source uses Java UserConfig.MAX_ACCOUNT_COUNT = 4, a default count of 3, and a separate native JNI MAX_ACCOUNT_COUNT = 5. All three must be aligned; changing Java alone would leave native connection-manager arrays undersized.
+- The overlay now targets Java account arrays/loops, native JNI arrays/loops, account-add screens, and stale Premium-only account-limit messaging. Existing account data remains stored in separate Telegram account slots; no migration or deletion is intended.
+- Dictator_Tools- has been reintroduced into this repository as project instructions and focused skills (workflow, DUCS routing, architecture/performance, code review, and test engineering). The central toolkit remains separate; no runtime dependency or external package is added.
+- Overlay application and verifier checks are required before treating this change as accepted. Java/Gradle compilation, APK, seven-account login/switch runtime, emulator, and physical-device tests remain outstanding until independently confirmed.

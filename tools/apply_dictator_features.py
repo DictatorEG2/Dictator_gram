@@ -2733,3 +2733,64 @@ patch_once(
                 initial = views.isEmpty();
                 if (views.isEmpty() && storyItem.views != null && isDefault) {""",
 )
+
+
+# Seven-account capacity: keep Java, native JNI and account-management UI aligned.
+# Account-indexed Java/C++ arrays and lifecycle loops consume these shared constants.
+# Dictator Gram exposes seven slots to every account; no Premium gate is used.
+user_config = ROOT / "TMessagesProj/src/main/java/org/telegram/messenger/UserConfig.java"
+patch_once(
+    user_config,
+    "public final static int MAX_ACCOUNT_DEFAULT_COUNT = 3;\n    public final static int MAX_ACCOUNT_COUNT = 4;",
+    "public final static int MAX_ACCOUNT_DEFAULT_COUNT = 7;\n    public final static int MAX_ACCOUNT_COUNT = 7;",
+)
+patch_once(
+    user_config,
+    "public static int getMaxAccountCount() {\n        return hasPremiumOnAccounts() ? 5 : 3;\n    }",
+    "public static int getMaxAccountCount() {\n        return MAX_ACCOUNT_COUNT;\n    }",
+)
+native_defines = ROOT / "TMessagesProj/jni/tgnet/Defines.h"
+patch_once(native_defines, "#define MAX_ACCOUNT_COUNT 5", "#define MAX_ACCOUNT_COUNT 7")
+
+user_info = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java"
+patch_once(
+    user_info,
+    """            if (!UserConfig.hasPremiumOnAccounts()) {
+                final int moreAccounts = Math.max(0, UserConfig.getMaxAccountCount() - UserConfig.getActivatedAccountsCount());
+                items.add(UItem.asShadow(
+                    TextUtils.concat(
+                        moreAccounts > 0 ? LocaleController.formatPluralStringComma("AddAccountInfo1", moreAccounts) + " " : "",
+                        replaceSingleTag(LocaleController.formatPluralStringComma("AddAccountInfo2", UserConfig.getMaxAccountCount()), () -> {
+                            presentFragment(new PremiumPreviewFragment("add_account"));
+                        })
+                    )
+                ));
+            } else {
+                items.add(UItem.asShadow(null));
+            }""",
+    """            items.add(UItem.asShadow(null));""",
+)
+logout_activity = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java"
+patch_once(
+    logout_activity,
+    """                } else if (!UserConfig.hasPremiumOnAccounts()) {
+                    LimitReachedBottomSheet limitReachedBottomSheet = new LimitReachedBottomSheet(this, getContext(), TYPE_ACCOUNTS, currentAccount, null);
+                    showDialog(limitReachedBottomSheet);
+                }""",
+    "",
+)
+main_tabs = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java"
+patch_once(
+    main_tabs,
+    """                } else if (!UserConfig.hasPremiumOnAccounts()) {
+                    showDialog(new LimitReachedBottomSheet(this, getContext(), TYPE_ACCOUNTS, currentAccount, null));
+                }""",
+    "",
+)
+doubled_limits = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/DoubledLimitsBottomSheet.java"
+patch_once(
+    doubled_limits,
+    "LocaleController.formatString(R.string.ConnectedAccountsLimitSubtitle, 4)",
+    "LocaleController.formatString(R.string.ConnectedAccountsLimitSubtitle, UserConfig.MAX_ACCOUNT_COUNT)",
+)
+print("Applied seven-account capacity across Java slots, native JNI slots, and account-management UI.")
