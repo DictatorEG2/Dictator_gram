@@ -391,3 +391,10 @@ A repository-wide code search at the pinned revision found additional arrays and
 - Added verifier assertions for all three entry points. Other Premium feature checks remain intact; `hasPremiumOnAccounts()` was not changed globally.
 - Validation run #110 (ID 52382639300; commit 897c9d7ef70db25bc19d8988868862e788ea8378) completed successfully. Python syntax, pristine pinned-source restore, source revision check, all overlay application, and acceptance checks passed.
 - Build/runtime status remains unverified: no Java/Gradle or native compilation, no APK, and no seven-account device test.
+
+
+## 2026-12-28 — Debug APK build automation
+- Added push-triggered debug APK builds for `feature/full-approved-scope` when the workflow, overlay scripts, or project validation docs change; retained manual dispatch.
+- Build pipeline pins Telegram Android to `4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7`, applies all three project overlays, verifies the resulting source, disables Firebase Google Services, and runs `:TMessagesProj_App:assembleAfatDebug`. Telegram API credentials are consumed from Actions secrets only.
+- Run #52 / ID 52384266953 is queued. Compilation and artifact creation remain pending; do not describe an APK as built until the workflow succeeds and an artifact is present.
+- Development branch only; `main` and release signing configuration are untouched.
