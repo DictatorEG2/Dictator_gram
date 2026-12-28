@@ -263,31 +263,26 @@ print("Story Viewer Vault checks passed: native MTProto response capture, encryp
 
 # Seven-account capacity acceptance: Java and JNI must agree and UI must not
 # retain Telegram's old three/five-account Premium gate.
-const accountConfig = require(
+account_config = require(
     "TMessagesProj/src/main/java/org/telegram/messenger/UserConfig.java",
     ("MAX_ACCOUNT_DEFAULT_COUNT = 7", "MAX_ACCOUNT_COUNT = 7",
      "public static int getMaxAccountCount()", "return MAX_ACCOUNT_COUNT;"),
 )
-const nativeDefines = require(
+native_defines = require(
     "TMessagesProj/jni/tgnet/Defines.h",
     ("#define MAX_ACCOUNT_COUNT 7",),
 )
-const accountSettings = require(
+account_settings = require(
     "TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java",
     ("UserConfig.MAX_ACCOUNT_COUNT", "new LoginActivity(availableAccount)"),
 )
-if (accountConfig.includes("MAX_ACCOUNT_COUNT = 4") ||
-        accountConfig.includes("hasPremiumOnAccounts() ? 5 : 3")) {
+if "MAX_ACCOUNT_COUNT = 4" in account_config or "hasPremiumOnAccounts() ? 5 : 3" in account_config:
     raise SystemExit("Old Telegram account limit remains in UserConfig.java")
-}
-if (nativeDefines.includes("#define MAX_ACCOUNT_COUNT 5")) {
+if "#define MAX_ACCOUNT_COUNT 5" in native_defines:
     raise SystemExit("Native JNI account capacity does not match Java capacity")
-}
-if (accountSettings.includes("AddAccountInfo1") ||
-        accountSettings.includes("AddAccountInfo2") ||
-        accountSettings.includes('PremiumPreviewFragment("add_account")')) {
+if ("AddAccountInfo1" in account_settings or "AddAccountInfo2" in account_settings
+        or 'PremiumPreviewFragment("add_account")' in account_settings):
     raise SystemExit("Old Premium account-limit upsell remains in UserInfoActivity.java")
-}
 for path in (
     "TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java",
     "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java",
