@@ -288,8 +288,10 @@ for path in (
     "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java",
 ):
     source = require(path, ("UserConfig.MAX_ACCOUNT_COUNT", "new LoginActivity(availableAccount)"))
-    if "else if (!UserConfig.hasPremiumOnAccounts())" in source:
-        raise SystemExit("Old account-limit paywall remains in " + path)
+    if "hasPremiumOnAccounts()" in source or "freeAccounts -=" in source:
+        raise SystemExit("Premium-only account reservation remains in " + path)
+    if "LimitReachedBottomSheet" in source:
+        raise SystemExit("Premium account-limit dialog remains in " + path)
 require(
     "TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/DoubledLimitsBottomSheet.java",
     ("UserConfig.MAX_ACCOUNT_DEFAULT_COUNT, UserConfig.MAX_ACCOUNT_COUNT",
