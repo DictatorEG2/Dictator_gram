@@ -1,8 +1,18 @@
 name: Dictator_gram Android APK
 
 on:
-  # Full APK builds remain manual until the approved feature set is implemented
-  # and reviewed; validation runs separately on overlay changes.
+  # Build a debug APK from the approved development branch whenever its
+  # build pipeline or source overlays change. Keep main untouched.
+  push:
+    branches:
+      - feature/full-approved-scope
+    paths:
+      - '.github/workflows/android-apk.yml'
+      - 'tools/**'
+      - 'AGENTS.md'
+      - 'APPROVED_FEATURES.md'
+      - 'PROJECT_STATE.md'
+      - 'AUDIT.md'
   workflow_dispatch:
     inputs:
       build_type:
