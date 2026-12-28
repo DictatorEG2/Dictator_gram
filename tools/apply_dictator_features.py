@@ -2777,7 +2777,7 @@ patch_once(
                     LimitReachedBottomSheet limitReachedBottomSheet = new LimitReachedBottomSheet(this, getContext(), TYPE_ACCOUNTS, currentAccount, null);
                     showDialog(limitReachedBottomSheet);
                 }""",
-    "",
+    """                }""",
 )
 main_tabs = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java"
 patch_once(
@@ -2785,7 +2785,7 @@ patch_once(
     """                } else if (!UserConfig.hasPremiumOnAccounts()) {
                     showDialog(new LimitReachedBottomSheet(this, getContext(), TYPE_ACCOUNTS, currentAccount, null));
                 }""",
-    "",
+    """                }""",
 )
 doubled_limits = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/DoubledLimitsBottomSheet.java"
 patch_once(
