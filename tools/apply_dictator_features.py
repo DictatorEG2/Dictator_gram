@@ -2787,6 +2787,29 @@ patch_once(
                 }""",
     """                }""",
 )
+
+# The seven local slots are the app limit for every user. Do not reserve
+# the last four slots for Premium or show a Premium upsell when the slots fill.
+patch_once(
+    user_info,
+    """            } else if (!UserConfig.hasPremiumOnAccounts()) {
+                showDialog(new LimitReachedBottomSheet(this, getContext(), TYPE_ACCOUNTS, currentAccount, null));
+            }""",
+    """            }""",
+)
+for account_file, indent in (
+    (user_info, "            "),
+    (logout_activity, "                "),
+    (main_tabs, "                "),
+):
+    patch_once(
+        account_file,
+        indent + """if (!UserConfig.hasPremiumOnAccounts()) {
+""" + indent + """    freeAccounts -= (UserConfig.MAX_ACCOUNT_COUNT - UserConfig.MAX_ACCOUNT_DEFAULT_COUNT);
+""" + indent + """}
+""",
+        "",
+    )
 doubled_limits = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/DoubledLimitsBottomSheet.java"
 patch_once(
     doubled_limits,
