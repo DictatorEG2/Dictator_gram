@@ -231,5 +231,5 @@
 - Static review found that the first seven-slot overlay still left Premium-only account reservation/limit branches in the three account-add entry points. The overlay now removes those branches and the free-slot subtraction from UserInfoActivity, LogoutActivity, and MainTabsActivity.
 - Premium checks used by unrelated features (for example animated emoji and app icons) remain unchanged; the change is limited to account capacity.
 - The acceptance verifier now checks all three entry points for residual Premium account gates and limit-sheet calls.
-- Follow-up validation run #110 (ID 52382639300, head 897c9d7ef70db25bc19d8988868862e788ea8378) is in progress. Python syntax validation has passed; pinned-source restoration and overlay acceptance checks have not yet completed.
+- Follow-up validation run #110 (ID 52382639300, head 897c9d7ef70db25bc19d8988868862e788ea8378) completed successfully. Python syntax, pristine pinned-source restoration, pinned revision verification, overlay application, and the full acceptance verifier all passed.
 - No Java/Gradle compile, native build, APK, emulator, or device test has been performed for this follow-up.
