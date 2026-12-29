@@ -2895,6 +2895,7 @@ public final class DictatorInboxCategories {
     public static final int GROUPS = 2;
     public static final int BOTS = 3;
     public static final int CHANNELS = 4;
+    public static final int UNKNOWN = 5;
 
     private DictatorInboxCategories() {}
 
@@ -2916,7 +2917,8 @@ public final class DictatorInboxCategories {
             context.getString(R.string.DictatorInboxPeople),
             context.getString(R.string.DictatorInboxGroups),
             context.getString(R.string.DictatorInboxBots),
-            context.getString(R.string.DictatorInboxChannels)
+            context.getString(R.string.DictatorInboxChannels),
+            context.getString(R.string.DictatorInboxUnknown)
         };
         final int current = selectedCategory(context, account);
         new AlertDialog.Builder(context)
@@ -2943,13 +2945,20 @@ public final class DictatorInboxCategories {
             if (dialog == null || dialog.id == 0) continue;
             if (dialog.id > 0) {
                 TLRPC.User user = controller.getUser(dialog.id);
-                if (user == null || UserObject.isDeleted(user) || UserObject.isService(user.id)
+                if (user == null) {
+                    if (category == UNKNOWN) result.add(dialog);
+                    continue;
+                }
+                if (UserObject.isDeleted(user) || UserObject.isService(user.id)
                         || UserObject.isUserSelf(user)) continue;
                 if (category == BOTS && user.bot) result.add(dialog);
                 else if (category == PEOPLE && !user.bot) result.add(dialog);
             } else {
                 TLRPC.Chat chat = controller.getChat(-dialog.id);
-                if (chat == null) continue;
+                if (chat == null) {
+                    if (category == UNKNOWN) result.add(dialog);
+                    continue;
+                }
                 boolean megagroup = ChatObject.isMegagroup(chat);
                 boolean channel = ChatObject.isChannel(chat) && !megagroup;
                 if (category == CHANNELS && channel) result.add(dialog);
