@@ -1761,6 +1761,12 @@ for rel, label, unavailable in [
         "</resources>",
     )
 
+patch_once(
+    chat_activity,
+    """.setMessage(R.string.DictatorSwitchAccountUnavailable)""",
+    """.setMessage(LocaleController.getString(R.string.DictatorSwitchAccountUnavailable))""",
+)
+
 print("Applied guarded in-chat account switching for cached ordinary groups/channels.")
 
 
