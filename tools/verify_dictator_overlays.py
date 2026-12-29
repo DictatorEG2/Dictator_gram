@@ -142,7 +142,7 @@ print("Overlay acceptance checks passed: encrypted local vault and Workspace lin
 
 require(
     "TMessagesProj/src/main/java/org/telegram/ui/DictatorSafeContent.java",
-    ("AES/GCM/NoPadding", "AndroidKeyStore", "encrypted_blocklist_v1",
+    ("AES/GCM/NoPadding", "AndroidKeyStore", "encrypted_blocklist_v1", "System.lineSeparator()",
      "confirmBlockChat", "add(Context context", "chat_id", "added_at",
      "remove(Context context", "DictatorSafeContentRemoveConfirm"),
 )
