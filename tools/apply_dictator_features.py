@@ -2018,15 +2018,6 @@ public final class DictatorSafeContent {
 }
 """, encoding="utf-8")
 
-# Avoid Python escape processing turning Java newline escapes into literal line
-# breaks in generated source. Build the confirmation message with platform
-# separators and guard the generated file itself.
-patch_once(
-    safe_class,
-    r'.setMessage(s(R.string.DictatorSafeContentConfirm) + "\n\n" + (title == null ? "" : title))',
-    '.setMessage(s(R.string.DictatorSafeContentConfirm) + System.lineSeparator() + System.lineSeparator() + (title == null ? "" : title))',
-)
-
 print("Applied first-stage encrypted manual Safe Content Guard list (automatic detection and feed hiding not included).")
 
 
@@ -2367,7 +2358,7 @@ patch_once(
         if (context == null || chatId == 0) return;
         new AlertDialog.Builder(context)
                 .setTitle(s(R.string.DictatorSafeContentTitle))
-                .setMessage(s(R.string.DictatorSafeContentConfirm) + "\n\n" + (title == null ? "" : title))
+                .setMessage(s(R.string.DictatorSafeContentConfirm) + System.lineSeparator() + System.lineSeparator() + (title == null ? "" : title))
                 .setPositiveButton(s(R.string.DictatorSafeContentMark), (dialog, which) -> add(context, account, chatId, title))
                 .setNegativeButton(s(R.string.DictatorSafeContentCancel), null)
                 .show();
