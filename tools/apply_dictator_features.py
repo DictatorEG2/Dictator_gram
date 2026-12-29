@@ -2840,7 +2840,12 @@ patch_once(
             }
             return DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, messagesController.getDialogs(folderId));""",
     """            if (folderId == 0 && isAllChatsUnreadOnlyList()) {
-                return DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, messagesController.dialogsUnreadOnly);
+                ArrayList<TLRPC.Dialog> unreadDialogs = DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, messagesController.dialogsUnreadOnly);
+                if (initialDialogsType == DIALOGS_TYPE_DEFAULT && communityId == 0
+                        && !onlySelect && !searching) {
+                    return DictatorInboxCategories.filter(currentAccount, unreadDialogs);
+                }
+                return unreadDialogs;
             }
             ArrayList<TLRPC.Dialog> sourceDialogs = DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, messagesController.getDialogs(folderId));
             if (initialDialogsType == DIALOGS_TYPE_DEFAULT && folderId == 0
