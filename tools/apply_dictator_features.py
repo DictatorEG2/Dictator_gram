@@ -2978,6 +2978,7 @@ for rel, values in [
         "DictatorInboxGroups":"Groups",
         "DictatorInboxBots":"Bots",
         "DictatorInboxChannels":"Channels",
+        "DictatorInboxUnknown":"Unknown",
     }),
     ("TMessagesProj/src/main/res/values-ar/strings.xml", {
         "DictatorInboxCategoriesTitle":"تصنيفات المحادثات",
@@ -2986,6 +2987,7 @@ for rel, values in [
         "DictatorInboxGroups":"المجموعات",
         "DictatorInboxBots":"البوتات",
         "DictatorInboxChannels":"القنوات",
+        "DictatorInboxUnknown":"غير معروف",
     }),
 ]:
     patch_once(
