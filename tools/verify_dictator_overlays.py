@@ -306,6 +306,8 @@ require(
     "TMessagesProj/src/main/java/org/telegram/ui/DictatorInboxCategories.java",
     ("public static final int PEOPLE", "public static final int GROUPS",
      "public static final int BOTS", "public static final int CHANNELS",
+     "public static final int UNKNOWN", "R.string.DictatorInboxUnknown",
+     "if (category == UNKNOWN) result.add(dialog)",
      "user.bot", "UserObject.isDeleted", "UserObject.isService",
      "ChatObject.isMegagroup", "ChatObject.isChannel",
      "SharedPreferences", "owner + \"_\" + account"),
@@ -326,7 +328,8 @@ for rel in (
     names = [node.attrib.get("name") for node in tree.getroot().findall("string")]
     for name in ("DictatorInboxCategoriesTitle", "DictatorInboxAll",
                  "DictatorInboxPeople", "DictatorInboxGroups",
-                 "DictatorInboxBots", "DictatorInboxChannels"):
+                 "DictatorInboxBots", "DictatorInboxChannels",
+                 "DictatorInboxUnknown"):
         if names.count(name) != 1:
             raise SystemExit(f"Expected exactly one {name} in {rel}")
 print("Inbox taxonomy checks passed: local account-scoped selection, Telegram peer flags, isolated main-inbox hook, and EN/AR strings.")
