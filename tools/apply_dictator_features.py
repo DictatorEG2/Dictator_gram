@@ -2829,27 +2829,19 @@ patch_once(
 )
 patch_once(
     dialogs_activity,
-    """                return messagesController.dialogsUnreadOnly;
+    """            if (folderId == 0 && isAllChatsUnreadOnlyList()) {
+                return DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, messagesController.dialogsUnreadOnly);
             }
-            return messagesController.getDialogs(folderId);
+            return DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, messagesController.getDialogs(folderId));""",
+    """            if (folderId == 0 && isAllChatsUnreadOnlyList()) {
+                return DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, messagesController.dialogsUnreadOnly);
+            }
+            ArrayList<TLRPC.Dialog> sourceDialogs = DictatorSafeContent.filterDialogs(getParentActivity(), currentAccount, messagesController.getDialogs(folderId));
             if (initialDialogsType == DIALOGS_TYPE_DEFAULT && folderId == 0
                     && communityId == 0 && !onlySelect && !searching) {
                 return DictatorInboxCategories.filter(currentAccount, sourceDialogs);
             }
-            return sourceDialogs;
-        } else if (dialogsType == DIALOGS_TYPE_WIDGET""",
-    """            return DictatorInboxCategories.filter(
-                currentAccount,
-                messagesController.dialogsUnreadOnly
-            );
-            }
-            ArrayList<TLRPC.Dialog> sourceDialogs = messagesController.getDialogs(folderId);
-            if (initialDialogsType == DIALOGS_TYPE_DEFAULT && folderId == 0
-                    && communityId == 0 && !onlySelect && !searching) {
-                return DictatorInboxCategories.filter(currentAccount, sourceDialogs);
-            }
-            return sourceDialogs;
-        } else if (dialogsType == DIALOGS_TYPE_WIDGET""",
+            return sourceDialogs;""",
 )
 patch_once(
     dialogs_activity,
