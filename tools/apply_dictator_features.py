@@ -2348,7 +2348,7 @@ patch_once(
 # Marking a chat closes its current view after the encrypted write succeeds.
 patch_once(
     safe_class,
-    """    public static void confirmBlockChat(Context context, int account, long chatId, String title) {
+    r"""    public static void confirmBlockChat(Context context, int account, long chatId, String title) {
         if (context == null || chatId == 0) return;
         new AlertDialog.Builder(context)
                 .setTitle(s(R.string.DictatorSafeContentTitle))
