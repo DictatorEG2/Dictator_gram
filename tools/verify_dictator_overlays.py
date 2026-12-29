@@ -316,6 +316,7 @@ require(
     "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
     ("import org.telegram.ui.DictatorInboxCategories;",
      "DictatorInboxCategories.filter(currentAccount, sourceDialogs)",
+     "DictatorInboxCategories.filter(currentAccount, unreadDialogs)",
      "DictatorInboxCategories.showPicker(getParentActivity(), currentAccount",
      "menu.addItem(9007"),
 )
