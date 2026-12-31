@@ -411,3 +411,11 @@ A repository-wide code search at the pinned revision found additional arrays and
 ## 2026-12-28 — Current debug build status
 - The latest push-triggered debug build is run #55 (ID `52388711545`) for commit `7ced12b6131081a4ea542b2e4b63c8cf05f01b2a`; the run is pending and has not produced an APK artifact at the time of this audit.
 - The previous run #54 (ID `52384338666`) was cancelled. This is not a Gradle build failure and is not evidence of a successful APK build.
+
+
+## 2026-12-31 — Usage time and Focus mode design
+- Proposed implementation counts foreground activity time via Application.ActivityLifecycleCallbacks and SystemClock.elapsedRealtime(), persists daily totals locally, and resets by local calendar date.
+- No PACKAGE_USAGE_STATS permission, background service, network call, cloud sync, or hard app lock.
+- Daily choices: disabled, 15, 30, 45, 60, 90, 120, 180, 240 minutes. Warn at five minutes remaining; at the limit offer a voluntary break or five-minute continuation.
+- Focus timer: 25 minutes followed by an optional five-minute break prompt.
+- Accuracy boundary: foreground lifecycle time in this process. A force-stop/crash or process death during an active session may lose the unpersisted tail; persisted totals remain local to this installation.
