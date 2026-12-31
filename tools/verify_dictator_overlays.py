@@ -39,9 +39,19 @@ saved_messages = require(
      "AlertsCreator.createAccountSelectDialog", "switchToAccount(account, true)",
      "destinationChat.setCurrentAccount(account)", "launchActivity.presentFragment(destinationChat, false, false)"),
 )
+focus = require(
+    "TMessagesProj/src/main/java/org/telegram/ui/DictatorFocusMode.java",
+    ("registerActivityLifecycleCallbacks", "SystemClock.elapsedRealtime()", "daily_limit_minutes",
+     "DictatorFocusFiveMinuteWarning", "DictatorFocusLimitReached", "25 * MINUTE",
+     "DictatorFocusTakeBreak", "DictatorFocusContinue", "putLong(USED", "usage_day"),
+)
+app_loader = require(
+    "TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java",
+    ("DictatorFocusMode.install(this);", "import org.telegram.ui.DictatorFocusMode;"),
+)
 settings = require(
     "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
-    ("9001", "9002", "9003", "9004", "9005", "9006", "DictatorHub.show", "DictatorAI.show",
+    ("9001", "9002", "9003", "9004", "9005", "9006", "9008", "DictatorFocusMode.show", "DictatorHub.show", "DictatorAI.show",
      "DictatorReactionFilter.show", "DictatorUsageStats.show", "DictatorWorkspace.show"),
 )
 
@@ -56,6 +66,7 @@ for rel in (
         raise SystemExit(f"Invalid Android string XML {rel}: {exc}")
     names = [node.attrib.get("name") for node in tree.getroot().findall("string")]
     for name in (
+        "DictatorFocusTitle", "DictatorFocusSummary", "DictatorFocusFiveMinuteWarning", "DictatorFocusLimitReached", "DictatorFocusLimitMessage", "DictatorFocusTakeBreak", "DictatorFocusBreakReminder", "DictatorFocusContinue", "DictatorFocusSessionDone", "DictatorFocusBreakMessage", "DictatorFocusStartBreak", "DictatorFocusSkipBreak", "DictatorFocusFiveMinuteBreak", "DictatorFocusUsed", "DictatorFocusRemaining", "DictatorFocusUnlimited", "DictatorFocusSetLimit", "DictatorFocusStartSession", "DictatorFocusResetToday", "DictatorFocusClose", "DictatorFocusHours", "DictatorFocusMinutes", "DictatorFocusChooseLimit", "DictatorFocusSaved", "DictatorFocusSessionStarted", "DictatorFocusResetConfirm", "DictatorFocusReset", "DictatorFocusResetDone",
         "DictatorHubCopyAll", "DictatorHubCopied", "DictatorHubFolder", "DictatorHubTags",
         "DictatorAIConfigure", "DictatorAIAsk", "DictatorAICopy", "DictatorHubDeleteAccount",
         "DictatorSelectLoadedSavedMessages", "DictatorCopyLoadedSavedMessages",
