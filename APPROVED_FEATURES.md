@@ -202,3 +202,10 @@ The original v1.1 draft included notification-center, notification-history, quie
 - Include multi-select, Select All, Copy All for eligible loaded content, bulk move/assign, and clear selection scope. Never mutate original Telegram messages.
 - Distinguish saved Telegram references from actual locally copied media/files. Copying media requires explicit user action and storage-use warning.
 - Keep Vault metadata and local copies encrypted, with export/restore and integrity/conflict checks; never include account sessions, API hashes, or bot tokens in ordinary backups.
+
+
+## Usage time and Focus mode
+- Local foreground-only usage tracking with configurable daily limits (15 minutes through 4 hours, including one hour), remaining-time display, a five-minute warning, and a voluntary break or five-minute continuation prompt at the limit.
+- 25-minute focus sessions with an optional five-minute break prompt.
+- Daily counter resets automatically at local midnight; user can reset today's counter manually.
+- No cloud service, background tracking service, OS-level usage-access permission, forced lockout, or account/network dependency. Tracking is limited to Dictator_gram activities while the app is foregrounded.
