@@ -240,3 +240,10 @@
 - The build uses the pinned Telegram source SHA `4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7`, applies branding, feature and AI overlays, runs `verify_dictator_overlays.py`, disables Firebase Google Services integration, then compiles `assembleAfatDebug`. API credentials are read only from GitHub Actions secrets and are never logged.
 - Build run #52 (ID 52384266953; commit `fb4653efcec2f8986e38ecd8a14c8967e003bbf5`) has been queued. No APK exists until that run completes and uploads its artifact.
 - `main` remains unchanged. No signing keys or release-signing settings were changed.
+
+
+## 2026-12-31 — Usage time and Focus mode scope
+- Approved implementation direction: local foreground-only usage tracking, configurable daily limit including one hour, remaining-time display, five-minute warning, voluntary break/extension prompt, 25-minute focus session, optional five-minute break, midnight reset, and manual reset.
+- No Usage Access permission, Firebase, server, or background service. No forced lockout.
+- Arabic and English UI, Settings entry and runtime tracking are still to be implemented and validated. No APK/device acceptance is claimed.
+- Previous build #70 failed because ChatActivity passed an integer resource ID to a CharSequence overload. The overlay now converts the OK label using LocaleController.getString(...); a new build must verify this correction.
