@@ -3008,3 +3008,293 @@ for rel, values in [
     )
 
 print("Applied Dictator local inbox categories: All, People, Groups, Bots, Channels; native Telegram folders remain untouched.")
+
+
+# Local foreground usage limit and voluntary focus timer.
+app_loader = ROOT / "TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java"
+patch_once(
+    app_loader,
+    """        if (org.telegram.utils.twidget.WidgetEngineService.isEngineProcess()) {\n            return;\n        }\n\n        // AndroidUtilities must be initialized before FileLog""",
+    """        if (org.telegram.utils.twidget.WidgetEngineService.isEngineProcess()) {\n            return;\n        }\n        DictatorFocusMode.install(this);\n\n        // AndroidUtilities must be initialized before FileLog""",
+)
+settings_activity = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java"
+patch_once(settings_activity, """        items.add(SettingCell.Factory.of(9006, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.msg_link, getString(R.string.DictatorWorkspaceTitle), getString(R.string.DictatorWorkspaceSummary)));""", """        items.add(SettingCell.Factory.of(9006, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.msg_link, getString(R.string.DictatorWorkspaceTitle), getString(R.string.DictatorWorkspaceSummary)));
+        items.add(SettingCell.Factory.of(9008, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_data, getString(R.string.DictatorFocusTitle), getString(R.string.DictatorFocusSummary)));""")
+patch_once(settings_activity, """            case 9006:\n                DictatorWorkspace.show(getParentActivity());\n                break;""", """            case 9006:\n                DictatorWorkspace.show(getParentActivity());\n                break;\n            case 9008:\n                DictatorFocusMode.show(getParentActivity());\n                break;""")
+focus_mode = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DictatorFocusMode.java"
+focus_mode.write_text(r'''/*
+ * Dictator_gram local foreground usage limits and voluntary focus sessions.
+ * No cloud, background service, Usage Access permission, or forced app lock.
+ */
+package org.telegram.ui;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.Application;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.widget.Toast;
+
+import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.R;
+
+import java.lang.ref.WeakReference;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+public final class DictatorFocusMode {
+    private static final String PREFS = "dictator_focus_local";
+    private static final String DAY = "usage_day";
+    private static final String USED = "usage_ms";
+    private static final String LIMIT = "daily_limit_minutes";
+    private static final long MINUTE = 60_000L;
+    private static final Handler HANDLER = new Handler(Looper.getMainLooper());
+    private static WeakReference<Activity> currentActivity = new WeakReference<>(null);
+    private static int startedActivities;
+    private static long sessionStarted;
+    private static long snoozeUntil;
+    private static boolean warningShown;
+    private static boolean limitShown;
+    private static boolean tickerRunning;
+    private static long focusEndElapsed;
+    private static boolean focusBreakShown;
+
+    private DictatorFocusMode() {}
+
+    private static String s(int id) {
+        return LocaleController.getString(id);
+    }
+
+    private static String today() {
+        return new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
+    }
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    private static void resetIfNewDay(Context context) {
+        SharedPreferences p = prefs(context);
+        String day = today();
+        if (!day.equals(p.getString(DAY, ""))) {
+            p.edit().putString(DAY, day).putLong(USED, 0).apply();
+            warningShown = false;
+            limitShown = false;
+            snoozeUntil = 0;
+            if (startedActivities > 0) sessionStarted = SystemClock.elapsedRealtime();
+        }
+    }
+
+    private static long storedUsage(Context context) {
+        resetIfNewDay(context);
+        return prefs(context).getLong(USED, 0);
+    }
+
+    private static long currentUsage(Context context) {
+        long used = storedUsage(context);
+        return used + (startedActivities > 0 ? Math.max(0, SystemClock.elapsedRealtime() - sessionStarted) : 0);
+    }
+
+    private static int dailyLimit(Context context) {
+        return prefs(context).getInt(LIMIT, 0);
+    }
+
+    public static void install(Application application) {
+        application.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
+            @Override public void onActivityCreated(Activity activity, Bundle state) {}
+            @Override public void onActivityResumed(Activity activity) {
+                currentActivity = new WeakReference<>(activity);
+            }
+            @Override public void onActivityPaused(Activity activity) {
+                if (currentActivity.get() == activity) currentActivity = new WeakReference<>(null);
+            }
+            @Override public void onActivityStarted(Activity activity) {
+                if (startedActivities++ == 0) {
+                    resetIfNewDay(activity);
+                    sessionStarted = SystemClock.elapsedRealtime();
+                    currentActivity = new WeakReference<>(activity);
+                    startTicker();
+                }
+            }
+            @Override public void onActivityStopped(Activity activity) {
+                startedActivities = Math.max(0, startedActivities - 1);
+                if (startedActivities == 0) {
+                    persistSession(activity);
+                    stopTicker();
+                    currentActivity = new WeakReference<>(null);
+                }
+            }
+            @Override public void onActivitySaveInstanceState(Activity activity, Bundle state) {}
+            @Override public void onActivityDestroyed(Activity activity) {}
+        });
+    }
+
+    private static void persistSession(Context context) {
+        if (sessionStarted == 0) return;
+        long delta = Math.max(0, SystemClock.elapsedRealtime() - sessionStarted);
+        resetIfNewDay(context);
+        prefs(context).edit().putLong(USED, prefs(context).getLong(USED, 0) + delta).apply();
+        sessionStarted = 0;
+    }
+
+    private static void startTicker() {
+        if (tickerRunning) return;
+        tickerRunning = true;
+        HANDLER.post(ticker);
+    }
+
+    private static void stopTicker() {
+        tickerRunning = false;
+        HANDLER.removeCallbacks(ticker);
+    }
+
+    private static final Runnable ticker = new Runnable() {
+        @Override public void run() {
+            if (!tickerRunning) return;
+            Activity activity = currentActivity.get();
+            if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
+                resetIfNewDay(activity);
+                long used = currentUsage(activity);
+                int limit = dailyLimit(activity);
+                if (limit > 0) {
+                    long remaining = limit * MINUTE - used;
+                    if (remaining <= 5 * MINUTE && remaining > 0 && !warningShown) {
+                        warningShown = true;
+                        Toast.makeText(activity, s(R.string.DictatorFocusFiveMinuteWarning), Toast.LENGTH_LONG).show();
+                    }
+                    if (remaining <= 0 && !limitShown && SystemClock.elapsedRealtime() >= snoozeUntil) {
+                        limitShown = true;
+                        showLimitReached(activity);
+                    }
+                }
+                if (focusEndElapsed > 0 && SystemClock.elapsedRealtime() >= focusEndElapsed && !focusBreakShown) {
+                    focusBreakShown = true;
+                    focusEndElapsed = 0;
+                    showFocusBreak(activity);
+                }
+            }
+            HANDLER.postDelayed(this, 30_000L);
+        }
+    };
+
+    private static void showLimitReached(Activity activity) {
+        new AlertDialog.Builder(activity)
+            .setTitle(s(R.string.DictatorFocusLimitReached))
+            .setMessage(s(R.string.DictatorFocusLimitMessage))
+            .setPositiveButton(s(R.string.DictatorFocusTakeBreak), (dialog, which) -> {
+                snoozeUntil = Long.MAX_VALUE;
+                Toast.makeText(activity, s(R.string.DictatorFocusBreakReminder), Toast.LENGTH_LONG).show();
+            })
+            .setNegativeButton(s(R.string.DictatorFocusContinue), (dialog, which) -> {
+                snoozeUntil = SystemClock.elapsedRealtime() + 5 * MINUTE;
+                limitShown = false;
+            })
+            .setOnCancelListener(dialog -> {
+                snoozeUntil = SystemClock.elapsedRealtime() + 5 * MINUTE;
+                limitShown = false;
+            })
+            .show();
+    }
+
+    private static void showFocusBreak(Activity activity) {
+        new AlertDialog.Builder(activity)
+            .setTitle(s(R.string.DictatorFocusSessionDone))
+            .setMessage(s(R.string.DictatorFocusBreakMessage))
+            .setPositiveButton(s(R.string.DictatorFocusStartBreak), (dialog, which) ->
+                Toast.makeText(activity, s(R.string.DictatorFocusFiveMinuteBreak), Toast.LENGTH_LONG).show())
+            .setNegativeButton(s(R.string.DictatorFocusSkipBreak), null)
+            .show();
+    }
+
+    public static void show(Context context) {
+        if (context == null) return;
+        resetIfNewDay(context);
+        long used = currentUsage(context);
+        int limit = dailyLimit(context);
+        String usageText = s(R.string.DictatorFocusUsed) + ": " + format(used)
+            + "\n" + s(R.string.DictatorFocusRemaining) + ": "
+            + (limit == 0 ? s(R.string.DictatorFocusUnlimited) : format(Math.max(0, limit * MINUTE - used)));
+        String[] actions = {
+            s(R.string.DictatorFocusSetLimit),
+            s(R.string.DictatorFocusStartSession),
+            s(R.string.DictatorFocusResetToday)
+        };
+        new AlertDialog.Builder(context)
+            .setTitle(s(R.string.DictatorFocusTitle))
+            .setMessage(usageText)
+            .setItems(actions, (dialog, which) -> {
+                if (which == 0) chooseLimit(context);
+                else if (which == 1) startFocusSession(context);
+                else confirmReset(context);
+            })
+            .setNegativeButton(s(R.string.DictatorFocusClose), null)
+            .show();
+    }
+
+    private static String format(long millis) {
+        long minutes = Math.max(0, millis / MINUTE);
+        return (minutes / 60) + " " + s(R.string.DictatorFocusHours) + " "
+            + (minutes % 60) + " " + s(R.string.DictatorFocusMinutes);
+    }
+
+    private static void chooseLimit(Context context) {
+        final int[] values = {0, 15, 30, 45, 60, 90, 120, 180, 240};
+        final String[] labels = {
+            s(R.string.DictatorFocusUnlimited),
+            "15 " + s(R.string.DictatorFocusMinutes),
+            "30 " + s(R.string.DictatorFocusMinutes),
+            "45 " + s(R.string.DictatorFocusMinutes),
+            "1 " + s(R.string.DictatorFocusHours),
+            "1.5 " + s(R.string.DictatorFocusHours),
+            "2 " + s(R.string.DictatorFocusHours),
+            "3 " + s(R.string.DictatorFocusHours),
+            "4 " + s(R.string.DictatorFocusHours)
+        };
+        new AlertDialog.Builder(context)
+            .setTitle(s(R.string.DictatorFocusChooseLimit))
+            .setSingleChoiceItems(labels, indexOf(values, dailyLimit(context)), (dialog, which) -> {
+                prefs(context).edit().putInt(LIMIT, values[which]).apply();
+                warningShown = false;
+                limitShown = false;
+                snoozeUntil = 0;
+                dialog.dismiss();
+                Toast.makeText(context, s(R.string.DictatorFocusSaved), Toast.LENGTH_SHORT).show();
+            })
+            .setNegativeButton(s(R.string.DictatorFocusClose), null)
+            .show();
+    }
+
+    private static int indexOf(int[] values, int target) {
+        for (int i = 0; i < values.length; i++) if (values[i] == target) return i;
+        return 0;
+    }
+
+    private static void startFocusSession(Context context) {
+        focusEndElapsed = SystemClock.elapsedRealtime() + 25 * MINUTE;
+        focusBreakShown = false;
+        Toast.makeText(context, s(R.string.DictatorFocusSessionStarted), Toast.LENGTH_LONG).show();
+        if (startedActivities > 0) startTicker();
+    }
+
+    private static void confirmReset(Context context) {
+        new AlertDialog.Builder(context)
+            .setTitle(s(R.string.DictatorFocusResetToday))
+            .setMessage(s(R.string.DictatorFocusResetConfirm))
+            .setPositiveButton(s(R.string.DictatorFocusReset), (dialog, which) -> {
+                prefs(context).edit().putString(DAY, today()).putLong(USED, 0).apply();
+                warningShown = false;
+                limitShown = false;
+                snoozeUntil = 0;
+                if (startedActivities > 0) sessionStarted = SystemClock.elapsedRealtime();
+                Toast.makeText(context, s(R.string.DictatorFocusResetDone), Toast.LENGTH_SHORT).show();
+            })
+            .setNegativeButton(s(R.string.DictatorFocusClose), null)
+            .show();
+    }
+}
+''', encoding="utf-8")
