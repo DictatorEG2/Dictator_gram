@@ -1721,7 +1721,7 @@ patch_once(
                         if (!launchActivity.presentFragment(destinationChat, false, false)) {
                             new AlertDialog.Builder(launchActivity)
                                     .setMessage(R.string.DictatorSwitchAccountUnavailable)
-                                    .setPositiveButton(R.string.OK, null)
+                                    .setPositiveButton(LocaleController.getString(R.string.OK), null)
                                     .show();
                         }
                     });
@@ -1986,7 +1986,7 @@ public final class DictatorSafeContent {
             if (indices.isEmpty()) {
                 new AlertDialog.Builder(context).setTitle(s(R.string.DictatorSafeContentTitle))
                         .setMessage(s(R.string.DictatorSafeContentEmpty))
-                        .setPositiveButton(R.string.OK, null).show();
+                        .setPositiveButton(LocaleController.getString(R.string.OK), null).show();
                 return;
             }
             new AlertDialog.Builder(context).setTitle(s(R.string.DictatorSafeContentTitle))
