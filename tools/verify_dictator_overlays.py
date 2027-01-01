@@ -319,6 +319,9 @@ require(
      "public static final int BOTS", "public static final int CHANNELS",
      "public static final int UNKNOWN", "R.string.DictatorInboxUnknown",
      "if (category == UNKNOWN) result.add(dialog)",
+     "dialog instanceof TLRPC.TL_dialogFolder",
+     "setSelectedCategory(Context context, int account, int category)",
+     "createTabs(Context context, int account, Runnable changed)",
      "user.bot", "UserObject.isDeleted", "UserObject.isService",
      "ChatObject.isMegagroup", "ChatObject.isChannel",
      "SharedPreferences", "owner + \"_\" + account"),
@@ -328,8 +331,9 @@ require(
     ("import org.telegram.ui.DictatorInboxCategories;",
      "DictatorInboxCategories.filter(currentAccount, sourceDialogs)",
      "DictatorInboxCategories.filter(currentAccount, unreadDialogs)",
-     "DictatorInboxCategories.showPicker(getParentActivity(), currentAccount",
-     "menu.addItem(9007"),
+     "DictatorInboxCategories.createTabs(context, currentAccount",
+     "android.widget.HorizontalScrollView dictatorInboxTabs",
+     "dictatorPage.listView.setPadding"),
 )
 for rel in (
     "TMessagesProj/src/main/res/values/strings.xml",
