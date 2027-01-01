@@ -247,3 +247,14 @@
 - No Usage Access permission, Firebase, server, or background service. No forced lockout.
 - Arabic and English UI, Settings entry and runtime tracking are still to be implemented and validated. No APK/device acceptance is claimed.
 - Previous build #70 failed because ChatActivity passed an integer resource ID to a CharSequence overload. The overlay now converts the OK label using LocaleController.getString(...); a new build must verify this correction.
+
+
+## 2027-01-01 — Dictator Luxury visual refresh
+- Added a custom first-run **Dictator Luxury** theme overlay: charcoal surfaces, restrained crimson active states, electric-blue informational accents, softer text contrast, graphite incoming bubbles, and muted-wine outgoing bubbles.
+- The theme is derived from the pinned upstream dark theme, so it does not add fonts, image assets, UI libraries, blur effects, or animation loops.
+- Added `DictatorThemeInstaller`: it applies only when the global settings do not already contain a selected theme and records successful installation. Existing user-selected themes are preserved.
+- Updated the overlay verifier to check palette keys, theme asset, installer guard, and LaunchActivity hook.
+- Added `DESIGN_SYSTEM.md` documenting tokens, interaction principles, and verification boundaries.
+- Commits: `88e3b2b` (theme generation/installer), `a1f6f37` (acceptance checks), `f284d49` (design documentation).
+- Upstream anchor review: `Theme.loadWallpaper(true);` occurs once in pinned LaunchActivity; Theme.applyThemeFile and Theme.ThemeInfo are public; MessagesController.getGlobalMainSettings is public; all 38 palette keys exist in pinned darkblue.attheme.
+- Status: source changes committed on `feature/full-approved-scope`; CI overlay validation and APK build must complete before claiming integration/build success. No APK, emulator, screenshot, or physical-device visual test is claimed.
