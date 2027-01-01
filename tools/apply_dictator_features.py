@@ -3216,6 +3216,12 @@ public final class DictatorFocusMode {
             @Override public void onActivityStopped(Activity activity) {
                 startedActivities = Math.max(0, startedActivities - 1);
                 if (startedActivities == 0) {
+                    if (breakDialog != null && breakDialog.isShowing()) {
+                        breakEndElapsed = 0;
+                        snoozeUntil = SystemClock.elapsedRealtime() + 5 * MINUTE;
+                        limitShown = false;
+                        breakDialog.dismiss();
+                    }
                     persistSession(activity);
                     stopTicker();
                     currentActivity = new WeakReference<>(null);
