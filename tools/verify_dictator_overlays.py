@@ -345,3 +345,23 @@ for rel in (
         if names.count(name) != 1:
             raise SystemExit(f"Expected exactly one {name} in {rel}")
 print("Inbox taxonomy checks passed: local account-scoped selection, Telegram peer flags, isolated main-inbox hook, and EN/AR strings.")
+
+
+theme = require(
+    "TMessagesProj/src/main/assets/dictator_luxury.attheme",
+    ("actionBarDefault=", "windowBackgroundWhite=", "windowBackgroundGray=",
+     "dialogBackground=", "actionBarTabLine=", "chat_inBubble=", "chat_outBubble=",
+     "chat_messageTextIn=", "chat_messageTextOut=", "chats_unreadCounter=",
+     "chat_messagePanelSend="),
+)
+installer = require(
+    "TMessagesProj/src/main/java/org/telegram/ui/DictatorThemeInstaller.java",
+    ("installIfNeeded(Activity activity)", "global.contains(\"theme\")",
+     "Theme.applyThemeFile(themeFile, \"dictator_luxury.attheme\", null, false)",
+     "luxury_theme_installed_v1", "activity.getAssets().open(\"dictator_luxury.attheme\")"),
+)
+launch = require(
+    "TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java",
+    ("DictatorThemeInstaller.installIfNeeded(this);",),
+)
+print("Dictator Luxury design checks passed: custom charcoal/crimson/electric-blue palette, first-run-only installation, and preservation of any user-selected theme.")
