@@ -3152,6 +3152,9 @@ public final class DictatorFocusMode {
     private static boolean tickerRunning;
     private static long focusEndElapsed;
     private static boolean focusBreakShown;
+    private static long breakEndElapsed;
+    private static AlertDialog breakDialog;
+    private static Runnable breakTicker;
 
     private DictatorFocusMode() {}
 
@@ -3276,8 +3279,7 @@ public final class DictatorFocusMode {
             .setTitle(s(R.string.DictatorFocusLimitReached))
             .setMessage(s(R.string.DictatorFocusLimitMessage))
             .setPositiveButton(s(R.string.DictatorFocusTakeBreak), (dialog, which) -> {
-                snoozeUntil = Long.MAX_VALUE;
-                Toast.makeText(activity, s(R.string.DictatorFocusBreakReminder), Toast.LENGTH_LONG).show();
+                startBreakCountdown(activity);
             })
             .setNegativeButton(s(R.string.DictatorFocusContinue), (dialog, which) -> {
                 snoozeUntil = SystemClock.elapsedRealtime() + 5 * MINUTE;
@@ -3288,6 +3290,53 @@ public final class DictatorFocusMode {
                 limitShown = false;
             })
             .show();
+    }
+
+    private static void startBreakCountdown(Activity activity) {
+        if (breakTicker != null) HANDLER.removeCallbacks(breakTicker);
+        if (breakDialog != null && breakDialog.isShowing()) breakDialog.dismiss();
+        breakEndElapsed = SystemClock.elapsedRealtime() + 5 * MINUTE;
+        snoozeUntil = breakEndElapsed;
+        limitShown = false;
+        breakDialog = new AlertDialog.Builder(activity)
+            .setTitle(s(R.string.DictatorFocusTakeBreak))
+            .setMessage(s(R.string.DictatorFocusFiveMinuteBreak) + " — 05:00")
+            .setPositiveButton(s(R.string.DictatorFocusEndBreak), (dialog, which) -> {
+                breakEndElapsed = 0;
+                snoozeUntil = SystemClock.elapsedRealtime() + 5 * MINUTE;
+                limitShown = false;
+            })
+            .setOnCancelListener(dialog -> {
+                breakEndElapsed = 0;
+                snoozeUntil = SystemClock.elapsedRealtime() + 5 * MINUTE;
+                limitShown = false;
+            })
+            .create();
+        breakDialog.setOnDismissListener(dialog -> {
+            if (breakTicker != null) HANDLER.removeCallbacks(breakTicker);
+            breakTicker = null;
+            breakDialog = null;
+        });
+        breakDialog.show();
+        breakTicker = new Runnable() {
+            @Override public void run() {
+                if (breakDialog == null || !breakDialog.isShowing() || breakEndElapsed == 0) return;
+                long remaining = Math.max(0, breakEndElapsed - SystemClock.elapsedRealtime());
+                if (remaining == 0) {
+                    breakEndElapsed = 0;
+                    snoozeUntil = SystemClock.elapsedRealtime() + 5 * MINUTE;
+                    limitShown = false;
+                    Toast.makeText(activity, s(R.string.DictatorFocusBreakReminder), Toast.LENGTH_LONG).show();
+                    breakDialog.dismiss();
+                    return;
+                }
+                long seconds = (remaining + 999) / 1000;
+                breakDialog.setMessage(s(R.string.DictatorFocusFiveMinuteBreak) + " — "
+                    + String.format(Locale.US, "%02d:%02d", seconds / 60, seconds % 60));
+                HANDLER.postDelayed(this, 1000L);
+            }
+        };
+        HANDLER.post(breakTicker);
     }
 
     private static void showFocusBreak(Activity activity) {
@@ -3390,8 +3439,8 @@ public final class DictatorFocusMode {
 
 
 # Localized labels for usage limit and focus mode.
-patch_once(ROOT / "TMessagesProj/src/main/res/values/strings.xml", "</resources>", "    <string name=\"DictatorFocusTitle\">Usage time &amp; Focus</string>\n    <string name=\"DictatorFocusSummary\">Daily app limit, usage timer and 25-minute focus sessions</string>\n    <string name=\"DictatorFocusFiveMinuteWarning\">Five minutes left in your daily app limit.</string>\n    <string name=\"DictatorFocusLimitReached\">Daily usage limit reached</string>\n    <string name=\"DictatorFocusLimitMessage\">You reached the daily limit you set. Take a short break or continue for five more minutes.</string>\n    <string name=\"DictatorFocusTakeBreak\">Take a break</string>\n    <string name=\"DictatorFocusBreakReminder\">Take a short break away from the screen.</string>\n    <string name=\"DictatorFocusContinue\">Continue 5 minutes</string>\n    <string name=\"DictatorFocusSessionDone\">Focus session complete</string>\n    <string name=\"DictatorFocusBreakMessage\">You focused for 25 minutes. Take a five-minute break?</string>\n    <string name=\"DictatorFocusStartBreak\">Start break</string>\n    <string name=\"DictatorFocusSkipBreak\">Skip</string>\n    <string name=\"DictatorFocusFiveMinuteBreak\">Five-minute break</string>\n    <string name=\"DictatorFocusUsed\">Used today</string>\n    <string name=\"DictatorFocusRemaining\">Remaining</string>\n    <string name=\"DictatorFocusUnlimited\">No limit</string>\n    <string name=\"DictatorFocusSetLimit\">Set daily limit</string>\n    <string name=\"DictatorFocusStartSession\">Start 25-minute focus</string>\n    <string name=\"DictatorFocusResetToday\">Reset usage for today</string>\n    <string name=\"DictatorFocusClose\">Close</string>\n    <string name=\"DictatorFocusHours\">hours</string>\n    <string name=\"DictatorFocusMinutes\">minutes</string>\n    <string name=\"DictatorFocusChooseLimit\">Choose daily limit</string>\n    <string name=\"DictatorFocusSaved\">Daily limit saved</string>\n    <string name=\"DictatorFocusSessionStarted\">Focus session started: 25 minutes</string>\n    <string name=\"DictatorFocusResetConfirm\">Reset locally recorded app usage for today?</string>\n    <string name=\"DictatorFocusReset\">Reset</string>\n    <string name=\"DictatorFocusResetDone\">Usage was reset for today</string>\n</resources>")
-patch_once(ROOT / "TMessagesProj/src/main/res/values-ar/strings.xml", "</resources>", "    <string name=\"DictatorFocusTitle\">وقت الاستخدام والتركيز</string>\n    <string name=\"DictatorFocusSummary\">حد يومي للتطبيق ومؤقت استخدام وجلسات تركيز 25 دقيقة</string>\n    <string name=\"DictatorFocusFiveMinuteWarning\">باقي خمس دقائق على انتهاء حد الاستخدام اليومي.</string>\n    <string name=\"DictatorFocusLimitReached\">وصلت للحد اليومي للاستخدام</string>\n    <string name=\"DictatorFocusLimitMessage\">وصلت للمدة اللي حددتها. خُد استراحة قصيرة أو كمّل خمس دقائق إضافية.</string>\n    <string name=\"DictatorFocusTakeBreak\">خُد استراحة</string>\n    <string name=\"DictatorFocusBreakReminder\">حاول تبعد عن الشاشة شوية وتريح عينيك.</string>\n    <string name=\"DictatorFocusContinue\">كمّل 5 دقائق</string>\n    <string name=\"DictatorFocusSessionDone\">انتهت جلسة التركيز</string>\n    <string name=\"DictatorFocusBreakMessage\">ركزت لمدة 25 دقيقة. تحب تاخد استراحة خمس دقائق؟</string>\n    <string name=\"DictatorFocusStartBreak\">ابدأ الاستراحة</string>\n    <string name=\"DictatorFocusSkipBreak\">تخطي</string>\n    <string name=\"DictatorFocusFiveMinuteBreak\">استراحة خمس دقائق</string>\n    <string name=\"DictatorFocusUsed\">استخدمت اليوم</string>\n    <string name=\"DictatorFocusRemaining\">المتبقي</string>\n    <string name=\"DictatorFocusUnlimited\">بدون حد</string>\n    <string name=\"DictatorFocusSetLimit\">تحديد الحد اليومي</string>\n    <string name=\"DictatorFocusStartSession\">بدء جلسة تركيز 25 دقيقة</string>\n    <string name=\"DictatorFocusResetToday\">إعادة ضبط استخدام اليوم</string>\n    <string name=\"DictatorFocusClose\">إغلاق</string>\n    <string name=\"DictatorFocusHours\">ساعة</string>\n    <string name=\"DictatorFocusMinutes\">دقيقة</string>\n    <string name=\"DictatorFocusChooseLimit\">اختر الحد اليومي</string>\n    <string name=\"DictatorFocusSaved\">تم حفظ الحد اليومي</string>\n    <string name=\"DictatorFocusSessionStarted\">بدأت جلسة التركيز: 25 دقيقة</string>\n    <string name=\"DictatorFocusResetConfirm\">هل تريد إعادة ضبط وقت الاستخدام المسجل محليًا لهذا اليوم؟</string>\n    <string name=\"DictatorFocusReset\">إعادة ضبط</string>\n    <string name=\"DictatorFocusResetDone\">تمت إعادة ضبط استخدام اليوم</string>\n</resources>")
+patch_once(ROOT / "TMessagesProj/src/main/res/values/strings.xml", "</resources>", "    <string name=\"DictatorFocusTitle\">Usage time &amp; Focus</string>\n    <string name=\"DictatorFocusSummary\">Daily app limit, usage timer and 25-minute focus sessions</string>\n    <string name=\"DictatorFocusFiveMinuteWarning\">Five minutes left in your daily app limit.</string>\n    <string name=\"DictatorFocusLimitReached\">Daily usage limit reached</string>\n    <string name=\"DictatorFocusLimitMessage\">You reached the daily limit you set. Take a short break or continue for five more minutes.</string>\n    <string name=\"DictatorFocusTakeBreak\">Take a break</string>\n    <string name=\"DictatorFocusBreakReminder\">Take a short break away from the screen.</string>\n    <string name=\"DictatorFocusContinue\">Continue 5 minutes</string>\n    <string name=\"DictatorFocusSessionDone\">Focus session complete</string>\n    <string name=\"DictatorFocusBreakMessage\">You focused for 25 minutes. Take a five-minute break?</string>\n    <string name=\"DictatorFocusStartBreak\">Start break</string>\n    <string name=\"DictatorFocusSkipBreak\">Skip</string>\n    <string name=\"DictatorFocusFiveMinuteBreak\">Five-minute break</string>\n    <string name=\"DictatorFocusEndBreak\">End break</string>\n    <string name=\"DictatorFocusUsed\">Used today</string>\n    <string name=\"DictatorFocusRemaining\">Remaining</string>\n    <string name=\"DictatorFocusUnlimited\">No limit</string>\n    <string name=\"DictatorFocusSetLimit\">Set daily limit</string>\n    <string name=\"DictatorFocusStartSession\">Start 25-minute focus</string>\n    <string name=\"DictatorFocusResetToday\">Reset usage for today</string>\n    <string name=\"DictatorFocusClose\">Close</string>\n    <string name=\"DictatorFocusHours\">hours</string>\n    <string name=\"DictatorFocusMinutes\">minutes</string>\n    <string name=\"DictatorFocusChooseLimit\">Choose daily limit</string>\n    <string name=\"DictatorFocusSaved\">Daily limit saved</string>\n    <string name=\"DictatorFocusSessionStarted\">Focus session started: 25 minutes</string>\n    <string name=\"DictatorFocusResetConfirm\">Reset locally recorded app usage for today?</string>\n    <string name=\"DictatorFocusReset\">Reset</string>\n    <string name=\"DictatorFocusResetDone\">Usage was reset for today</string>\n</resources>")
+patch_once(ROOT / "TMessagesProj/src/main/res/values-ar/strings.xml", "</resources>", "    <string name=\"DictatorFocusTitle\">وقت الاستخدام والتركيز</string>\n    <string name=\"DictatorFocusSummary\">حد يومي للتطبيق ومؤقت استخدام وجلسات تركيز 25 دقيقة</string>\n    <string name=\"DictatorFocusFiveMinuteWarning\">باقي خمس دقائق على انتهاء حد الاستخدام اليومي.</string>\n    <string name=\"DictatorFocusLimitReached\">وصلت للحد اليومي للاستخدام</string>\n    <string name=\"DictatorFocusLimitMessage\">وصلت للمدة اللي حددتها. خُد استراحة قصيرة أو كمّل خمس دقائق إضافية.</string>\n    <string name=\"DictatorFocusTakeBreak\">خُد استراحة</string>\n    <string name=\"DictatorFocusBreakReminder\">حاول تبعد عن الشاشة شوية وتريح عينيك.</string>\n    <string name=\"DictatorFocusContinue\">كمّل 5 دقائق</string>\n    <string name=\"DictatorFocusSessionDone\">انتهت جلسة التركيز</string>\n    <string name=\"DictatorFocusBreakMessage\">ركزت لمدة 25 دقيقة. تحب تاخد استراحة خمس دقائق؟</string>\n    <string name=\"DictatorFocusStartBreak\">ابدأ الاستراحة</string>\n    <string name=\"DictatorFocusSkipBreak\">تخطي</string>\n    <string name=\"DictatorFocusFiveMinuteBreak\">استراحة خمس دقائق</string>\n    <string name=\"DictatorFocusEndBreak\">إنهاء الاستراحة</string>\n    <string name=\"DictatorFocusUsed\">استخدمت اليوم</string>\n    <string name=\"DictatorFocusRemaining\">المتبقي</string>\n    <string name=\"DictatorFocusUnlimited\">بدون حد</string>\n    <string name=\"DictatorFocusSetLimit\">تحديد الحد اليومي</string>\n    <string name=\"DictatorFocusStartSession\">بدء جلسة تركيز 25 دقيقة</string>\n    <string name=\"DictatorFocusResetToday\">إعادة ضبط استخدام اليوم</string>\n    <string name=\"DictatorFocusClose\">إغلاق</string>\n    <string name=\"DictatorFocusHours\">ساعة</string>\n    <string name=\"DictatorFocusMinutes\">دقيقة</string>\n    <string name=\"DictatorFocusChooseLimit\">اختر الحد اليومي</string>\n    <string name=\"DictatorFocusSaved\">تم حفظ الحد اليومي</string>\n    <string name=\"DictatorFocusSessionStarted\">بدأت جلسة التركيز: 25 دقيقة</string>\n    <string name=\"DictatorFocusResetConfirm\">هل تريد إعادة ضبط وقت الاستخدام المسجل محليًا لهذا اليوم؟</string>\n    <string name=\"DictatorFocusReset\">إعادة ضبط</string>\n    <string name=\"DictatorFocusResetDone\">تمت إعادة ضبط استخدام اليوم</string>\n</resources>")
 
 app_loader = ROOT / "TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java"
 patch_once(app_loader, "import org.telegram.ui.LauncherIconController;\n", "import org.telegram.ui.LauncherIconController;\nimport org.telegram.ui.DictatorFocusMode;\n")
