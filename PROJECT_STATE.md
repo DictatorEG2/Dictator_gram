@@ -258,3 +258,13 @@
 - Commits: `88e3b2b` (theme generation/installer), `a1f6f37` (acceptance checks), `f284d49` (design documentation).
 - Upstream anchor review: `Theme.loadWallpaper(true);` occurs once in pinned LaunchActivity; Theme.applyThemeFile and Theme.ThemeInfo are public; MessagesController.getGlobalMainSettings is public; all 38 palette keys exist in pinned darkblue.attheme.
 - Status: source changes committed on `feature/full-approved-scope`; CI overlay validation and APK build must complete before claiming integration/build success. No APK, emulator, screenshot, or physical-device visual test is claimed.
+
+
+## 2027-01-02 — APK build #86 and horizontal Inbox tabs
+- Android APK workflow run #86 (53205187687) completed successfully for pre-tab commit d2d7741199ab9c35530c1b925a5afee2944d1406. Gradle :TMessagesProj_App:assembleAfatDebug, APK collection, and artifact upload all succeeded.
+- Artifact Dictator_gram-debug-86 exists (146,004,024 bytes; SHA-256 f5409166fad092bb2720b51cba635095df487fdbf512be46da1b243f6fdbf76b; expires 2027-01-15). This artifact does not contain the horizontal Inbox tab changes below.
+- Replaced the prior action-bar category picker with a real horizontal, scrollable local tab strip: All, People, Groups, Bots, Channels, Unknown. The strip is limited to the ordinary main inbox and uses existing peer flags for classification; Telegram server-side folders are not changed.
+- Kept the archive folder sentinel in category-filtered results and retained account-scoped category preferences. The existing unread-only category path remains filtered through the same local classifier.
+- Updated overlay acceptance checks for the horizontal strip and archive sentinel.
+- Changes are on feature/full-approved-scope; commits: 16017158b4f8a39c4268a278b0eed318d5268c6a (implementation), a04401c56ad5d9807282539ce6510421e53206a0 (verifier).
+- Pending: fresh overlay CI, Gradle compilation for the new tabs, APK artifact, and RTL/English/device visual QA. No claim is made that these new changes have compiled or run on-device.
