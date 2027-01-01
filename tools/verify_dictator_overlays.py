@@ -46,7 +46,7 @@ focus = require(
      "DictatorFocusTakeBreak", "DictatorFocusContinue", "putLong(USED", "usage_day",
      "startBreakCountdown(Activity activity)", "breakEndElapsed",
      "String.format(Locale.US, \"%02d:%02d\", seconds / 60, seconds % 60)",
-     "HANDLER.postDelayed(this, 1000L)", "DictatorFocusEndBreak"),
+     "HANDLER.postDelayed(this, 1000L)", "DictatorFocusEndBreak", "breakDialog.dismiss()"),
 )
 if "snoozeUntil = Long.MAX_VALUE" in focus:
     raise SystemExit("Focus Mode still suppresses the daily-limit reminder for the rest of the day")
