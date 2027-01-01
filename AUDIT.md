@@ -426,3 +426,11 @@ A repository-wide code search at the pinned revision found additional arrays and
 - The installer checks whether the global settings already contain a theme selection and will not overwrite it. A successful application is persisted locally to prevent repeated work.
 - The overlay is guarded by exact source anchors and acceptance checks. Theme installation remains subject to CI validation, Gradle compilation, and on-device visual review.
 - Visual QA is still required for Arabic RTL, English LTR, small-screen truncation, dialogs, chat media, contrast, and the reduced-motion/low-resource profile. No runtime or device claim is made.
+
+
+## 2027-01-02 — Horizontal Inbox category strip implementation
+- The previous local category selector was an action-bar popup. It has been replaced in the overlay with an actual horizontal scrollable row of category chips, displayed only in the ordinary main inbox (not selection, forwarding, community, or Telegram folder screens).
+- Categories are All, People, Groups, Bots, Channels, and Unknown. Resolved Telegram user.bot and chat/channel/megagroup flags drive classification; unresolved peer records are routed to Unknown. Preferences remain scoped by Telegram account identity.
+- The category-filtered result now explicitly retains TLRPC.TL_dialogFolder sentinels so the archive row is not lost when a category is selected. Telegram folder data and ordering are not rewritten.
+- New code is guarded by an exact upstream insertion anchor and the overlay verifier now checks the horizontal component and archive preservation.
+- The successful APK run #86 predates these changes. The new implementation and verifier commits (16017158b4f8a39c4268a278b0eed318d5268c6a and a04401c56ad5d9807282539ce6510421e53206a) require a fresh overlay run and Gradle build. No runtime, RTL screenshot, or device QA is claimed yet.
