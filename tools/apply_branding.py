@@ -71,3 +71,139 @@ for rel in manifest_paths:
     path.write_text(updated, encoding="utf-8")
 
 print("Dictator_gram identity applied: app label, package handled by CI, launcher icon.")
+
+
+# Install a distinct, low-resource Dictator Luxury theme on first launch only.
+# Existing user-selected themes are never overwritten.
+theme_asset = root / "TMessagesProj/src/main/assets/darkblue.attheme"
+if not theme_asset.is_file():
+    raise SystemExit(f"Required upstream base theme missing: {theme_asset}")
+theme_lines = theme_asset.read_text(encoding="utf-8").splitlines()
+palette = {
+    "actionBarDefault": "#101014",
+    "actionBarDefaultTitle": "#F5F1F4",
+    "actionBarDefaultIcon": "#F5F1F4",
+    "windowBackgroundWhite": "#101014",
+    "windowBackgroundGray": "#17161D",
+    "dialogBackground": "#1C1A22",
+    "dialogBackgroundGray": "#24222A",
+    "actionBarTabActiveText": "#F5F1F4",
+    "actionBarTabLine": "#A51F45",
+    "windowBackgroundWhiteBlueText": "#4C9BEE",
+    "windowBackgroundWhiteBlueIcon": "#4C9BEE",
+    "progressCircle": "#4C9BEE",
+    "dialogButton": "#A51F45",
+    "dialogSearchBackground": "#24222A",
+    "dialogSearchText": "#F5F1F4",
+    "dialogSearchHint": "#A7A1AA",
+    "chat_inBubble": "#24222A",
+    "chat_inBubbleSelected": "#35232D",
+    "chat_outBubble": "#402332",
+    "chat_outBubbleSelected": "#563044",
+    "chat_messageTextIn": "#F2EEF2",
+    "chat_messageTextOut": "#FFF7FA",
+    "chat_inReplyLine": "#A51F45",
+    "chat_outReplyLine": "#4C9BEE",
+    "chats_name": "#F5F1F4",
+    "chats_nameMessage": "#AAA4AE",
+    "chats_unreadCounter": "#A51F45",
+    "chat_messagePanelSend": "#A51F45",
+    "divider": "#2BFFFFFF",
+    "checkboxSquareBackground": "#A51F45",
+    "switchTrackBlueChecked": "#A51F45",
+    "dialogTextBlack": "#F5F1F4",
+    "dialogTextGray": "#AAA4AE",
+    "dialogTextLink": "#4C9BEE",
+    "dialogInputField": "#AAA4AE",
+    "windowBackgroundWhiteInputField": "#34313B",
+    "windowBackgroundWhiteInputFieldActivated": "#A51F45",
+    "actionBarDefaultSelector": "#24A51F45",
+}
+seen = set()
+updated = []
+for line in theme_lines:
+    if "=" not in line:
+        updated.append(line)
+        continue
+    key, value = line.split("=", 1)
+    if key in palette:
+        if key in seen:
+            raise SystemExit(f"Duplicate theme color key in upstream asset: {key}")
+        seen.add(key)
+        hex_value = palette[key].lstrip("#")
+        number = int(hex_value, 16)
+        if len(hex_value) == 6:
+            number |= 0xFF000000
+        signed = number if number < 0x80000000 else number - 0x100000000
+        updated.append(f"{key}={signed}")
+    else:
+        updated.append(line)
+missing = sorted(set(palette) - seen)
+if missing:
+    raise SystemExit("Upstream dark theme is missing required palette keys: " + ", ".join(missing))
+luxury_asset = root / "TMessagesProj/src/main/assets/dictator_luxury.attheme"
+luxury_asset.write_text("\n".join(updated) + "\n", encoding="utf-8")
+
+installer = root / "TMessagesProj/src/main/java/org/telegram/ui/DictatorThemeInstaller.java"
+installer.write_text(r"""package org.telegram.ui;
+
+import android.app.Activity;
+import android.content.SharedPreferences;
+import android.text.TextUtils;
+
+import org.telegram.messenger.FileLog;
+import org.telegram.messenger.MessagesController;
+import org.telegram.ui.ActionBar.Theme;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+
+/** First-run theme installer. It never replaces a theme selected by the user. */
+public final class DictatorThemeInstaller {
+    private static final String PREFS = "dictator_design_preferences";
+    private static final String APPLIED = "luxury_theme_installed_v1";
+
+    private DictatorThemeInstaller() {
+    }
+
+    public static void installIfNeeded(Activity activity) {
+        if (activity == null) {
+            return;
+        }
+        SharedPreferences preferences = activity.getSharedPreferences(PREFS, Activity.MODE_PRIVATE);
+        if (preferences.getBoolean(APPLIED, false)) {
+            return;
+        }
+        try {
+            SharedPreferences global = MessagesController.getGlobalMainSettings();
+            if (global.contains("theme")) {
+                preferences.edit().putBoolean(APPLIED, true).apply();
+                return;
+            }
+            File themeFile = new File(activity.getCacheDir(), "dictator_luxury.attheme");
+            try (InputStream input = activity.getAssets().open("dictator_luxury.attheme");
+                 FileOutputStream output = new FileOutputStream(themeFile, false)) {
+                byte[] buffer = new byte[4096];
+                int count;
+                while ((count = input.read(buffer)) != -1) {
+                    output.write(buffer, 0, count);
+                }
+                output.flush();
+            }
+            Theme.ThemeInfo applied = Theme.applyThemeFile(themeFile, "dictator_luxury.attheme", null, false);
+            if (applied != null) {
+                preferences.edit().putBoolean(APPLIED, true).apply();
+            }
+        } catch (Throwable error) {
+            FileLog.e(error);
+        }
+    }
+}
+""", encoding="utf-8")
+
+launch = root / "TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java"
+replace_once(launch, "        Theme.loadWallpaper(true);\n",
+             "        Theme.loadWallpaper(true);\n        DictatorThemeInstaller.installIfNeeded(this);\n")
+
+print("Dictator Luxury theme generated from the pinned upstream dark theme and installed only on first launch when no user theme has been selected.")
