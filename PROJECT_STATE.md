@@ -268,3 +268,5 @@
 - Updated overlay acceptance checks for the horizontal strip and archive sentinel.
 - Changes are on feature/full-approved-scope; commits: 16017158b4f8a39c4268a278b0eed318d5268c6a (implementation), a04401c56ad5d9807282539ce6510421e53206a0 (verifier).
 - Pending: fresh overlay CI, Gradle compilation for the new tabs, APK artifact, and RTL/English/device visual QA. No claim is made that these new changes have compiled or run on-device.
+
+- Follow-up static-review correction: the acceptance verifier now checks the multiline Java createTabs signature as separate anchors; the next fresh CI run must validate the complete overlay after this correction.
