@@ -419,3 +419,10 @@ A repository-wide code search at the pinned revision found additional arrays and
 - Daily choices: disabled, 15, 30, 45, 60, 90, 120, 180, 240 minutes. Warn at five minutes remaining; at the limit offer a voluntary break or five-minute continuation.
 - Focus timer: 25 minutes followed by an optional five-minute break prompt.
 - Accuracy boundary: foreground lifecycle time in this process. A force-stop/crash or process death during an active session may lose the unpersisted tail; persisted totals remain local to this installation.
+
+
+## 2027-01-01 — Dictator Luxury theme overlay review
+- Added a first-run-only custom theme based on the pinned upstream `darkblue.attheme`; semantic colors are adjusted without introducing new rendering dependencies.
+- The installer checks whether the global settings already contain a theme selection and will not overwrite it. A successful application is persisted locally to prevent repeated work.
+- The overlay is guarded by exact source anchors and acceptance checks. Theme installation remains subject to CI validation, Gradle compilation, and on-device visual review.
+- Visual QA is still required for Arabic RTL, English LTR, small-screen truncation, dialogs, chat media, contrast, and the reduced-motion/low-resource profile. No runtime or device claim is made.
