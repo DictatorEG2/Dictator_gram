@@ -2856,25 +2856,30 @@ patch_once(
 )
 patch_once(
     dialogs_activity,
-    """        searchItem.setVisibility(View.GONE);
+    """        searchTabsAndFiltersLayout.addView(filtersView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP));""",
+    """        searchTabsAndFiltersLayout.addView(filtersView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP));
 
-        if (!onlySelect && searchString == null && folderId == 0 && communityId == 0) {""",
-    """        searchItem.setVisibility(View.GONE);
+        // Local horizontal Inbox tabs: independent of Telegram's server-side folders.
         if (initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect
-                && folderId == 0 && communityId == 0) {
-            ActionBarMenuItem dictatorCategoryItem = menu.addItem(9007, R.drawable.outline_header_search);
-            dictatorCategoryItem.setContentDescription(getString(R.string.DictatorInboxCategoriesTitle));
-            dictatorCategoryItem.setOnClickListener(v ->
-                DictatorInboxCategories.showPicker(getParentActivity(), currentAccount,
-                    () -> {
-                        if (viewPages != null && viewPages[0] != null) {
-                            viewPages[0].updateList(true);
-                        }
-                    })
-            );
-        }
-
-        if (!onlySelect && searchString == null && folderId == 0 && communityId == 0) {""",
+                && folderId == 0 && communityId == 0 && viewPages != null && viewPages.length > 0) {
+            for (int dictatorIndex = 0; dictatorIndex < viewPages.length; dictatorIndex++) {
+                ViewPage dictatorPage = viewPages[dictatorIndex];
+                if (dictatorPage != null && dictatorPage.listView != null) {
+                    dictatorPage.listView.setPadding(
+                        dictatorPage.listView.getPaddingLeft(), dp(52),
+                        dictatorPage.listView.getPaddingRight(), dictatorPage.listView.getPaddingBottom()
+                    );
+                }
+            }
+            android.widget.HorizontalScrollView dictatorInboxTabs =
+                DictatorInboxCategories.createTabs(context, currentAccount, () -> {
+                    if (viewPages != null && viewPages[0] != null) {
+                        viewPages[0].updateList(true);
+                    }
+                });
+            contentView.addView(dictatorInboxTabs,
+                LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.TOP));
+        }""",
 )
 
 inbox_categories = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DictatorInboxCategories.java"
@@ -2921,6 +2926,81 @@ public final class DictatorInboxCategories {
             .getInt(key(account), ALL);
     }
 
+    public static void setSelectedCategory(Context context, int account, int category) {
+        if (context == null) return;
+        int safeCategory = category < ALL || category > UNKNOWN ? ALL : category;
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putInt(key(account), safeCategory).apply();
+    }
+
+    private static int dp(Context context, float value) {
+        return (int) (value * context.getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private static void styleTabs(android.widget.LinearLayout row, int selected) {
+        for (int i = 0; i < row.getChildCount(); i++) {
+            android.widget.TextView tab = (android.widget.TextView) row.getChildAt(i);
+            boolean active = i == selected;
+            android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable();
+            shape.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+            shape.setCornerRadius(dp(tab.getContext(), 18));
+            shape.setColor(android.graphics.Color.parseColor(active ? "#A51F45" : "#24222A"));
+            if (!active) {
+                shape.setStroke(dp(tab.getContext(), 1), android.graphics.Color.parseColor("#39343F"));
+            }
+            tab.setBackground(shape);
+            tab.setTextColor(android.graphics.Color.parseColor(active ? "#FFFFFF" : "#C7C0CA"));
+            tab.setSelected(active);
+        }
+    }
+
+    public static android.widget.HorizontalScrollView createTabs(
+            Context context, int account, Runnable changed) {
+        final String[] labels = {
+            context.getString(R.string.DictatorInboxAll),
+            context.getString(R.string.DictatorInboxPeople),
+            context.getString(R.string.DictatorInboxGroups),
+            context.getString(R.string.DictatorInboxBots),
+            context.getString(R.string.DictatorInboxChannels),
+            context.getString(R.string.DictatorInboxUnknown)
+        };
+        final android.widget.HorizontalScrollView scroll = new android.widget.HorizontalScrollView(context);
+        scroll.setHorizontalScrollBarEnabled(false);
+        scroll.setFillViewport(false);
+        scroll.setClipToPadding(false);
+        scroll.setPadding(dp(context, 12), dp(context, 5), dp(context, 12), dp(context, 5));
+        scroll.setBackgroundColor(android.graphics.Color.parseColor("#101014"));
+
+        final android.widget.LinearLayout row = new android.widget.LinearLayout(context);
+        row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        for (int i = 0; i < labels.length; i++) {
+            final int category = i;
+            android.widget.TextView tab = new android.widget.TextView(context);
+            tab.setText(labels[i]);
+            tab.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13);
+            tab.setGravity(android.view.Gravity.CENTER);
+            tab.setSingleLine(true);
+            tab.setMinWidth(dp(context, 68));
+            tab.setPadding(dp(context, 13), 0, dp(context, 13), 0);
+            tab.setContentDescription(labels[i]);
+            android.widget.LinearLayout.LayoutParams params = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, dp(context, 36));
+            if (i > 0) params.leftMargin = dp(context, 7);
+            row.addView(tab, params);
+            tab.setOnClickListener(v -> {
+                setSelectedCategory(context, account, category);
+                styleTabs(row, category);
+                if (changed != null) changed.run();
+                scroll.smoothScrollTo(Math.max(0, tab.getLeft() - dp(context, 12)), 0);
+            });
+        }
+        scroll.addView(row, new android.widget.HorizontalScrollView.LayoutParams(
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        styleTabs(row, selectedCategory(context, account));
+        return scroll;
+    }
+
     public static void showPicker(Context context, int account, Runnable changed) {
         if (context == null) return;
         final String[] labels = {
@@ -2953,7 +3033,16 @@ public final class DictatorInboxCategories {
         ArrayList<TLRPC.Dialog> result = new ArrayList<>();
         for (int i = 0; i < source.size(); i++) {
             TLRPC.Dialog dialog = source.get(i);
-            if (dialog == null || dialog.id == 0) continue;
+            if (dialog == null) continue;
+            // Keep Telegram's archive/folder sentinel visible in every local category.
+            if (dialog instanceof TLRPC.TL_dialogFolder) {
+                result.add(dialog);
+                continue;
+            }
+            if (dialog.id == 0) {
+                if (category == UNKNOWN) result.add(dialog);
+                continue;
+            }
             if (dialog.id > 0) {
                 TLRPC.User user = controller.getUser(dialog.id);
                 if (user == null) {
