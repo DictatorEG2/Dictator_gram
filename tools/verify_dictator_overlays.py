@@ -43,8 +43,13 @@ focus = require(
     "TMessagesProj/src/main/java/org/telegram/ui/DictatorFocusMode.java",
     ("registerActivityLifecycleCallbacks", "SystemClock.elapsedRealtime()", "daily_limit_minutes",
      "DictatorFocusFiveMinuteWarning", "DictatorFocusLimitReached", "25 * MINUTE",
-     "DictatorFocusTakeBreak", "DictatorFocusContinue", "putLong(USED", "usage_day"),
+     "DictatorFocusTakeBreak", "DictatorFocusContinue", "putLong(USED", "usage_day",
+     "startBreakCountdown(Activity activity)", "breakEndElapsed",
+     "String.format(Locale.US, \"%02d:%02d\", seconds / 60, seconds % 60)",
+     "HANDLER.postDelayed(this, 1000L)", "DictatorFocusEndBreak"),
 )
+if "snoozeUntil = Long.MAX_VALUE" in focus:
+    raise SystemExit("Focus Mode still suppresses the daily-limit reminder for the rest of the day")
 app_loader = require(
     "TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java",
     ("DictatorFocusMode.install(this);", "import org.telegram.ui.DictatorFocusMode;"),
@@ -66,7 +71,7 @@ for rel in (
         raise SystemExit(f"Invalid Android string XML {rel}: {exc}")
     names = [node.attrib.get("name") for node in tree.getroot().findall("string")]
     for name in (
-        "DictatorFocusTitle", "DictatorFocusSummary", "DictatorFocusFiveMinuteWarning", "DictatorFocusLimitReached", "DictatorFocusLimitMessage", "DictatorFocusTakeBreak", "DictatorFocusBreakReminder", "DictatorFocusContinue", "DictatorFocusSessionDone", "DictatorFocusBreakMessage", "DictatorFocusStartBreak", "DictatorFocusSkipBreak", "DictatorFocusFiveMinuteBreak", "DictatorFocusUsed", "DictatorFocusRemaining", "DictatorFocusUnlimited", "DictatorFocusSetLimit", "DictatorFocusStartSession", "DictatorFocusResetToday", "DictatorFocusClose", "DictatorFocusHours", "DictatorFocusMinutes", "DictatorFocusChooseLimit", "DictatorFocusSaved", "DictatorFocusSessionStarted", "DictatorFocusResetConfirm", "DictatorFocusReset", "DictatorFocusResetDone",
+        "DictatorFocusTitle", "DictatorFocusSummary", "DictatorFocusFiveMinuteWarning", "DictatorFocusLimitReached", "DictatorFocusLimitMessage", "DictatorFocusTakeBreak", "DictatorFocusBreakReminder", "DictatorFocusContinue", "DictatorFocusSessionDone", "DictatorFocusBreakMessage", "DictatorFocusStartBreak", "DictatorFocusSkipBreak", "DictatorFocusFiveMinuteBreak", "DictatorFocusEndBreak", "DictatorFocusUsed", "DictatorFocusRemaining", "DictatorFocusUnlimited", "DictatorFocusSetLimit", "DictatorFocusStartSession", "DictatorFocusResetToday", "DictatorFocusClose", "DictatorFocusHours", "DictatorFocusMinutes", "DictatorFocusChooseLimit", "DictatorFocusSaved", "DictatorFocusSessionStarted", "DictatorFocusResetConfirm", "DictatorFocusReset", "DictatorFocusResetDone",
         "DictatorHubCopyAll", "DictatorHubCopied", "DictatorHubFolder", "DictatorHubTags",
         "DictatorAIConfigure", "DictatorAIAsk", "DictatorAICopy", "DictatorHubDeleteAccount",
         "DictatorSelectLoadedSavedMessages", "DictatorCopyLoadedSavedMessages",
