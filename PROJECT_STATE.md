@@ -270,3 +270,11 @@
 - Pending: fresh overlay CI, Gradle compilation for the new tabs, APK artifact, and RTL/English/device visual QA. No claim is made that these new changes have compiled or run on-device.
 
 - Follow-up static-review correction: the acceptance verifier now checks the multiline Java createTabs signature as separate anchors; the next fresh CI run must validate the complete overlay after this correction.
+
+
+## 2027-01-02 — CI queue recovery and Focus Mode countdown
+- Latest verified overlay validation: run #142 (53217177999) on commit aee7578f74e663ad9ce7a1ab550e339647aa2f9e — success. This validates Python syntax, pinned source restoration, overlay application, and verifier checks only; it is not a Gradle/APK/device test.
+- APK run #92 (53214728801) is still reported in progress at the Gradle assemble step, although it targets older commit a9039fd67288ecad203781d6e4c931cb2281eb55. Its APK collection and artifact upload steps have not started. APK run #96 (53217177961), targeting aee7578f74e663ad9ce7a1ab550e339647aa2f9e, remains queued behind the earlier run.
+- Updated APK workflow concurrency to `cancel-in-progress: true` so a newer branch build supersedes stale in-progress/queued builds rather than blocking the latest source indefinitely. This is a CI policy change only; it does not touch `main`, release signing, or publishing.
+- Focus Mode's Take a break flow now uses a five-minute countdown dialog, a finite snooze deadline, an explicit end-break action, expiry reminder, and dialog/handler cleanup on backgrounding. Overlay verifier checks these paths. Still requires a successful fresh Gradle build and on-device behavior test.
+- Do not distribute APK #86 as the current build: it predates Inbox tabs and Focus Mode fixes. No current APK artifact is verified yet.
