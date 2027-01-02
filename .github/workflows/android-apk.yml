@@ -97,8 +97,27 @@ jobs:
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
-          yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+          PACKAGES=(
+            "platform-tools"
+            "platforms;android-36"
+            "build-tools;36.0.0"
+            "ndk;27.2.12479018"
+            "cmake;3.22.1"
+          )
+          INSTALLED="$("$SDKMANAGER" --list_installed 2>/dev/null)"
+          MISSING=()
+          for package in "${PACKAGES[@]}"; do
+            if ! grep -Fq -- "$package" <<< "$INSTALLED"; then
+              MISSING+=("$package")
+            fi
+          done
+          if (("${#MISSING[@]}" > 0)); then
+            echo "Installing missing Android SDK packages: ${MISSING[*]}"
+            yes | "$SDKMANAGER" --licenses >/dev/null || true
+            "$SDKMANAGER" "${MISSING[@]}"
+          else
+            echo "All required Android SDK packages are already installed."
+          fi
 
       - name: Apply private app identity
         working-directory: telegram-src
@@ -154,7 +173,7 @@ jobs:
           GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx5g\ -XX:MaxMetaspaceSize=1g
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon --stacktrace :TMessagesProj_App:assembleAfatDebug
+          ./gradlew --no-daemon --build-cache --stacktrace :TMessagesProj_App:assembleAfatDebug
 
       - name: Collect APK and build metadata
         run: |
