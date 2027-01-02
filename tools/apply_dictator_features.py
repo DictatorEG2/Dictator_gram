@@ -3491,3 +3491,303 @@ for rel, title, summary, check, checking, current, no_release, available, instal
 </resources>""",
     )
 
+
+
+update_center = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/DictatorUpdateCenter.java"
+update_center.write_text(r"""package org.telegram.ui;
+
+import android.app.Activity;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.os.Build;
+import android.widget.Toast;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.R;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.security.MessageDigest;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public final class DictatorUpdateCenter {
+    private static final String API = "https://api.github.com/repos/DictatorEG2/Dictator_gram/releases/latest";
+    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor();
+    private static final long MAX_APK = 350L * 1024L * 1024L;
+
+    private DictatorUpdateCenter() {}
+
+    private static String s(int id) {
+        return LocaleController.getString(id);
+    }
+
+    public static void show(Activity activity) {
+        if (activity == null || activity.isFinishing()) return;
+        new android.app.AlertDialog.Builder(activity)
+            .setTitle(s(R.string.DictatorUpdateTitle))
+            .setMessage(s(R.string.DictatorUpdateSummary))
+            .setPositiveButton(s(R.string.DictatorUpdateCheck), (d, w) -> check(activity))
+            .setNegativeButton(s(R.string.DictatorUpdateCancel), null)
+            .show();
+    }
+
+    private static void check(Activity activity) {
+        Toast.makeText(activity, s(R.string.DictatorUpdateChecking), Toast.LENGTH_SHORT).show();
+        WORKER.execute(() -> {
+            try {
+                JSONObject release = readJson(new URL(API));
+                if (release.optBoolean("draft", true) || release.optBoolean("prerelease", true)) {
+                    throw new java.io.IOException("No stable release");
+                }
+                JSONArray assets = release.getJSONArray("assets");
+                JSONObject manifestAsset = findAsset(assets, "UPDATE_MANIFEST.json");
+                JSONObject manifest = new JSONObject(new String(
+                    readVerifiedAsset(manifestAsset, 65536),
+                    java.nio.charset.StandardCharsets.UTF_8
+                ));
+
+                String packageName = manifest.getString("packageName");
+                String apkName = manifest.getString("apkName");
+                String apkHash = hashValue(manifest.getString("sha256"));
+                String signerHash = hashValue(manifest.getString("signerSha256"));
+                long apkSize = manifest.getLong("apkSize");
+                long targetVersion = manifest.getLong("versionCode");
+                String versionName = manifest.optString("versionName", release.optString("tag_name", ""));
+
+                if (!activity.getPackageName().equals(packageName)
+                        || apkName.isEmpty() || apkName.contains("/") || apkName.contains("\\\\")
+                        || apkSize <= 0 || apkSize > MAX_APK) {
+                    throw new SecurityException("Invalid update manifest");
+                }
+
+                PackageManager pm = activity.getPackageManager();
+                int flags = Build.VERSION.SDK_INT >= 28
+                    ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
+                PackageInfo installed = pm.getPackageInfo(packageName, flags);
+                if (!fingerprints(installed).contains(signerHash)) {
+                    throw new SecurityException("Installed signer mismatch");
+                }
+                if (targetVersion <= versionCode(installed)) {
+                    post(activity, () -> Toast.makeText(activity, s(R.string.DictatorUpdateCurrent), Toast.LENGTH_LONG).show());
+                    return;
+                }
+
+                JSONObject apkAsset = findAsset(assets, apkName);
+                if (apkAsset.getLong("size") != apkSize
+                        || !hashValue(apkAsset.getString("digest")).equals(apkHash)) {
+                    throw new SecurityException("APK asset mismatch");
+                }
+                File apk = download(activity, apkAsset, apkHash, apkSize);
+                PackageInfo archive = pm.getPackageArchiveInfo(apk.getAbsolutePath(), flags);
+                if (archive == null || !packageName.equals(archive.packageName)
+                        || versionCode(archive) != targetVersion
+                        || !fingerprints(archive).contains(signerHash)) {
+                    apk.delete();
+                    throw new SecurityException("Downloaded APK signer mismatch");
+                }
+
+                String notes = release.optString("body", "").trim();
+                if (notes.length() > 1600) notes = notes.substring(0, 1600) + "…";
+                String message = s(R.string.DictatorUpdateAvailable) + "\n\n"
+                    + versionName + " (" + targetVersion + ")"
+                    + (notes.isEmpty() ? "" : "\n\n" + notes);
+                post(activity, () -> new android.app.AlertDialog.Builder(activity)
+                    .setTitle(s(R.string.DictatorUpdateTitle))
+                    .setMessage(message)
+                    .setPositiveButton(s(R.string.DictatorUpdateInstall), (d, w) ->
+                        AndroidUtilities.openForView(apk, apk.getName(),
+                            "application/vnd.android.package-archive", activity, null, false))
+                    .setNegativeButton(s(R.string.DictatorUpdateCancel), null)
+                    .show());
+            } catch (SecurityException e) {
+                post(activity, () -> message(activity, s(R.string.DictatorUpdateSecurity)));
+            } catch (Exception e) {
+                post(activity, () -> message(activity, s(R.string.DictatorUpdateError)));
+            }
+        });
+    }
+
+    private static JSONObject readJson(URL url) throws Exception {
+        HttpURLConnection c = open(url, false);
+        try (InputStream in = c.getInputStream()) {
+            return new JSONObject(new String(readLimited(in, 1024 * 1024), java.nio.charset.StandardCharsets.UTF_8));
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    private static JSONObject findAsset(JSONArray assets, String name) throws Exception {
+        JSONObject found = null;
+        for (int i = 0; i < assets.length(); i++) {
+            JSONObject item = assets.getJSONObject(i);
+            if (name.equals(item.optString("name"))) {
+                if (found != null) throw new SecurityException("Duplicate release asset");
+                found = item;
+            }
+        }
+        if (found == null) throw new java.io.IOException("Missing release asset");
+        return found;
+    }
+
+    private static byte[] readVerifiedAsset(JSONObject asset, int max) throws Exception {
+        long size = asset.getLong("size");
+        if (size <= 0 || size > max) throw new SecurityException("Invalid manifest size");
+        HttpURLConnection c = open(releaseUrl(asset), true);
+        try (InputStream in = c.getInputStream()) {
+            byte[] data = readLimited(in, max);
+            if (data.length != size || !hex(MessageDigest.getInstance("SHA-256").digest(data))
+                    .equals(hashValue(asset.getString("digest")))) {
+                throw new SecurityException("Manifest digest mismatch");
+            }
+            return data;
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    private static File download(Activity activity, JSONObject asset, String expectedHash, long expectedSize) throws Exception {
+        HttpURLConnection c = open(releaseUrl(asset), true);
+        File dir = new File(activity.getFilesDir(), "cache");
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException("Cannot create update cache");
+        File part = new File(dir, "dictator_update.apk.part");
+        File apk = new File(dir, "dictator_update.apk");
+        part.delete();
+        apk.delete();
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        long count = 0;
+        try (InputStream in = c.getInputStream(); FileOutputStream out = new FileOutputStream(part)) {
+            byte[] buffer = new byte[32768];
+            int n;
+            while ((n = in.read(buffer)) != -1) {
+                count += n;
+                if (count > expectedSize || count > MAX_APK) throw new SecurityException("APK too large");
+                digest.update(buffer, 0, n);
+                out.write(buffer, 0, n);
+            }
+            out.getFD().sync();
+        } finally {
+            c.disconnect();
+        }
+        if (count != expectedSize || !hex(digest.digest()).equals(expectedHash)) {
+            part.delete();
+            throw new SecurityException("APK digest mismatch");
+        }
+        if (!part.renameTo(apk)) {
+            part.delete();
+            throw new java.io.IOException("Could not finalize APK");
+        }
+        return apk;
+    }
+
+    private static URL releaseUrl(JSONObject asset) throws Exception {
+        URL url = new URL(asset.getString("browser_download_url"));
+        if (!"https".equalsIgnoreCase(url.getProtocol())
+                || !"github.com".equalsIgnoreCase(url.getHost())
+                || !url.getPath().startsWith("/DictatorEG2/Dictator_gram/releases/download/")) {
+            throw new SecurityException("Unexpected release URL");
+        }
+        return url;
+    }
+
+    private static HttpURLConnection open(URL start, boolean binary) throws Exception {
+        URL url = start;
+        for (int i = 0; i < 5; i++) {
+            String host = url.getHost().toLowerCase(Locale.US);
+            boolean allowed = "https".equalsIgnoreCase(url.getProtocol()) && (
+                binary
+                    ? host.equals("github.com") || host.equals("release-assets.githubusercontent.com")
+                        || host.equals("objects.githubusercontent.com")
+                    : host.equals("api.github.com"));
+            if (!allowed) throw new SecurityException("Untrusted update host");
+            HttpURLConnection c = (HttpURLConnection) url.openConnection();
+            c.setInstanceFollowRedirects(false);
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(30000);
+            c.setRequestProperty("User-Agent", "Dictator_gram-Android");
+            c.setRequestProperty("Accept", "application/vnd.github+json");
+            int status = c.getResponseCode();
+            if (status == 404 && !binary) throw new java.io.IOException("No public release");
+            if (status >= 300 && status < 400) {
+                String location = c.getHeaderField("Location");
+                c.disconnect();
+                if (location == null) throw new java.io.IOException("Invalid redirect");
+                url = new URL(url, location);
+                continue;
+            }
+            if (status != HttpURLConnection.HTTP_OK) {
+                c.disconnect();
+                throw new java.io.IOException("GitHub HTTP " + status);
+            }
+            return c;
+        }
+        throw new java.io.IOException("Too many redirects");
+    }
+
+    private static byte[] readLimited(InputStream in, int max) throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buffer = new byte[8192];
+        int n;
+        while ((n = in.read(buffer)) != -1) {
+            if (out.size() + n > max) throw new SecurityException("Response too large");
+            out.write(buffer, 0, n);
+        }
+        return out.toByteArray();
+    }
+
+    private static long versionCode(PackageInfo info) {
+        return Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
+    }
+
+    private static Set<String> fingerprints(PackageInfo info) throws Exception {
+        Signature[] signers = Build.VERSION.SDK_INT >= 28 && info.signingInfo != null
+            ? info.signingInfo.getApkContentsSigners() : info.signatures;
+        if (signers == null || signers.length == 0) throw new SecurityException("APK has no signer");
+        Set<String> result = new HashSet<>();
+        for (Signature signer : signers) {
+            result.add(hex(MessageDigest.getInstance("SHA-256").digest(signer.toByteArray())));
+        }
+        return result;
+    }
+
+    private static String hashValue(String value) {
+        String hash = value == null ? "" : value.toLowerCase(Locale.US)
+            .replace("sha256:", "").replace(":", "").trim();
+        if (!hash.matches("[0-9a-f]{64}")) throw new SecurityException("Invalid SHA-256");
+        return hash;
+    }
+
+    private static String hex(byte[] bytes) {
+        StringBuilder out = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) out.append(String.format(Locale.US, "%02x", b & 255));
+        return out.toString();
+    }
+
+    private static void post(Activity activity, Runnable action) {
+        if (activity == null) return;
+        activity.runOnUiThread(() -> {
+            if (!activity.isFinishing() && (Build.VERSION.SDK_INT < 17 || !activity.isDestroyed())) action.run();
+        });
+    }
+
+    private static void message(Activity activity, String value) {
+        if (activity == null || activity.isFinishing()) return;
+        new android.app.AlertDialog.Builder(activity)
+            .setTitle(s(R.string.DictatorUpdateTitle))
+            .setMessage(value)
+            .setPositiveButton("OK", null)
+            .show();
+    }
+}
+""", encoding="utf-8")
