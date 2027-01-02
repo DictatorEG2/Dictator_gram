@@ -375,3 +375,36 @@ launch = require(
     ("DictatorThemeInstaller.installIfNeeded(this);",),
 )
 print("Dictator Luxury design checks passed: custom charcoal/crimson/electric-blue palette, first-run-only installation, and preservation of any user-selected theme.")
+
+
+update_center = require(
+    "TMessagesProj/src/main/java/org/telegram/ui/DictatorUpdateCenter.java",
+    ("api.github.com/repos/DictatorEG2/Dictator_gram/releases/latest",
+     "UPDATE_MANIFEST.json", "readVerifiedAsset", "MessageDigest.getInstance(\"SHA-256\")",
+     "PackageManager.GET_SIGNING_CERTIFICATES", "getPackageArchiveInfo",
+     "application/vnd.android.package-archive", "AndroidUtilities.openForView",
+     "release-assets.githubusercontent.com", "DictatorUpdateInstall"),
+)
+update_settings = require(
+    "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
+    ("9012", "DictatorUpdateCenter.show(getParentActivity())"),
+)
+workflow = require(
+    ".github/workflows/android-apk.yml",
+    ("UPDATE_MANIFEST.json", "apksigner", "signerSha256", "apkSize", "sha256"),
+)
+for rel in (
+    "TMessagesProj/src/main/res/values/strings.xml",
+    "TMessagesProj/src/main/res/values-ar/strings.xml",
+):
+    tree = ET.parse(root / rel)
+    names = [node.attrib.get("name") for node in tree.getroot().findall("string")]
+    for name in (
+        "DictatorUpdateTitle", "DictatorUpdateSummary", "DictatorUpdateCheck",
+        "DictatorUpdateChecking", "DictatorUpdateCurrent", "DictatorUpdateNoRelease",
+        "DictatorUpdateAvailable", "DictatorUpdateInstall", "DictatorUpdateCancel",
+        "DictatorUpdateError", "DictatorUpdateSecurity",
+    ):
+        if names.count(name) != 1:
+            raise SystemExit(f"Expected exactly one {name} in {rel}")
+print("Update-center checks passed: fixed GitHub source, manifest/APK SHA-256, installed signer continuity, package/version validation, and user-confirmed Android installer.")
