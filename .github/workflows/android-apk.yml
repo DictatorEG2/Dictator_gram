@@ -124,6 +124,14 @@ jobs:
         run: |
           sed -i 's/^APP_PACKAGE=.*/APP_PACKAGE=com.dictator.gram/' gradle.properties
           sed -i 's/^IS_PRIVATE=.*/IS_PRIVATE=false/' gradle.properties
+          BASE_VERSION_CODE="$(sed -n 's/^APP_VERSION_CODE=//p' gradle.properties)"
+          if [[ ! "$BASE_VERSION_CODE" =~ ^[0-9]+$ ]]; then
+            echo "Invalid upstream APP_VERSION_CODE."
+            exit 1
+          fi
+          DICTATOR_VERSION_CODE=$((BASE_VERSION_CODE + GITHUB_RUN_NUMBER))
+          sed -i "s/^APP_VERSION_CODE=.*/APP_VERSION_CODE=$DICTATOR_VERSION_CODE/" gradle.properties
+          echo "Dictator build versionCode: $DICTATOR_VERSION_CODE"
           grep -E '^(APP_PACKAGE|APP_VERSION_CODE|APP_VERSION_NAME|IS_PRIVATE)=' gradle.properties
           python3 ../dictator-config/tools/apply_branding.py .
           python3 ../dictator-config/tools/apply_dictator_features.py .
