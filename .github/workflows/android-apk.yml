@@ -188,6 +188,54 @@ jobs:
             echo "Variant: afatDebug"
             sha256sum output/*.apk
           } > output/BUILD_INFO.txt
+          APK="$(find output -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          python3 - "$APK" "$ANDROID_HOME" <<'PY'
+          import hashlib
+          import json
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          apk = Path(sys.argv[1])
+          sdk = Path(sys.argv[2])
+          build_tools = sorted((sdk / "build-tools").glob("*"))
+          if not build_tools:
+              raise SystemExit("Android build-tools are unavailable.")
+          tools = build_tools[-1]
+          aapt = tools / "aapt"
+          apksigner = tools / "apksigner"
+          if not aapt.is_file() or not apksigner.is_file():
+              raise SystemExit("aapt or apksigner is unavailable.")
+          badging = subprocess.check_output([str(aapt), "dump", "badging", str(apk)], text=True)
+          package = re.search(r"package: name='([^']+)' versionCode='([^']+)' versionName='([^']*)'", badging)
+          if not package:
+              raise SystemExit("Could not read APK package/version metadata.")
+          signing = subprocess.check_output([str(apksigner), "verify", "--print-certs", str(apk)], text=True)
+          cert = re.search(r"Signer #1 certificate SHA-256 digest:\s*([0-9a-fA-F:]+)", signing)
+          if not cert:
+              raise SystemExit("Could not read APK signing certificate fingerprint.")
+          digest = hashlib.sha256()
+          with apk.open("rb") as stream:
+              for block in iter(lambda: stream.read(1024 * 1024), b""):
+                  digest.update(block)
+          manifest = {
+              "schemaVersion": 1,
+              "packageName": package.group(1),
+              "versionCode": int(package.group(2)),
+              "versionName": package.group(3),
+              "apkName": apk.name,
+              "apkSize": apk.stat().st_size,
+              "sha256": digest.hexdigest(),
+              "signerSha256": cert.group(1).replace(":", "").lower(),
+              "variant": "afatDebug"
+          }
+          Path("output/UPDATE_MANIFEST.json").write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8"
+          )
+          print(json.dumps(manifest, ensure_ascii=False, indent=2))
+          PY
           cat output/BUILD_INFO.txt
 
       - name: Upload installable APK artifact
