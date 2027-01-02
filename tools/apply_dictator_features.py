@@ -3450,3 +3450,44 @@ patch_once(ROOT / "TMessagesProj/src/main/res/values-ar/strings.xml", "</resourc
 
 app_loader = ROOT / "TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java"
 patch_once(app_loader, "import org.telegram.ui.LauncherIconController;\n", "import org.telegram.ui.LauncherIconController;\nimport org.telegram.ui.DictatorFocusMode;\n")
+
+settings_activity = ROOT / "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java"
+patch_once(
+    settings_activity,
+    """        items.add(SettingCell.Factory.of(9008, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_data, getString(R.string.DictatorFocusTitle), getString(R.string.DictatorFocusSummary)));""",
+    """        items.add(SettingCell.Factory.of(9008, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_data, getString(R.string.DictatorFocusTitle), getString(R.string.DictatorFocusSummary)));
+        items.add(SettingCell.Factory.of(9012, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_data, getString(R.string.DictatorUpdateTitle), getString(R.string.DictatorUpdateSummary)));""",
+)
+patch_once(
+    settings_activity,
+    """            case 9008:
+                DictatorFocusMode.show(getParentActivity());
+                break;""",
+    """            case 9008:
+                DictatorFocusMode.show(getParentActivity());
+                break;
+            case 9012:
+                DictatorUpdateCenter.show(getParentActivity());
+                break;""",
+)
+for rel, title, summary, check, checking, current, no_release, available, install, cancel, error, security in [
+    ("TMessagesProj/src/main/res/values/strings.xml", "Dictator_gram updates", "Check for verified updates from official GitHub releases", "Check for updates", "Checking GitHub releases…", "You already have the latest version.", "No public release is available yet.", "A verified update is ready to install.", "Download and install", "Cancel", "Could not check for updates. Try again later.", "Update rejected: package identity, signature or integrity check failed."),
+    ("TMessagesProj/src/main/res/values-ar/strings.xml", "تحديثات Dictator_gram", "التحقق من التحديثات الموثوقة عبر إصدارات GitHub الرسمية", "التحقق من التحديثات", "جارٍ فحص إصدارات GitHub…", "أنت تستخدم أحدث إصدار متاح.", "لا يوجد إصدار عام منشور حتى الآن.", "يوجد تحديث موثوق وجاهز للتثبيت.", "تنزيل وتثبيت", "إلغاء", "تعذر التحقق من التحديثات. حاول مرة أخرى لاحقًا.", "تم رفض التحديث: تعذر التحقق من هوية الحزمة أو التوقيع أو سلامة الملف."),
+]:
+    patch_once(
+        ROOT / rel,
+        "</resources>",
+        f"""    <string name="DictatorUpdateTitle">{title}</string>
+    <string name="DictatorUpdateSummary">{summary}</string>
+    <string name="DictatorUpdateCheck">{check}</string>
+    <string name="DictatorUpdateChecking">{checking}</string>
+    <string name="DictatorUpdateCurrent">{current}</string>
+    <string name="DictatorUpdateNoRelease">{no_release}</string>
+    <string name="DictatorUpdateAvailable">{available}</string>
+    <string name="DictatorUpdateInstall">{install}</string>
+    <string name="DictatorUpdateCancel">{cancel}</string>
+    <string name="DictatorUpdateError">{error}</string>
+    <string name="DictatorUpdateSecurity">{security}</string>
+</resources>""",
+    )
+
