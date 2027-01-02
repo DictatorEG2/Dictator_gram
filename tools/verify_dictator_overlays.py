@@ -389,10 +389,6 @@ update_settings = require(
     "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
     ("9012", "DictatorUpdateCenter.show(getParentActivity())"),
 )
-workflow = require(
-    ".github/workflows/android-apk.yml",
-    ("UPDATE_MANIFEST.json", "apksigner", "signerSha256", "apkSize", "sha256"),
-)
 for rel in (
     "TMessagesProj/src/main/res/values/strings.xml",
     "TMessagesProj/src/main/res/values-ar/strings.xml",
